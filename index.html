@@ -62,6 +62,7 @@ ul.pl{padding-left:1.1em;margin:0}ul.pl li{margin:6px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px;min-height:36px}
 .chip.b{border-color:var(--vd)}.chip.ok{border-color:var(--ok)}
 .hi{padding:12px 0;border-bottom:1px solid var(--line)}.hi .s{font-family:"Sofia Sans Condensed",sans-serif;font-size:28px;color:var(--vd);float:right;margin-left:10px}.hi p{margin:4px 0;color:var(--mut);font-size:15px}
+.scroll{overflow-x:auto}
 .note{border:2px solid var(--vd);border-radius:12px;padding:12px 14px;margin:0 0 14px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
 .kpi{background:var(--card);border-radius:14px;padding:14px}.kpi b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:40px;line-height:1;color:var(--vd);font-variant-numeric:tabular-nums}.kpi span{font-size:14px;color:var(--mut)}
@@ -213,10 +214,11 @@ setTimeout(()=>{if(!micChecked)micAvail()},11000);
 if(!window.claude)micAvail();
 
 function speak(text,slow){
+  if(typeof NAT!=="undefined"&&NAT){nativeAudio(text,slow).then(a=>play(a.x,a.sr)).catch(()=>browserSpeak(text,slow));return}
   if(TTS){TTS.speak(text,{rate:slow?.75:1,language:"en"}).catch(()=>browserSpeak(text,slow));return}
   browserSpeak(text,slow);
 }
-function browserSpeak(text,slow){try{const u=new SpeechSynthesisUtterance(text);u.lang=acc;u.rate=slow?.7:.95;const v=speechSynthesis.getVoices().find(v=>v.lang.replace("_","-")===acc);if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function browserSpeak(text,slow){try{const u=new SpeechSynthesisUtterance(text);u.lang=acc;u.rate=slow?.7:.95;const v=bestVoice();if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
 function task(){
   if(drill)return{scripted:true,title:"Problem-word drill",text:drill,label:"Drill",kind:"read"};
@@ -231,7 +233,7 @@ function render(){
   const h=mode==="home";$("slab").hidden=$("recbox").hidden=h;$("home").hidden=!h;if(h){$("rep").innerHTML="";return renderHome()}
   $("freebox").hidden=mode!=="free";$("prev").hidden=$("next").hidden=mode==="free"||!!drill;$("hear").hidden=$("slow").hidden=mode==="scen"||mode==="free";$("extra").innerHTML="";
   if(drill){$("stag").textContent="Your recurring problem words";$("stitle").textContent="Drill these words";$("sbody").textContent="Listen slowly first, then say it clearly.";$("extra").innerHTML=`<div class="read">${esc(drill)}</div><p style="margin-top:12px;font-size:15px"><span id="engst"></span></p>`;setTimeout(engStatus)}
-  else if(mode==="read"){const r=READ[idx.read];$("stag").textContent=`Sentence ${idx.read+1} of ${READ.length} · ${r[0]}`;$("stitle").textContent="Read this out loud";$("sbody").textContent=AUD.ok?"Listen first if you like, then record. Every sound you make is checked against native English, plus your word stress, rhythm and intonation.":"Listen first if you like. Any word the listener gets wrong is a word a colleague might struggle with too.";$("extra").innerHTML=`<div class="read">${esc(r[1])}</div>${AUD.ok?`<p style="margin-top:12px;font-size:15px"><span id="engst"></span> ${ENG||engP?"":`<button id="engdl" style="min-height:36px;margin-left:6px">Download now</button>`}</p>`:""}`;engStatus();if($("engdl"))$("engdl").onclick=()=>{$("engdl").remove();loadEngine()};if(st("bf_eng")&&!ENG)loadEngine()}
+  else if(mode==="read"){const r=READ[idx.read];$("stag").textContent=`Sentence ${idx.read+1} of ${READ.length} · ${r[0]}`;$("stitle").textContent="Read this out loud";$("sbody").textContent=AUD.ok?"Listen first if you like, then record. Every sound you make is checked against native English, plus your word stress, rhythm and intonation.":"Listen first if you like. Any word the listener gets wrong is a word a colleague might struggle with too.";$("extra").innerHTML=`<div class="read">${esc(r[1])}</div>${AUD.ok?`<p style="margin-top:12px;font-size:15px"><span id="engst"></span> ${ENG||engP?"":`<button id="engdl" style="min-height:36px;margin-left:6px">Download now</button>`}</p>`:""}`;engStatus();$("extra").insertAdjacentHTML("beforeend",`<p style="margin-top:6px;font-size:15px"><span id="vst"></span> <button id="vbtn" style="min-height:36px;margin-left:6px">Turn on natural voice</button></p>`);voiceStatus();$("vbtn").onclick=()=>loadVoice();if(st("bf_nat")&&!NAT)loadVoice();if($("engdl"))$("engdl").onclick=()=>{$("engdl").remove();loadEngine()};if(st("bf_eng")&&!ENG)loadEngine()}
   else if(mode==="scen"){const s=SCEN[idx.scen];$("stag").textContent=`Scenario ${idx.scen+1} of ${SCEN.length} · ${s[0]}`;$("stitle").textContent=s[1];$("sbody").textContent=s[2]}
   else if(mode==="jarg"){const j=JARG[idx.jarg],m=(st("bf_jm")||{})[j[0]]||{};$("stag").textContent=`Term ${idx.jarg+1} of ${JARG.length}${m.q&&m.u?" · mastered":""}`;$("stitle").textContent=j[0];$("sbody").textContent="First pick the meaning, then say a sentence of your own using it like a senior colleague would.";renderQuiz(j)}
   else{$("stag").textContent="Rehearse what you actually have to say";$("stitle").textContent=meetQ?"Answer this question":"Your real meeting";$("sbody").textContent=meetQ?meetQ:"Describe it, then let Claude prep you with an opening and the tough questions, or just say your opening out loud.";
@@ -676,7 +678,7 @@ async function processAudio(x16,t){
   const secs=(lastV-first+1)*.02,nw=X.ws.length,wpm=secs>1.5?Math.round(nw/(secs/60)):null;
   let pz=0,gap=0;for(let k=first;k<=lastV;k++){if(!voiced[k])gap++;else{if(gap>=30)pz++;gap=0}}
   const score=Math.round(100*okw/Math.max(wsum,1));
-  last={t,heard:H.map(h=>h.p).join(" "),S:{wpm,nf:0,fill:{},hedge:{},weak:[]},clar:score,score,typed:false,ph:true,
+  last={x16,spans:spans(X),t,heard:H.map(h=>h.p).join(" "),S:{wpm,nf:0,fill:{},hedge:{},weak:[]},clar:score,score,typed:false,ph:true,
     miss:words.filter(w=>w.sc!=null&&w.sc<1).map(w=>({said:w.d,heard:w.ph.map(e=>e.h||"·").join("")})),iss,stressIss,rhythm,range,endMove,pz,words,F,first,lastV};
   reportPh();save();
 }
@@ -706,10 +708,11 @@ function reportPh(){
   ${top.length?`<div class="sec"><h3>Fix these sounds first</h3>${top.map(([e,o])=>{const s=SND[e]||[e,"Listen and copy the model.",[]],heard=Object.entries(o.h).sort((a,b)=>b[1]-a[1]).map(([h,n])=>h?`“${IPA_SHOW(h)}”`:"nothing (you dropped it)").join(", ");
      return `<div class="fix"><strong>${esc(s[0])}</strong> <span class="hint">/${esc(IPA_SHOW(e))}/ · ${o.n}×</span><div>Expected /${esc(IPA_SHOW(e))}/, you made ${esc(heard)} in: ${esc([...o.w].join(", "))}.</div><div style="color:var(--ink);margin-top:4px">${esc(s[1])}</div>${s[2].length?`<div class="chips" style="margin-top:8px">${s[2].map(d=>`<button class="chip" data-say="${esc(d.replace(" / ",", "))}">${esc(d)}</button>`).join("")}</div>`:""}</div>`}).join("")}<p class="hint">Tap a pair to hear both words slowly, then say them back.</p></div>`:`<div class="sec"><h3>Every sound was native-like</h3><p>Try a harder sentence or the TH, V/W and R/L sentences.</p></div>`}
   ${L.stressIss.length?`<div class="sec"><h3>Word stress</h3>${L.stressIss.map(w=>{const k=norm(w.d);return `<div class="fix"><strong>${esc(w.d.replace(/[^\w'’-]/g,""))}</strong>: stress syllable ${w.stress.want} of ${w.stress.n}, you stressed syllable ${w.stress.got}. ${STRESS[k]?`<div>${esc(STRESS[k])}</div>`:""}</div>`}).join("")}</div>`:""}
+  <div class="sec"><h3>You vs a native speaker</h3><div id="cmp"></div></div>
   <div class="sec"><h3>How you sound overall</h3><ul class="pl">${prs.join("")}</ul>
    ${L.F?`<div style="margin-top:10px"><svg id="pitch" viewBox="0 0 600 120" preserveAspectRatio="none" style="width:100%;height:120px;background:var(--card);border-radius:10px" role="img" aria-label="Your pitch over time"></svg><p class="hint">Your pitch (intonation) over time. A native statement rises on key words and falls at the end.</p></div>`:""}</div>
   <div class="sec"><div class="ctl"><button class="pri" id="again">Try again</button><button id="hearall">Hear the native version</button><button id="hslow">Hear it slowly</button>${drill?"":`<button id="nx">Next sentence</button>`}<button id="cp">Copy for Claude</button></div></div>`;
-  drawPitch();
+  drawPitch();compareNative();
   $("rep").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,true));
   $("again").onclick=()=>{$("rep").innerHTML="";scrollTo({top:0,behavior:"smooth"})};
   $("hearall").onclick=()=>speak(L.t.text);$("hslow").onclick=()=>speak(L.t.text,true);
@@ -723,6 +726,73 @@ function drawPitch(){
   fs.forEach((f,i)=>{if(!f.f0){pen=false;return}const x=i/(n-1)*W,y=Hh-10-(Math.log(f.f0/lo)/Math.log(hi/lo))*(Hh-20);d+=(pen?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);pen=true});
   s.innerHTML=`<path d="${d}" fill="none" stroke="#ff4a1c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
 }
+// ================= Natural native voice + you-vs-native comparison =================
+const KOKORO="https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js",NATCACHE=new Map();
+let NAT=null,natP=null,player=null;
+function natVoice(){return acc==="en-GB"?"bf_emma":"af_heart"}
+function loadVoice(){
+  if(NAT)return Promise.resolve(NAT);if(natP)return natP;
+  natP=(async()=>{const m=await import(KOKORO);NAT=await m.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm"});st("bf_nat",1);voiceStatus();return NAT})();
+  natP.catch(e=>{console.error(e);natP=null;const el=$("vst");if(el)el.textContent="The natural voice couldn't load. Using your browser's best voice."});
+  voiceStatus();return natP;
+}
+function voiceStatus(){const el=$("vst");if(!el)return;el.textContent=NAT?"Natural voice on.":natP?"Loading the natural voice (about 90 MB, one time)…":"The native voice uses your browser. For a natural human-like voice, turn on the free natural voice (about 90 MB, one time).";const b=$("vbtn");if(b)b.hidden=!!(NAT||natP)}
+async function nativeAudio(text,slow){
+  const k=natVoice()+"|"+(slow?1:0)+"|"+text;if(NATCACHE.has(k))return NATCACHE.get(k);
+  const p=(async()=>{const tts=await loadVoice(),a=await tts.generate(text,{voice:natVoice(),speed:slow?.8:1});return{x:a.audio,sr:a.sampling_rate}})();
+  NATCACHE.set(k,p);p.catch(()=>NATCACHE.delete(k));return p;
+}
+function wavURL(x,sr){const n=x.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function play(x,sr){return new Promise(res=>{try{if(player){player.pause();URL.revokeObjectURL(player.src)}let m=0;for(let i=0;i<x.length;i++)m=Math.max(m,Math.abs(x[i]));const g=m>0?Math.min(8,.9/m):1,y=new Float32Array(x.length);for(let i=0;i<x.length;i++)y[i]=x[i]*g;
+  player=new Audio(wavURL(y,sr));player.onended=res;player.onerror=res;player.play().catch(res)}catch(e){res()}})}
+function bestVoice(){const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-")===acc);if(!vs.length)return null;
+  const rank=v=>{const n=v.name;return /Natural|Neural|Online/i.test(n)?6:/Google/i.test(n)?5:/Premium/i.test(n)?4:/Enhanced/i.test(n)?3:/Samantha|Ava|Allison|Daniel|Serena|Kate|Evan|Zoe/i.test(n)?2:v.localService?0:1};
+  return vs.sort((a,b)=>rank(b)-rank(a))[0]}
+// one native recording analysed like the user's, for comparison
+const NATAN=new Map();
+async function nativeAnalysis(text){
+  const k=natVoice()+"|"+text;if(NATAN.has(k))return NATAN.get(k);
+  const p=(async()=>{const a=await nativeAudio(text),x16=await to16k(a.x,a.sr),{F}=frames(x16),H=canonHeard(await recognise(x16)),X=expected(text),A=alignP(X.seq,H);
+    X.seq.forEach((e,i)=>{e.h=A[i]?A[i].p:null;e.fr=A[i]?[A[i].a,A[i].b]:null});return{x16,F,X,spans:spans(X)}})();
+  NATAN.set(k,p);p.catch(()=>NATAN.delete(k));return p;
+}
+function spans(X){return X.ws.map((w,wi)=>{const fr=X.seq.filter(e=>e.w===wi&&e.fr).map(e=>e.fr);return fr.length?[Math.min(...fr.map(f=>f[0])),Math.max(...fr.map(f=>f[1]))]:null})}
+const seg=(x,sp)=>sp?x.subarray(Math.max(0,sp[0]*320-1600),Math.min(x.length,(sp[1]+1)*320+2400)):x;
+function semis(F){const fs=F.filter(f=>f.f0).map(f=>f.f0).sort((a,b)=>a-b);const med=fs[fs.length>>1]||1;return F.map(f=>f.f0?12*Math.log2(f.f0/med):null)}
+function voicedRange(F){const mx=Math.max(...F.map(f=>f.rms));let a=F.findIndex(f=>f.rms>mx*.1),b=F.length-1;while(b>0&&F[b].rms<=mx*.1)b--;return[Math.max(0,a),b]}
+async function compareNative(){
+  const box=$("cmp"),L=last;if(!box)return;
+  if(!NAT&&!natP){box.innerHTML=`<p>Turn on the natural voice to compare your pitch, timing and each word with a native speaker side by side.</p><div class="ctl"><button class="pri" id="natgo">Turn on natural voice (90 MB, once)</button></div>`;$("natgo").onclick=()=>{loadVoice();compareNative()};return}
+  box.innerHTML=`<p><span class="spin"></span>Recording a native speaker saying the same sentence and comparing…</p>`;
+  try{
+    const N=await nativeAnalysis(L.t.text);if(L!==last)return;L.nat=N;
+    const yu=semis(L.F),na=semis(N.F),[ya,yb]=voicedRange(L.F),[na0,nb]=voicedRange(N.F),yd=(yb-ya+1)*.02,nd=(nb-na0+1)*.02;
+    const rows=L.words.map((w,wi)=>{const nw=N.X.seq.filter(e=>e.w===wi),diff=w.ph.some(e=>!e.ok)||w.stress;return{w,wi,nw,diff,ys:L.spans[wi],ns:N.spans[wi]}});
+    const ratio=yd/nd;
+    box.innerHTML=`<div class="ctl" style="margin-top:0"><button class="pri" id="pboth">▶ You, then native</button><button id="pyou">▶ Your recording</button><button id="pnat">▶ Native speaker</button></div>
+     <h4 style="margin:16px 0 6px">Melody: you vs native</h4>
+     <svg id="pcmp" viewBox="0 0 600 150" preserveAspectRatio="none" style="width:100%;height:150px;background:var(--card);border-radius:10px" role="img" aria-label="Your pitch compared with a native speaker"></svg>
+     <div class="legend" style="margin-top:6px"><span style="color:var(--vd);font-weight:600">━ You</span><span style="font-weight:600">┅ Native speaker</span></div>
+     <p class="hint">Where the lines go in different directions, your melody differs. Native speakers rise on the key word of each phrase and fall at the end of a statement.</p>
+     <h4 style="margin:16px 0 6px">Speed</h4><p>You took <strong>${yd.toFixed(1)}s</strong>, the native speaker <strong>${nd.toFixed(1)}s</strong>. ${ratio>1.35?"You're much slower. Link words together and shorten the unstressed syllables.":ratio>1.15?"A little slower than native. Fine for a meeting, but don't pause between every word.":ratio<.8?"You're faster than native. Slow down so key words land.":"Very close to native timing."}</p>
+     <h4 style="margin:16px 0 6px">Word by word</h4>
+     <div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:16px"><thead><tr><th style="text-align:left;padding:6px">Word</th><th style="text-align:left;padding:6px">Native</th><th style="text-align:left;padding:6px">You</th><th style="text-align:left;padding:6px">Listen</th></tr></thead><tbody>
+     ${rows.filter(r=>r.w.ph.length).map(r=>`<tr style="border-top:1px solid var(--line);${r.diff?"background:light-dark(#fff4ef,#2a1610)":""}"><td style="padding:6px;font-weight:600">${esc(r.w.d.replace(/[^\w'’-]/g,""))}${r.w.stress?`<div class="hint">stress ${r.w.stress.want}, you ${r.w.stress.got}</div>`:""}</td>
+       <td style="padding:6px;white-space:nowrap">/${r.w.ph.map(e=>esc(IPA_SHOW(e.p))).join("")}/</td>
+       <td style="padding:6px;white-space:nowrap">/${r.w.ph.map(e=>e.ok?`<span style="color:var(--ok)">${esc(IPA_SHOW(e.h||e.p))}</span>`:`<span style="color:var(--vd);font-weight:700">${e.h?esc(IPA_SHOW(e.h)):"∅"}</span>`).join("")}/</td>
+       <td style="padding:6px;white-space:nowrap"><button class="chip" data-yw="${r.wi}">You</button> <button class="chip" data-nw="${r.wi}">Native</button></td></tr>`).join("")}
+     </tbody></table></div><p class="hint">Red: a sound you made differently (∅ means you dropped it). Tap You and Native to hear the difference.</p>`;
+    drawCmp(yu.slice(ya,yb+1),na.slice(na0,nb+1));
+    $("pyou").onclick=()=>play(L.x16,16000);$("pnat").onclick=()=>play(N.x16,16000);$("pboth").onclick=async()=>{await play(L.x16,16000);await play(N.x16,16000)};
+    box.querySelectorAll("[data-yw]").forEach(b=>b.onclick=()=>play(seg(L.x16,L.spans[+b.dataset.yw]),16000));
+    box.querySelectorAll("[data-nw]").forEach(b=>b.onclick=()=>play(seg(N.x16,N.spans[+b.dataset.nw]),16000));
+  }catch(e){console.error(e);box.innerHTML=`<p class="err">The native comparison couldn't run: ${esc(e&&e.message||e)}</p>`}
+}
+function drawCmp(a,b){const s=$("pcmp");if(!s)return;const all=[...a,...b].filter(v=>v!=null),lo=Math.min(-6,...all),hi=Math.max(6,...all),W=600,H=150;
+  const path=arr=>{let d="",pen=false;arr.forEach((v,i)=>{if(v==null){pen=false;return}const x=i/Math.max(arr.length-1,1)*W,y=H-12-(v-lo)/(hi-lo)*(H-24);d+=(pen?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);pen=true});return d};
+  s.innerHTML=`<path d="${path(b)}" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="3" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/><path d="${path(a)}" fill="none" stroke="#ff4a1c" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
 // Testing aid: analyse a recording from a URL against a known sentence
 window.__bfTest=async(url,text)=>{const buf=await (await fetch(url)).arrayBuffer(),ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,16000,16000),ab=await ac.decodeAudioData(buf);
   const x=await to16k(ab.getChannelData(0),ab.sampleRate);await processAudio(x,{scripted:true,title:"Test",text,label:"Test",kind:"read"});return{score:last.score,heard:last.heard,iss:last.iss.length}};
