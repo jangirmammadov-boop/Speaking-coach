@@ -105,6 +105,7 @@ ul.pl{padding-left:1.1em;margin:0}ul.pl li{margin:6px 0}
   </section>
   <section id="rep" aria-live="polite"></section>
 </main>
+<script src="content.js"></script>
 <script>
 {
 const READ=[
@@ -184,6 +185,11 @@ const JARG=[
 ["Value-add","The extra benefit something provides.","Frequent in sales; say what the value is.","What's the value-add for the customer here?",["value add","value-add","added value"]],
 ["Mission-critical","Essential to the organisation working.","Strong; reserve it for things that truly are.","Payroll integration is mission-critical.",["mission critical","mission-critical"]],
 ["Hard stop","A firm end time you can't go past.","Polite and clear.","I have a hard stop at three, so let's prioritise.",["hard stop"]]];
+JARG.forEach(j=>{j[5]=[j[3]]});
+{const C=window.BE_CONTENT||{},seen=new Set(JARG.map(j=>j[0].toLowerCase())),rs=new Set(READ.map(r=>r[1]));
+ (C.READ||[]).forEach(r=>{if(!rs.has(r[1]))READ.push(r)});(C.SCEN||[]).forEach(x=>SCEN.push(x));
+ (C.JARG||[]).forEach(([t,m,r,ex])=>{if(seen.has(t.toLowerCase()))return;seen.add(t.toLowerCase());const b=t.toLowerCase();JARG.push([t,m,r,ex[0],[...new Set([b,b.replace(/-/g," "),b.replace(/ /g,"-")])],ex])})}
+const CATS=[...new Set(READ.map(r=>r[0]))];let cat=(()=>{try{return JSON.parse(localStorage.getItem("bf_cat"))||""}catch(e){return""}})();
 // Stress and sound guide for words non-native speakers often miss in business English
 const STRESS={determine:"de-TER-mine /dɪˈtɜːrmɪn/",acquisition:"ac-qui-SI-tion /ˌækwɪˈzɪʃn/",synergies:"SYN-er-gies /ˈsɪnərdʒiz/",methodology:"meth-od-OL-ogy /ˌmeθəˈdɑːlədʒi/",deterioration:"de-te-ri-o-RA-tion /dɪˌtɪriəˈreɪʃn/",attributable:"at-TRIB-ut-able /əˈtrɪbjətəbl/",procurement:"pro-CURE-ment /prəˈkjʊrmənt/",accommodate:"ac-COM-mo-date /əˈkɑːmədeɪt/",stakeholder:"STAKE-hold-er /ˈsteɪkhoʊldər/",fiscal:"FIS-cal /ˈfɪskl/",thoroughly:"THOR-ough-ly /ˈθɜːroʊli/",prioritise:"pri-OR-i-tise /praɪˈɔːrətaɪz/",prioritize:"pri-OR-i-tize /praɪˈɔːrətaɪz/",infrastructure:"IN-fra-struc-ture /ˈɪnfrəstrʌktʃər/",regulatory:"REG-u-la-to-ry /ˈreɡjələtɔːri/",trajectory:"tra-JEC-to-ry /trəˈdʒektəri/",ambitious:"am-BI-tious /æmˈbɪʃəs/",elaborate:"e-LAB-o-rate /ɪˈlæbəreɪt/",constitute:"CON-sti-tute /ˈkɑːnstɪtuːt/",accountability:"ac-count-a-BIL-i-ty /əˌkaʊntəˈbɪləti/",capability:"ca-pa-BIL-i-ty /ˌkeɪpəˈbɪləti/",hospitality:"hos-pi-TAL-i-ty /ˌhɑːspɪˈtæləti/",reiterate:"re-IT-er-ate /riˈɪtəreɪt/",photography:"pho-TOG-ra-phy /fəˈtɑːɡrəfi/",strategic:"stra-TE-gic /strəˈtiːdʒɪk/",development:"de-VEL-op-ment /dɪˈveləpmənt/",analytics:"an-a-LYT-ics /ˌænəˈlɪtɪks/",comprehensive:"com-pre-HEN-sive /ˌkɑːmprɪˈhensɪv/",sustainable:"sus-TAIN-able /səˈsteɪnəbl/",economically:"e-co-NOM-ic-al-ly /ˌekəˈnɑːmɪkli/",viable:"VI-able /ˈvaɪəbl/",architecture:"AR-chi-tec-ture /ˈɑːrkɪtektʃər/",depreciation:"de-pre-ci-A-tion /dɪˌpriːʃiˈeɪʃn/",amortisation:"a-mor-ti-SA-tion /ˌæmərtəˈzeɪʃn/",consensus:"con-SEN-sus /kənˈsensəs/",estimate:"EST-i-mate (noun) /ˈestɪmət/",significant:"sig-NIF-i-cant /sɪɡˈnɪfɪkənt/",particularly:"par-TIC-u-lar-ly /pərˈtɪkjələrli/",enterprise:"EN-ter-prise /ˈentərpraɪz/",throughout:"through-OUT /θruːˈaʊt/",third:"third /θɜːrd/ (tongue between teeth)",thought:"thought /θɔːt/",threefold:"THREE-fold /ˈθriːfoʊld/",worth:"worth /wɜːrθ/",value:"VAL-ue /ˈvæljuː/ (top teeth on lip for v)",vendor:"VEN-dor /ˈvendər/",verify:"VER-i-fy /ˈverɪfaɪ/",revised:"re-VISED /rɪˈvaɪzd/",warranty:"WAR-ran-ty /ˈwɔːrənti/",rollout:"ROLL-out /ˈroʊlaʊt/",largely:"LARGE-ly /ˈlɑːrdʒli/",reliable:"re-LI-able /rɪˈlaɪəbl/",regional:"RE-gion-al /ˈriːdʒənl/",churn:"churn /tʃɜːrn/",reflects:"re-FLECTS /rɪˈflekts/",committing:"com-MIT-ting /kəˈmɪtɪŋ/",competitors:"com-PET-i-tors /kəmˈpetɪtərz/",aggressively:"ag-GRES-sive-ly /əˈɡresɪvli/",healthcare:"HEALTH-care /ˈhelθker/",misunderstanding:"mis-un-der-STAND-ing /ˌmɪsʌndərˈstændɪŋ/",candid:"CAN-did /ˈkændɪd/",ultimately:"UL-ti-mate-ly /ˈʌltɪmətli/",analysis:"a-NAL-y-sis /əˈnæləsɪs/",whether:"wheth-er /ˈweðər/ (voiced th)",genuinely:"GEN-u-ine-ly /ˈdʒenjuɪnli/",projected:"pro-JEC-ted /prəˈdʒektɪd/",requirements:"re-QUIRE-ments /rɪˈkwaɪərmənts/",alternatives:"al-TER-na-tives /ɔːlˈtɜːrnətɪvz/",alternative:"al-TER-na-tive /ɔːlˈtɜːrnətɪv/",unpredictable:"un-pre-DIC-ta-ble /ˌʌnprɪˈdɪktəbl/",complicates:"COM-pli-cates /ˈkɑːmplɪkeɪts/",increasingly:"in-CREAS-ing-ly /ɪnˈkriːsɪŋli/"};
 const FILL=["um","uh","erm","er","ah","you know","basically","actually","literally","sort of","kind of","i mean","like you know"];
@@ -233,7 +239,7 @@ function render(){
   const h=mode==="home";$("slab").hidden=$("recbox").hidden=h;$("home").hidden=!h;if(h){$("rep").innerHTML="";return renderHome()}
   $("freebox").hidden=mode!=="free";$("prev").hidden=$("next").hidden=mode==="free"||!!drill;$("hear").hidden=$("slow").hidden=mode==="scen"||mode==="free";$("extra").innerHTML="";
   if(drill){$("stag").textContent="Your recurring problem words";$("stitle").textContent="Drill these words";$("sbody").textContent="Listen slowly first, then say it clearly.";$("extra").innerHTML=`<div class="read">${esc(drill)}</div><p style="margin-top:12px;font-size:15px"><span id="engst"></span></p>`;setTimeout(engStatus)}
-  else if(mode==="read"){const r=READ[idx.read];$("stag").textContent=`Sentence ${idx.read+1} of ${READ.length} · ${r[0]}`;$("stitle").textContent="Read this out loud";$("sbody").textContent=AUD.ok?"Listen first if you like, then record. Every sound you make is checked against native English, plus your word stress, rhythm and intonation.":"Listen first if you like. Any word the listener gets wrong is a word a colleague might struggle with too.";$("extra").innerHTML=`<div class="read">${esc(r[1])}</div>${AUD.ok?`<p style="margin-top:12px;font-size:15px"><span id="engst"></span> ${ENG||engP?"":`<button id="engdl" style="min-height:36px;margin-left:6px">Download now</button>`}</p>`:""}`;engStatus();$("extra").insertAdjacentHTML("beforeend",`<p style="margin-top:6px;font-size:15px"><span id="vst"></span> <button id="vbtn" style="min-height:36px;margin-left:6px">Turn on natural voice</button></p>`);voiceStatus();$("vbtn").onclick=()=>loadVoice();if(st("bf_nat")&&!NAT)loadVoice();if($("engdl"))$("engdl").onclick=()=>{$("engdl").remove();loadEngine()};if(st("bf_eng")&&!ENG)loadEngine()}
+  else if(mode==="read"){const r=READ[idx.read];const inC=READ.filter(x=>!cat||x[0]===cat);$("stag").innerHTML=`<select id="catsel" aria-label="Practice focus" style="min-height:36px;font-size:15px"><option value="">All topics (${READ.length})</option>${CATS.map(c=>`<option ${c===cat?"selected":""} value="${esc(c)}">${esc(c)} (${READ.filter(x=>x[0]===c).length})</option>`).join("")}</select> <span style="margin-left:6px">Sentence ${inC.indexOf(r)+1} of ${inC.length}</span>`;$("stitle").textContent="Read this out loud";$("sbody").textContent=AUD.ok?"Listen first if you like, then record. Every sound you make is checked against native English, plus your word stress, rhythm and intonation.":"Listen first if you like. Any word the listener gets wrong is a word a colleague might struggle with too.";$("extra").innerHTML=`<div class="read">${esc(r[1])}</div>${AUD.ok?`<p style="margin-top:12px;font-size:15px"><span id="engst"></span> ${ENG||engP?"":`<button id="engdl" style="min-height:36px;margin-left:6px">Download now</button>`}</p>`:""}`;engStatus();$("extra").insertAdjacentHTML("beforeend",`<p style="margin-top:6px;font-size:15px"><span id="vst"></span> <button id="vbtn" style="min-height:36px;margin-left:6px">Turn on natural voice</button></p>`);voiceStatus();$("vbtn").onclick=()=>loadVoice();$("catsel").onchange=e=>{cat=e.target.value;st("bf_cat",cat);if(cat&&READ[idx.read][0]!==cat)idx.read=READ.findIndex(x=>x[0]===cat);$("rep").innerHTML="";render()};if(st("bf_nat")&&!NAT)loadVoice();if($("engdl"))$("engdl").onclick=()=>{$("engdl").remove();loadEngine()};if(st("bf_eng")&&!ENG)loadEngine()}
   else if(mode==="scen"){const s=SCEN[idx.scen];$("stag").textContent=`Scenario ${idx.scen+1} of ${SCEN.length} · ${s[0]}`;$("stitle").textContent=s[1];$("sbody").textContent=s[2]}
   else if(mode==="jarg"){const j=JARG[idx.jarg],m=(st("bf_jm")||{})[j[0]]||{};$("stag").textContent=`Term ${idx.jarg+1} of ${JARG.length}${m.q&&m.u?" · mastered":""}`;$("stitle").textContent=j[0];$("sbody").textContent="First pick the meaning, then say a sentence of your own using it like a senior colleague would.";renderQuiz(j)}
   else{$("stag").textContent="Rehearse what you actually have to say";$("stitle").textContent=meetQ?"Answer this question":"Your real meeting";$("sbody").textContent=meetQ?meetQ:"Describe it, then let Claude prep you with an opening and the tough questions, or just say your opening out loud.";
@@ -242,16 +248,16 @@ function render(){
 }
 function renderQuiz(j){
   const others=JARG.filter(x=>x!==j).sort(()=>Math.random()-.5).slice(0,2).map(x=>x[1]),opts=[j[1],...others].sort(()=>Math.random()-.5);
-  $("extra").innerHTML=`<div class="quiz" id="quiz">${opts.map(o=>`<button data-ok="${o===j[1]}">${esc(o)}</button>`).join("")}</div><div id="jinfo" hidden><dl><dt>Register</dt><dd>${esc(j[2])}</dd><dt>Example</dt><dd>${esc(j[3])}</dd></dl></div>`;
+  $("extra").innerHTML=`<div class="quiz" id="quiz">${opts.map(o=>`<button data-ok="${o===j[1]}">${esc(o)}</button>`).join("")}</div><div id="jinfo" hidden><dl><dt>Register</dt><dd>${esc(j[2])}</dd><dt>Examples</dt><dd>${j[5].map(x=>`<div>“${esc(x)}”</div>`).join("")}</dd></dl></div>`;
   $("quiz").querySelectorAll("button").forEach(b=>b.onclick=()=>{const ok=b.dataset.ok==="true";b.className=ok?"right":"wrong";
     if(ok){$("quiz").querySelectorAll("button").forEach(x=>x.disabled=x!==b);$("jinfo").hidden=false;jm(j[0],"q")}});
 }
 function jm(term,k){const m=st("bf_jm")||{};m[term]=m[term]||{};m[term][k]=(m[term][k]||0)+1;st("bf_jm",m)}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.m));
 function go(m){if(on)return;mode=m;drill=null;$("rep").innerHTML="";$("live").textContent="";render();scrollTo({top:0})}
-const step=d=>{const n={read:READ,scen:SCEN,jarg:JARG}[mode].length;idx[mode]=(idx[mode]+d+n)%n;$("rep").innerHTML="";$("live").textContent="";render()};
+const step=d=>{const n={read:READ,scen:SCEN,jarg:JARG}[mode].length;do{idx[mode]=(idx[mode]+d+n)%n}while(mode==="read"&&cat&&READ[idx.read][0]!==cat);$("rep").innerHTML="";$("live").textContent="";render()};
 $("next").onclick=()=>step(1);$("prev").onclick=()=>step(-1);
-const hearText=()=>drill||(mode==="read"?READ[idx.read][1]:`${JARG[idx.jarg][0]}. ${JARG[idx.jarg][3]}`);
+const hearText=()=>drill||(mode==="read"?READ[idx.read][1]:`${JARG[idx.jarg][0]}. ${JARG[idx.jarg][5].join(" ")}`);
 $("hear").onclick=()=>speak(hearText());$("slow").onclick=()=>speak(hearText(),true);
 
 // ---------- Recording ----------
@@ -760,7 +766,10 @@ async function nativeAnalysis(text){
 }
 function spans(X){return X.ws.map((w,wi)=>{const fr=X.seq.filter(e=>e.w===wi&&e.fr).map(e=>e.fr);return fr.length?[Math.min(...fr.map(f=>f[0])),Math.max(...fr.map(f=>f[1]))]:null})}
 const seg=(x,sp)=>sp?x.subarray(Math.max(0,sp[0]*320-1600),Math.min(x.length,(sp[1]+1)*320+2400)):x;
-function semis(F){const fs=F.filter(f=>f.f0).map(f=>f.f0).sort((a,b)=>a-b);const med=fs[fs.length>>1]||1;return F.map(f=>f.f0?12*Math.log2(f.f0/med):null)}
+function semis(F){const fs=F.filter(f=>f.f0).map(f=>f.f0).sort((a,b)=>a-b);const med=fs[fs.length>>1]||1;let v=F.map(f=>f.f0?12*Math.log2(f.f0/med):null);
+  v=v.map((x,i)=>{if(x==null)return null;const w=v.slice(Math.max(0,i-3),i+4).filter(y=>y!=null).sort((p,q)=>p-q);return w[w.length>>1]});
+  let last=-1;v.forEach((x,i)=>{if(x==null)return;if(last>=0&&i-last>1&&i-last<=8)for(let k=last+1;k<i;k++)v[k]=v[last]+(x-v[last])*(k-last)/(i-last);last=i});
+  return v.map((x,i)=>x==null?null:v.slice(Math.max(0,i-2),i+3).filter(y=>y!=null).reduce((p,q,_,r)=>p+q/r.length,0))}
 function voicedRange(F){const mx=Math.max(...F.map(f=>f.rms));let a=F.findIndex(f=>f.rms>mx*.1),b=F.length-1;while(b>0&&F[b].rms<=mx*.1)b--;return[Math.max(0,a),b]}
 async function compareNative(){
   const box=$("cmp"),L=last;if(!box)return;
@@ -797,6 +806,7 @@ function drawCmp(a,b){const s=$("pcmp");if(!s)return;const all=[...a,...b].filte
 window.__bfTest=async(url,text)=>{const buf=await (await fetch(url)).arrayBuffer(),ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,16000,16000),ab=await ac.decodeAudioData(buf);
   const x=await to16k(ab.getChannelData(0),ab.sampleRate);await processAudio(x,{scripted:true,title:"Test",text,label:"Test",kind:"read"});return{score:last.score,heard:last.heard,iss:last.iss.length}};
 
+if(cat&&!CATS.includes(cat))cat="";if(cat)idx.read=READ.findIndex(x=>x[0]===cat);
 render();
 }
 </script>

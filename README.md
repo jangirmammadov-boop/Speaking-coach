@@ -27,6 +27,7 @@ It runs entirely in your browser. Nothing is uploaded, and there are no accounts
 | File | What it is |
 |---|---|
 | `index.html` | The whole app. |
+| `content.js` | Practice sentences, scenarios and jargon terms. |
 | `README.md` | This file. |
 | `LICENSE` | MIT licence for the app code. |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
