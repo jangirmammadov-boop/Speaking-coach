@@ -536,26 +536,49 @@ t:["T","Tongue tip on the ridge behind the top teeth, short burst of air.",["tim
 n:["N","Tongue tip on the ridge behind the top teeth.",["thin / thing"]],m:["M","Lips together, hum.",["some / sun"]],k:["K","Back of the tongue, strong burst.",["back / bag"]],p:["P","Lips together, puff of air.",["pat / bat"]],f:["F","Top teeth on the lower lip, no voice.",["free / three","fan / van"]],j:["Y as in “yes”","Tongue high and forward, glide.",["yes / jess","use / ooze"]]};
 const IPA_SHOW=x=>x==="ɑ"?"ɑː":x==="i"?"iː":x==="u"?"uː":x==="ɜ"?"ɜː":x;
 let ENG=null,engP=null,engProg={};
-function engStatus(){const el=$("engst");if(!el)return;if(ENG){el.textContent="Sound checker ready on this device.";return}
+function engStatus(){const el=$("engst");if(!el)return;if(ENG){el.textContent=`Sound checker ready${ENG.dev==="webgpu"?" (fast graphics-chip mode)":""}.`;return}
   const fs=Object.values(engProg),L=fs.reduce((a,f)=>a+(f.loaded||0),0),T=fs.reduce((a,f)=>a+(f.total||0),0);
   el.textContent=engP?(T?`Downloading the sound checker… ${Math.round(L/1048576)} of ${Math.round(T/1048576)} MB (one time only)`:"Loading the sound checker…"):"Sound checker: one-time download of about 300 MB. It starts when you first record, or tap Download now."}
 function loadEngine(){
   if(ENG)return Promise.resolve(ENG);if(engP)return engP;
-  engP=(async()=>{
-    const tf=await import(TFJS);tf.env.allowLocalModels=false;
-    const [model,vocab,dict]=await Promise.all([
-      tf.AutoModelForCTC.from_pretrained(MODEL,{dtype:"q8",device:"wasm",progress_callback:p=>{if(p.file&&p.total){engProg[p.file]={loaded:p.loaded,total:p.total};engStatus()}}}),
-      fetch(`https://huggingface.co/${MODEL}/resolve/main/vocab.json`).then(r=>r.json()),
-      import(CMU).then(m=>m.dictionary)]);
-    const id2={};for(const [k,v] of Object.entries(vocab))id2[v]=k;
-    ENG={tf,model,id2,dict};st("bf_eng",1);engStatus();return ENG})();
+  engP=Promise.all([wcall("load"),import(CMU).then(m=>m.dictionary)]).then(([dev,dict])=>{ENG={dev,dict};st("bf_eng",1);engStatus();return ENG});
   engP.catch(e=>{console.error(e);engP=null;const el=$("engst");if(el)el.textContent="The sound checker couldn't load. Check your connection and try again."});
   engStatus();return engP;
 }
+// Heavy AI work runs in a background worker so the page never freezes.
+const WSRC=()=>`
+const TFJS="${TFJS}",MODEL="${MODEL}",KOKORO="${KOKORO}";
+let tf,model,id2,dev,ready,tts,vready,q=Promise.resolve();
+const prog=p=>{if(p.status==="progress"&&p.file)postMessage({prog:{file:p.file,loaded:p.loaded,total:p.total}})};
+async function load(){tf=await import(TFJS);tf.env.allowLocalModels=false;let gpu=false;
+  try{gpu=!!(self.navigator&&navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
+  try{model=await tf.AutoModelForCTC.from_pretrained(MODEL,gpu?{dtype:"q4f16",device:"webgpu",progress_callback:prog}:{dtype:"q8",device:"wasm",progress_callback:prog});dev=gpu?"webgpu":"wasm"}
+  catch(e){if(!gpu)throw e;model=await tf.AutoModelForCTC.from_pretrained(MODEL,{dtype:"q8",device:"wasm",progress_callback:prog});dev="wasm"}
+  const v=await fetch("https://huggingface.co/"+MODEL+"/resolve/main/vocab.json").then(r=>r.json());id2={};for(const k in v)id2[v[k]]=k;return dev}
+async function rec(x){let m=0;for(let i=0;i<x.length;i++)m+=x[i];m/=x.length;let s=0;for(let i=0;i<x.length;i++)s+=(x[i]-m)**2;s=Math.sqrt(s/x.length)+1e-7;
+  const y=new Float32Array(x.length);for(let i=0;i<x.length;i++)y[i]=(x[i]-m)/s;
+  const o=await model({input_values:new tf.Tensor("float32",y,[1,y.length]),attention_mask:new tf.Tensor("int64",new BigInt64Array(y.length).fill(1n),[1,y.length])});
+  const L=o.logits,T=L.dims[1],V=L.dims[2],d=L.data,seq=[];let prev=-1;
+  for(let t=0;t<T;t++){let bi=0,bv=-Infinity;for(let k=0;k<V;k++){const z=+d[t*V+k];if(z>bv){bv=z;bi=k}}
+    if(bi!==prev){const tok=id2[bi];if(tok&&!/^[<\\\\[|]/.test(tok)&&tok.trim())seq.push({raw:tok,a:t,b:t})}else if(seq.length&&id2[bi]===seq[seq.length-1].raw)seq[seq.length-1].b=t;prev=bi}
+  return seq}
+async function vload(){const m=await import(KOKORO);tts=await m.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm"});return 1}
+onmessage=e=>{const {id,cmd,a}=e.data;
+  const run=async()=>{if(cmd==="load"){ready=ready||load();ready.catch(()=>{ready=null});return await ready}
+    if(cmd==="rec"){await (ready||(ready=load()));return await rec(a.x)}
+    if(cmd==="vload"){vready=vready||vload();vready.catch(()=>{vready=null});return await vready}
+    if(cmd==="say"){await (vready||(vready=vload()));const r=await tts.generate(a.text,{voice:a.voice,speed:a.speed});return{x:r.audio,sr:r.sampling_rate}}};
+  const p=(cmd==="load"||cmd==="vload")?run():(q=q.then(run,run));
+  p.then(r=>postMessage({id,ok:r},r&&r.x?[r.x.buffer]:[]),err=>postMessage({id,err:String(err&&err.message||err)}))};`;
+let W=null,wid=0;const WP=new Map();
+function worker(){if(W)return W;W=new Worker(URL.createObjectURL(new Blob([WSRC()],{type:"text/javascript"})),{type:"module"});
+  W.onmessage=e=>{const d=e.data;if(d.prog){engProg[d.prog.file]={loaded:d.prog.loaded,total:d.prog.total};engStatus();voiceStatus();return}const p=WP.get(d.id);if(!p)return;WP.delete(d.id);d.err?p.rej(new Error(d.err)):p.res(d.ok)};
+  W.onerror=e=>{console.error(e)};return W}
+function wcall(cmd,a,tr){return new Promise((res,rej)=>{const id=++wid;WP.set(id,{res,rej});worker().postMessage({id,cmd,a},tr||[])})}
 // ---- audio capture ----
 let media=null,actx=null,proc=null,chunks=[],srcRate=48000,recTimer=null,recT0=0;
 function startAudio(){
-  AUD.rec=true;finals=[];interim="";done=false;$("rep").innerHTML="";$("live").textContent="";on=true;
+  AUD.rec=true;if(NAT||natP||st("bf_nat"))setTimeout(()=>nativeAnalysis(task().text).catch(()=>{}),300);finals=[];interim="";done=false;$("rep").innerHTML="";$("live").textContent="";on=true;
   try{actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
   $("mic").classList.add("on");$("recst").textContent="Recording… tap to stop";$("mic").setAttribute("aria-label","Stop recording");
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}).then(s=>{
@@ -595,15 +618,7 @@ function frames(x){ // 20 ms frames: rms and pitch (Hz or 0)
   return{F,mx};
 }
 // ---- phoneme recognition ----
-async function recognise(x){
-  const {tf,model,id2}=ENG;let m=0;for(let i=0;i<x.length;i++)m+=x[i];m/=x.length;let v=0;for(let i=0;i<x.length;i++)v+=(x[i]-m)**2;const sd=Math.sqrt(v/x.length)+1e-7;
-  const y=new Float32Array(x.length);for(let i=0;i<x.length;i++)y[i]=(x[i]-m)/sd;
-  const out=await model({input_values:new tf.Tensor("float32",y,[1,y.length]),attention_mask:new tf.Tensor("int64",new BigInt64Array(y.length).fill(1n),[1,y.length])});
-  const L=out.logits,[,T,V]=L.dims,d=L.data,seq=[];let prev=-1;
-  for(let t=0;t<T;t++){let bi=0,bv=-Infinity;for(let k=0;k<V;k++){const z=d[t*V+k];if(z>bv){bv=z;bi=k}}
-    if(bi!==prev){const tok=id2[bi];if(tok&&!/^[<\[|]/.test(tok)&&tok.trim())seq.push({raw:tok,a:t,b:t})}else if(seq.length&&id2[bi]===seq[seq.length-1].raw)seq[seq.length-1].b=t;prev=bi}
-  return seq;
-}
+async function recognise(x){const c=new Float32Array(x);return wcall("rec",{x:c},[c.buffer])}
 const SPLIT={"əl":["ə","l"],"aɪɚ":["aɪ","ɜ"],"aɪə":["aɪ","ə"],"ts":["t","s"],"ju":["j","u"],"eə":["ɛ","ə"],"ʊə":["ʊ","ə"],"iə":["i","ə"]};
 function canonHeard(seq){
   const ex=[];seq.forEach(o=>{let t=o.raw.replace(/[\u02d0\u02d1\u02c8\u02cc\u0329\u032f\u0361:]/g,"");
@@ -654,7 +669,9 @@ function alignP(E,H){
   return res;
 }
 // ---- the full analysis ----
-async function processAudio(x16,t){
+function trimSil(x){const H=320,n=Math.floor(x.length/H),r=new Float32Array(n);let mx=0;for(let k=0;k<n;k++){let e=0;for(let i=k*H;i<k*H+H;i++)e+=x[i]*x[i];r[k]=Math.sqrt(e/H);if(r[k]>mx)mx=r[k]}
+  let a=0,b=n-1;while(a<n&&r[a]<mx*.08)a++;while(b>a&&r[b]<mx*.08)b--;return x.subarray(Math.max(0,(a-15)*H),Math.min(x.length,(b+16)*H))}
+async function processAudio(x16,t){x16=trimSil(x16);
   const tAll=Date.now();
   if(!ENG){$("rep").innerHTML=`<p><span class="spin"></span><span id="engst2">Loading the sound checker. The first time takes a few minutes; after that it's instant.</span></p>`;await loadEngine()}
   $("rep").innerHTML=`<p><span class="spin"></span>Listening to every sound…</p>`;
@@ -738,14 +755,14 @@ let NAT=null,natP=null,player=null;
 function natVoice(){return acc==="en-GB"?"bf_emma":"af_heart"}
 function loadVoice(){
   if(NAT)return Promise.resolve(NAT);if(natP)return natP;
-  natP=(async()=>{const m=await import(KOKORO);NAT=await m.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm"});st("bf_nat",1);voiceStatus();return NAT})();
+  natP=wcall("vload").then(()=>{NAT=1;st("bf_nat",1);voiceStatus();return NAT});
   natP.catch(e=>{console.error(e);natP=null;const el=$("vst");if(el)el.textContent="The natural voice couldn't load. Using your browser's best voice."});
   voiceStatus();return natP;
 }
 function voiceStatus(){const el=$("vst");if(!el)return;el.textContent=NAT?"Natural voice on.":natP?"Loading the natural voice (about 90 MB, one time)…":"The native voice uses your browser. For a natural human-like voice, turn on the free natural voice (about 90 MB, one time).";const b=$("vbtn");if(b)b.hidden=!!(NAT||natP)}
 async function nativeAudio(text,slow){
   const k=natVoice()+"|"+(slow?1:0)+"|"+text;if(NATCACHE.has(k))return NATCACHE.get(k);
-  const p=(async()=>{const tts=await loadVoice(),a=await tts.generate(text,{voice:natVoice(),speed:slow?.8:1});return{x:a.audio,sr:a.sampling_rate}})();
+  const p=(async()=>{await loadVoice();return await wcall("say",{text,voice:natVoice(),speed:slow?.8:1})})();
   NATCACHE.set(k,p);p.catch(()=>NATCACHE.delete(k));return p;
 }
 function wavURL(x,sr){const n=x.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
@@ -806,6 +823,7 @@ function drawCmp(a,b){const s=$("pcmp");if(!s)return;const all=[...a,...b].filte
 window.__bfTest=async(url,text)=>{const buf=await (await fetch(url)).arrayBuffer(),ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,16000,16000),ab=await ac.decodeAudioData(buf);
   const x=await to16k(ab.getChannelData(0),ab.sampleRate);await processAudio(x,{scripted:true,title:"Test",text,label:"Test",kind:"read"});return{score:last.score,heard:last.heard,iss:last.iss.length}};
 
+setTimeout(()=>{if(st("bf_eng"))loadEngine();if(st("bf_nat"))loadVoice()},1200);
 if(cat&&!CATS.includes(cat))cat="";if(cat)idx.read=READ.findIndex(x=>x[0]===cat);
 render();
 }
