@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boardroom English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a demanding executive speaking coach, direct and warm
+   IDEA: the boardroom flip-chart slab: one bold orange card holds the task
+   PICTURE: the live task slab plus a big score, word-by-word accent marks
+   COLOUR and TYPE: ink on white, signal orange #ff4a1c, green/amber/red marks; Sofia Sans Condensed + Instrument Sans
+   LAYOUT: one column, tabs, slab, mic, report; dashboard stats on Today */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3ece8);--mut:light-dark(#5d5753,#b3a79f);--v:#ff4a1c;--vd:light-dark(#d93a10,#ff6b45);--ok:light-dark(#0b7a4b,#3ccf8e);--mid:light-dark(#a86a00,#f0b84a);--line:light-dark(#e6e1de,#2c2420);--card:light-dark(#faf8f7,#1b1411)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(4vw,16px)}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 16px;font-weight:600;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--ink);color:var(--bg)}
+select,input{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;width:100%}
+textarea{width:100%;min-height:84px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px}
+.hint{color:var(--mut);font-size:14px}.err{color:var(--vd);font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 10px;flex-wrap:wrap}.top h1{font-size:34px}
+.top .r{display:flex;gap:8px;align-items:center}
+.streak{font-weight:700;color:var(--vd);white-space:nowrap}
+.tabs{display:flex;gap:6px;margin:6px 0 14px;overflow-x:auto;padding-bottom:4px}.tabs button{flex:none;border-color:var(--line)}
+.tabs button[aria-selected=true]{background:var(--v);border-color:var(--v);color:#fff}
+.slab{background:var(--v);color:#fff;border-radius:18px;padding:clamp(20px,4vw,36px)}
+.slab .tag{font-size:14px;font-weight:600;opacity:.9}
+.slab h2{font-size:clamp(26px,5vw,42px);margin:8px 0 10px}
+.slab p{margin:0;max-width:62ch;font-size:17px}
+.slab .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.slab button{border-color:#fff;color:#fff}
+.slab textarea{border:0;color:#111;background:#fff;margin-top:6px}
+.slab select{background:#fff;color:#111;border:0;width:auto}
+.read{background:#fff;color:#111;border-radius:12px;padding:14px 16px;font-size:20px;line-height:1.5;margin-top:12px}
+dl{margin:10px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}dt{font-weight:600;opacity:.85}dd{margin:0}
+.rec{display:flex;align-items:center;gap:14px;margin:20px 0 8px;flex-wrap:wrap}
+.mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;padding:0;flex:none}
+.mic.on{background:var(--v);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(255,74,28,.25)}}
+#live{color:var(--mut);font-style:italic;margin:0 0 10px;min-height:1.5em}
+details.type{margin:0 0 14px}details.type summary{cursor:pointer;color:var(--mut);font-size:15px;padding:6px 0}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;border-top:3px solid var(--ink);padding-top:16px}
+.score .big{font-size:clamp(64px,14vw,96px);color:var(--vd);font-variant-numeric:tabular-nums}.score h3{font-size:26px}
+.bars{display:grid;gap:8px;margin:14px 0 4px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i b{display:block;height:100%;background:var(--v)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.sec{border-top:1px solid var(--line);padding:16px 0}.sec h3{font-size:24px;margin-bottom:8px}
+.words{font-size:20px;line-height:1.6}
+.w{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;line-height:1.3;margin:2px 0;color:inherit;border:0;background:none;padding:2px 4px;min-height:0;border-radius:6px;font-weight:500;border-bottom:3px solid transparent}
+.w small{font-size:13px;color:var(--vd);font-weight:600}
+.w.g{border-bottom-color:var(--ok)}.w.m{border-bottom-color:var(--mid);background:light-dark(#fff4dc,#2b2210)}.w.b{border-bottom-color:var(--vd);background:light-dark(#ffe6de,#2e1510)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:6px}
+.fix{padding:10px 0;border-bottom:1px dashed var(--line)}.fix s{color:var(--mut)}.fix strong{color:var(--vd)}.fix div{color:var(--mut);font-size:15px}
+.model{background:var(--card);border-left:4px solid var(--v);padding:14px 16px;border-radius:0 10px 10px 0;font-size:17px}
+ul.pl{padding-left:1.1em;margin:0}ul.pl li{margin:6px 0}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px;min-height:36px}
+.chip.b{border-color:var(--vd)}.chip.ok{border-color:var(--ok)}
+.hi{padding:12px 0;border-bottom:1px solid var(--line)}.hi .s{font-family:"Sofia Sans Condensed",sans-serif;font-size:28px;color:var(--vd);float:right;margin-left:10px}.hi p{margin:4px 0;color:var(--mut);font-size:15px}
+.scroll{overflow-x:auto}
+.note{border:2px solid var(--vd);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border-radius:14px;padding:14px}.kpi b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:40px;line-height:1;color:var(--vd);font-variant-numeric:tabular-nums}.kpi span{font-size:14px;color:var(--mut)}
+.spark{display:flex;align-items:flex-end;gap:3px;height:90px;margin:8px 0}.spark i{flex:1;max-width:28px;background:var(--v);border-radius:3px 3px 0 0;min-height:3px;opacity:.85}
+.plan{display:grid;gap:8px;margin-top:12px}.plan button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border-color:#fff;color:#fff;padding:10px 14px}
+.plan button.done{opacity:.6;text-decoration:line-through}
+.quiz{display:grid;gap:8px;margin-top:12px}.quiz button{text-align:left;padding:10px 14px;border-color:#fff;color:#fff}
+.quiz button.right{background:#fff;color:var(--ok)}.quiz button.wrong{background:#fff;color:var(--vd)}
+.ai{background:var(--card);border-radius:14px;padding:16px;margin-top:8px}
+.ai h4{margin:14px 0 6px;font-size:17px}.ai h4:first-child{margin-top:0}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--v);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:6.5em minmax(0,1fr) 2.2em}.top h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+  <header class="top"><h1>Boardroom English</h1>
+    <div class="r"><span class="streak" id="streak"></span><select id="acc" aria-label="Accent" style="width:auto"><option value="en-US">American</option><option value="en-GB">British</option></select></div></header>
+  <p class="note" id="nomic" hidden>Live listening isn't available in this browser. Open this page in <strong>Chrome</strong>, <strong>Edge</strong> or <strong>Safari</strong>. On a phone, use “Type or use your keyboard mic” under the mic button: tap the mic on your phone keyboard and speak.</p>
+  <div class="tabs" role="tablist">
+    <button data-m="home" aria-selected="true">Today</button>
+    <button data-m="read" aria-selected="false">Accent check</button>
+    <button data-m="scen" aria-selected="false">Exec scenarios</button>
+    <button data-m="jarg" aria-selected="false">Jargon</button>
+    <button data-m="free" aria-selected="false">My meeting</button>
+  </div>
+</div>
+<main class="wrap">
+  <section id="home"></section>
+  <section class="slab" id="slab" hidden>
+    <div class="tag" id="stag"></div><h2 id="stitle"></h2><p id="sbody"></p><div id="extra"></div>
+    <div id="freebox" hidden><label for="freein" style="font-weight:600">Describe the real situation</label><textarea id="freein" placeholder="e.g. Tomorrow I tell our CFO the migration slips three weeks because the vendor missed a milestone."></textarea></div>
+    <div class="row" id="nav"><button id="prev">Previous</button><button id="next">Next</button><button id="hear">Hear it</button><button id="slow">Hear it slowly</button></div>
+  </section>
+  <section id="recbox" hidden><div class="rec">
+    <button class="mic" id="mic" aria-label="Start recording"><svg width="30" height="30" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+    <div><strong id="recst">Tap to record</strong><div class="hint">Speak as you would in the room. Tap again to stop.</div></div></div>
+    <p id="live" aria-live="polite"></p>
+    <details class="type" id="typebox"><summary>Type or use your keyboard mic instead</summary><textarea id="typein" placeholder="On a phone, tap the mic on your keyboard and speak. Then press Score it."></textarea><div class="ctl"><button class="pri" id="typego">Score it</button></div></details>
+  </section>
+  <section id="rep" aria-live="polite"></section>
+</main>
+<script src="content.js"></script>
+<script>
+{
+const READ=[
+["Executive","Our strategic priority this quarter is to determine whether the acquisition will genuinely deliver the projected synergies."],
+["Executive","I'd like to clarify the methodology before we commit additional resources to the third-party vendor."],
+["Finance","The analysis suggests that the deterioration in margins is primarily attributable to rising procurement costs."],
+["Stakeholders","Realistically, we won't be able to accommodate every stakeholder's requirements within the existing budget."],
+["Finance","Let me walk you through the key assumptions behind the revenue forecast for the next fiscal year."],
+["Executive","We've thoroughly evaluated the alternatives, and I'd recommend we prioritise the infrastructure upgrade."],
+["Strategy","The regulatory environment is increasingly unpredictable, which complicates our long-term growth trajectory."],
+["Ownership","To be perfectly candid, the timeline was overly ambitious, and that's on me."],
+["Board","Could you elaborate on what specifically would constitute success from the board's perspective?"],
+["Ownership","Ultimately, this is a question of accountability, not capability."],
+["Strategy","Our competitors are aggressively pursuing market share in the hospitality and healthcare sectors."],
+["Meetings","I think there's a misunderstanding about the scope, so let me reiterate what we actually agreed."],
+["TH sounds","Throughout the third quarter, we thought the growth would be worth the threefold investment."],
+["V and W","We value every vendor's view, but we will verify the revised warranty before we move forward."],
+["R and L","The rollout was largely reliable, although the regional reporting really lagged."],
+["Word stress","The company's photography archive is a strategic asset for our development and analytics teams."],
+["Word stress","We need a comprehensive, sustainable and economically viable alternative to the current architecture."],
+["Finance","Our earnings before interest, taxes, depreciation and amortisation exceeded the consensus estimate."],
+["Negotiation","We're prepared to extend the contract, provided the pricing reflects the volume we're committing to."],
+["Intonation","Do you want to launch in March, or would you rather wait until the pilot results are in?"],
+["Intonation","We hit the target. We didn't hit it by luck. And we can hit it again next quarter."],
+["Short vowels","Let's fix the bid, ship the build, and check the full budget with the whole team."],
+["Linking","What I'd like to do is pick up on a couple of issues and agree on a next step."],
+["Data","The data indicates a significant increase in churn, particularly among enterprise clients."]];
+const SCEN=[
+["Pushing back","Your VP wants the launch moved up two weeks","You believe it will compromise quality. Disagree without sounding defensive, and offer an alternative."],
+["Bad news","Announce a budget overrun","The project is 18% over budget. Explain why to the steering committee and what you'll do about it."],
+["Small talk","The elevator with the CEO","You have 30 seconds. The CEO asks: 'So, what are you working on these days?'"],
+["Negotiation","A supplier wants a 12% price increase","Respond firmly but keep the relationship warm. Anchor on value and propose terms."],
+["Feedback","Critical feedback to a senior peer","Their status updates are consistently late and it's blocking your team. Raise it constructively."],
+["Meetings","Interrupt someone dominating the call","Politely take the floor back and steer to the decision you need."],
+["Pitching","Pitch a new initiative in 45 seconds","Propose automating monthly reporting. Cover problem, impact and ask."],
+["Ambiguity","You don't know the answer","A board member asks a detailed question you can't answer. Handle it credibly."],
+["Stakeholders","Say no to another department","Sales wants a custom feature by Friday. Decline, explain priorities, keep goodwill."],
+["Conflict","Two directors disagree in front of you","Summarise both positions neutrally and propose a way forward."],
+["Interview","'Tell me about a time you failed.'","Senior-level interview. Show ownership, learning and impact."],
+["Updates","Give a crisp status update","On track overall, one dependency at risk. 30 seconds, bottom line first."],
+["Investor","Explain a missed quarter to investors","Revenue came in 6% below guidance. Own it, explain the drivers, restate confidence with evidence."],
+["Layoffs","Announce a team restructure","Two roles are being merged. Be clear, humane and specific about next steps."],
+["Promotion","Make the case for your promotion","Your manager asks why you're ready for the next level. Use impact, scope and evidence."],
+["Client","A key client threatens to leave","They're unhappy with response times. De-escalate, acknowledge, and commit to a concrete plan."],
+["Town hall","Answer a tough question at a town hall","An employee asks why bonuses were cut while the company grew. Be honest and credible."],
+["Decision","Ask the exec team for a decision","You need approval for a $400k tooling budget. Frame options, recommendation and risk."]];
+const JARG=[
+["Move the needle","Make a noticeable difference to a key result.","Fine in strategy talk; overuse sounds hollow.","Will this campaign actually move the needle on retention?",["move the needle"]],
+["Bandwidth","Available capacity to take something on.","Natural and widely used.","I don't have the bandwidth to take that on this quarter.",["bandwidth"]],
+["Circle back","Return to a topic later.","Very overused; 'come back to' is cleaner.","Let's park pricing and circle back on Thursday.",["circle back"]],
+["Low-hanging fruit","Easy wins with quick payoff.","Acceptable, but name the actual wins.","The low-hanging fruit is consolidating our two CRM licences.",["low hanging fruit","low-hanging fruit"]],
+["Align on","Reach a shared understanding or decision.","Common; say what you're aligning on.","Can we align on scope before we discuss timelines?",["align on","aligned on","alignment"]],
+["Pushback","Resistance or objection.","Neutral and precise.","We got some pushback from legal on the data clause.",["pushback","push back"]],
+["Table it","UK: put up for discussion. US: postpone.","Ambiguous in global teams; say 'postpone' or 'raise'.","Let's table this until we have the legal view.",["table it","table this","table that"]],
+["Stakeholder buy-in","Support from the people affected.","Standard and useful.","Without buy-in from regional leads, this will stall.",["buy-in","buy in"]],
+["Take it offline","Discuss separately, outside this meeting.","Keeps meetings on track.","Good point. Shall we take it offline?",["offline"]],
+["Net-net","The bottom line, after everything.","Senior-sounding; use sparingly.","Net-net, we're two weeks behind but within budget.",["net net","net-net"]],
+["Headwinds","Factors slowing progress.","Good in finance and strategy.","We're facing currency headwinds in EMEA.",["headwind"]],
+["Level-set","Make sure everyone has the same baseline.","Common in US corporate.","Before we start, let me level-set on where we are.",["level set","level-set"]],
+["Course-correct","Adjust direction after spotting a problem.","Clear and professional.","The early data lets us course-correct before launch.",["course correct","course-correct","course correction"]],
+["Double-click on","Go into more detail on a topic.","Trendy tech-speak; 'dig into' is safer.","Can we double-click on the churn numbers?",["double click","double-click"]],
+["Boil the ocean","Try to do too much at once.","Useful warning; widely understood.","Let's not boil the ocean. Start with two markets.",["boil the ocean"]],
+["Deep dive","A thorough, detailed analysis.","Very common; fine in agendas.","We'll do a deep dive on pricing next week.",["deep dive"]],
+["North star","The single guiding goal or metric.","Popular in product and strategy.","Customer retention is our north star for 2025.",["north star"]],
+["Runway","Time or money left before you must act.","Finance and startup staple.","We have eighteen months of runway at the current burn.",["runway"]],
+["Burn rate","Speed at which cash is being spent.","Precise in finance contexts.","Our burn rate dropped 20% after the restructure.",["burn rate","burn"]],
+["Scalable","Able to grow without costs growing as fast.","Overused; back it with numbers.","The manual process isn't scalable beyond ten clients.",["scalable","scale"]],
+["Synergies","Extra value from combining two parts.","Sounds like M&A speak; be specific.","The merger's synergies are mainly in procurement.",["synerg"]],
+["Leverage","Use something to maximum advantage.","Common verb; 'use' is often better.","We can leverage our existing partner network.",["leverage"]],
+["Pivot","Change strategy fundamentally.","Startup term; fine if the change is real.","We pivoted from hardware to a subscription model.",["pivot"]],
+["Deliverables","Concrete outputs promised in a project.","Standard project language.","The deliverables for phase one are due Friday.",["deliverable"]],
+["Ballpark","A rough estimate.","Friendly and useful.","Can you give me a ballpark figure for the rollout?",["ballpark"]],
+["Touch base","Briefly make contact.","Common but bland; 'check in' works too.","Let's touch base after the client call.",["touch base"]],
+["Run it up the flagpole","Test an idea with senior people.","Dated; use with a smile.","Let me run it up the flagpole with the CFO.",["flagpole"]],
+["Ducks in a row","Be well organised and prepared.","Informal but common.","Get your ducks in a row before the audit.",["ducks in a row"]],
+["Granular","Very detailed.","Useful and precise.","We need a more granular view of regional costs.",["granular"]],
+["Value-add","The extra benefit something provides.","Frequent in sales; say what the value is.","What's the value-add for the customer here?",["value add","value-add","added value"]],
+["Mission-critical","Essential to the organisation working.","Strong; reserve it for things that truly are.","Payroll integration is mission-critical.",["mission critical","mission-critical"]],
+["Hard stop","A firm end time you can't go past.","Polite and clear.","I have a hard stop at three, so let's prioritise.",["hard stop"]]];
+JARG.forEach(j=>{j[5]=[j[3]]});
+{const C=window.BE_CONTENT||{},seen=new Set(JARG.map(j=>j[0].toLowerCase())),rs=new Set(READ.map(r=>r[1]));
+ (C.READ||[]).forEach(r=>{if(!rs.has(r[1]))READ.push(r)});(C.SCEN||[]).forEach(x=>SCEN.push(x));
+ (C.JARG||[]).forEach(([t,m,r,ex])=>{if(seen.has(t.toLowerCase()))return;seen.add(t.toLowerCase());const b=t.toLowerCase();JARG.push([t,m,r,ex[0],[...new Set([b,b.replace(/-/g," "),b.replace(/ /g,"-")])],ex])})}
+const CATS=[...new Set(READ.map(r=>r[0]))];let cat=(()=>{try{return JSON.parse(localStorage.getItem("bf_cat"))||""}catch(e){return""}})();
+// Stress and sound guide for words non-native speakers often miss in business English
+const STRESS={determine:"de-TER-mine /dɪˈtɜːrmɪn/",acquisition:"ac-qui-SI-tion /ˌækwɪˈzɪʃn/",synergies:"SYN-er-gies /ˈsɪnərdʒiz/",methodology:"meth-od-OL-ogy /ˌmeθəˈdɑːlədʒi/",deterioration:"de-te-ri-o-RA-tion /dɪˌtɪriəˈreɪʃn/",attributable:"at-TRIB-ut-able /əˈtrɪbjətəbl/",procurement:"pro-CURE-ment /prəˈkjʊrmənt/",accommodate:"ac-COM-mo-date /əˈkɑːmədeɪt/",stakeholder:"STAKE-hold-er /ˈsteɪkhoʊldər/",fiscal:"FIS-cal /ˈfɪskl/",thoroughly:"THOR-ough-ly /ˈθɜːroʊli/",prioritise:"pri-OR-i-tise /praɪˈɔːrətaɪz/",prioritize:"pri-OR-i-tize /praɪˈɔːrətaɪz/",infrastructure:"IN-fra-struc-ture /ˈɪnfrəstrʌktʃər/",regulatory:"REG-u-la-to-ry /ˈreɡjələtɔːri/",trajectory:"tra-JEC-to-ry /trəˈdʒektəri/",ambitious:"am-BI-tious /æmˈbɪʃəs/",elaborate:"e-LAB-o-rate /ɪˈlæbəreɪt/",constitute:"CON-sti-tute /ˈkɑːnstɪtuːt/",accountability:"ac-count-a-BIL-i-ty /əˌkaʊntəˈbɪləti/",capability:"ca-pa-BIL-i-ty /ˌkeɪpəˈbɪləti/",hospitality:"hos-pi-TAL-i-ty /ˌhɑːspɪˈtæləti/",reiterate:"re-IT-er-ate /riˈɪtəreɪt/",photography:"pho-TOG-ra-phy /fəˈtɑːɡrəfi/",strategic:"stra-TE-gic /strəˈtiːdʒɪk/",development:"de-VEL-op-ment /dɪˈveləpmənt/",analytics:"an-a-LYT-ics /ˌænəˈlɪtɪks/",comprehensive:"com-pre-HEN-sive /ˌkɑːmprɪˈhensɪv/",sustainable:"sus-TAIN-able /səˈsteɪnəbl/",economically:"e-co-NOM-ic-al-ly /ˌekəˈnɑːmɪkli/",viable:"VI-able /ˈvaɪəbl/",architecture:"AR-chi-tec-ture /ˈɑːrkɪtektʃər/",depreciation:"de-pre-ci-A-tion /dɪˌpriːʃiˈeɪʃn/",amortisation:"a-mor-ti-SA-tion /ˌæmərtəˈzeɪʃn/",consensus:"con-SEN-sus /kənˈsensəs/",estimate:"EST-i-mate (noun) /ˈestɪmət/",significant:"sig-NIF-i-cant /sɪɡˈnɪfɪkənt/",particularly:"par-TIC-u-lar-ly /pərˈtɪkjələrli/",enterprise:"EN-ter-prise /ˈentərpraɪz/",throughout:"through-OUT /θruːˈaʊt/",third:"third /θɜːrd/ (tongue between teeth)",thought:"thought /θɔːt/",threefold:"THREE-fold /ˈθriːfoʊld/",worth:"worth /wɜːrθ/",value:"VAL-ue /ˈvæljuː/ (top teeth on lip for v)",vendor:"VEN-dor /ˈvendər/",verify:"VER-i-fy /ˈverɪfaɪ/",revised:"re-VISED /rɪˈvaɪzd/",warranty:"WAR-ran-ty /ˈwɔːrənti/",rollout:"ROLL-out /ˈroʊlaʊt/",largely:"LARGE-ly /ˈlɑːrdʒli/",reliable:"re-LI-able /rɪˈlaɪəbl/",regional:"RE-gion-al /ˈriːdʒənl/",churn:"churn /tʃɜːrn/",reflects:"re-FLECTS /rɪˈflekts/",committing:"com-MIT-ting /kəˈmɪtɪŋ/",competitors:"com-PET-i-tors /kəmˈpetɪtərz/",aggressively:"ag-GRES-sive-ly /əˈɡresɪvli/",healthcare:"HEALTH-care /ˈhelθker/",misunderstanding:"mis-un-der-STAND-ing /ˌmɪsʌndərˈstændɪŋ/",candid:"CAN-did /ˈkændɪd/",ultimately:"UL-ti-mate-ly /ˈʌltɪmətli/",analysis:"a-NAL-y-sis /əˈnæləsɪs/",whether:"wheth-er /ˈweðər/ (voiced th)",genuinely:"GEN-u-ine-ly /ˈdʒenjuɪnli/",projected:"pro-JEC-ted /prəˈdʒektɪd/",requirements:"re-QUIRE-ments /rɪˈkwaɪərmənts/",alternatives:"al-TER-na-tives /ɔːlˈtɜːrnətɪvz/",alternative:"al-TER-na-tive /ɔːlˈtɜːrnətɪv/",unpredictable:"un-pre-DIC-ta-ble /ˌʌnprɪˈdɪktəbl/",complicates:"COM-pli-cates /ˈkɑːmplɪkeɪts/",increasingly:"in-CREAS-ing-ly /ɪnˈkriːsɪŋli/"};
+const FILL=["um","uh","erm","er","ah","you know","basically","actually","literally","sort of","kind of","i mean","like you know"];
+const HEDGE=["i think","maybe","i guess","probably","hopefully","i feel like","a little bit","just","i'm not sure","kind of","sort of"];
+const WEAK={very:"drop it or use a stronger word (critical, significant)",really:"drop it",good:"strong, solid, effective",bad:"concerning, weak, damaging",big:"significant, major, substantial",get:"secure, obtain, achieve",thing:"issue, factor, priority",things:"issues, factors, priorities","a lot":"substantial, considerable",stuff:"work, items, material",nice:"valuable, effective",try:"aim, intend",problem:"risk, issue, constraint"};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const st=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const norm=w=>w.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9'%-]/g,"");
+const toks=s=>s.split(/\s+/).map(norm).filter(Boolean);
+const day=d=>{d=d||new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+let mode="home",idx={read:0,scen:0,jarg:0},acc=st("bf_acc")||"en-US",drill=null,meetQ=null;
+let rec=null,on=false,finals=[],interim="",tFirst=0,tLast=0,pauses=0,last=null,done=false;
+let DICT=null,SAMPLE=null,TTS=null,aiOK=st("bf_ai")||false;
+$("acc").value=acc;$("acc").onchange=()=>{acc=$("acc").value;st("bf_acc",acc)};
+
+// Platform capabilities (inside the Claude link): live dictation, Claude coaching, Claude voice
+if(window.claude&&claude.use){
+  claude.use("dictation").then(d=>{DICT=d;if(d)wireDict();micAvail()}).catch(()=>{});
+  claude.use("sample").then(s=>{SAMPLE=s}).catch(()=>{});
+  claude.use("tts").then(t=>{TTS=t}).catch(()=>{});
+}
+let micChecked=false;
+function micAvail(){micChecked=true;$("nomic").hidden=!!(DICT||SR)}
+setTimeout(()=>{if(!micChecked)micAvail()},11000);
+if(!window.claude)micAvail();
+
+function speak(text,slow){
+  if(typeof NAT!=="undefined"&&NAT){nativeAudio(text,slow).then(a=>play(a.x,a.sr)).catch(()=>browserSpeak(text,slow));return}
+  if(TTS){TTS.speak(text,{rate:slow?.75:1,language:"en"}).catch(()=>browserSpeak(text,slow));return}
+  browserSpeak(text,slow);
+}
+function browserSpeak(text,slow){try{const u=new SpeechSynthesisUtterance(text);u.lang=acc;u.rate=slow?.7:.95;const v=bestVoice();if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+function task(){
+  if(drill)return{scripted:true,title:"Problem-word drill",text:drill,label:"Drill",kind:"read"};
+  if(mode==="read")return{scripted:true,title:READ[idx.read][0],text:READ[idx.read][1],label:"Accent check",kind:"read"};
+  if(mode==="scen"){const s=SCEN[idx.scen];return{title:s[1],text:s[2],label:s[0],kind:"scen"}}
+  if(mode==="jarg"){const j=JARG[idx.jarg];return{title:j[0],text:`Use "${j[0]}" naturally in a sentence or two from your own work. Meaning: ${j[1]}`,label:"Jargon",kind:"jarg",term:j}}
+  return{title:meetQ?"Answer: "+meetQ:"My real meeting",text:($("freein").value.trim()||"(not described)")+(meetQ?` Question to answer: ${meetQ}`:""),label:"Real meeting",kind:"free"};
+}
+function render(){
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===mode));
+  renderStreak();
+  const h=mode==="home";$("slab").hidden=$("recbox").hidden=h;$("home").hidden=!h;if(h){$("rep").innerHTML="";return renderHome()}
+  $("freebox").hidden=mode!=="free";$("prev").hidden=$("next").hidden=mode==="free"||!!drill;$("hear").hidden=$("slow").hidden=mode==="scen"||mode==="free";$("extra").innerHTML="";
+  if(drill){$("stag").textContent="Your recurring problem words";$("stitle").textContent="Drill these words";$("sbody").textContent="Listen slowly first, then say it clearly.";$("extra").innerHTML=`<div class="read">${esc(drill)}</div><p style="margin-top:12px;font-size:15px"><span id="engst"></span></p>`;setTimeout(engStatus)}
+  else if(mode==="read"){const r=READ[idx.read];const inC=READ.filter(x=>!cat||x[0]===cat);$("stag").innerHTML=`<select id="catsel" aria-label="Practice focus" style="min-height:36px;font-size:15px"><option value="">All topics (${READ.length})</option>${CATS.map(c=>`<option ${c===cat?"selected":""} value="${esc(c)}">${esc(c)} (${READ.filter(x=>x[0]===c).length})</option>`).join("")}</select> <span style="margin-left:6px">Sentence ${inC.indexOf(r)+1} of ${inC.length}</span>`;$("stitle").textContent="Read this out loud";$("sbody").textContent=AUD.ok?"Listen first if you like, then record. Every sound you make is checked against native English, plus your word stress, rhythm and intonation.":"Listen first if you like. Any word the listener gets wrong is a word a colleague might struggle with too.";$("extra").innerHTML=`<div class="read">${esc(r[1])}</div>${AUD.ok?`<p style="margin-top:12px;font-size:15px"><span id="engst"></span> ${ENG||engP?"":`<button id="engdl" style="min-height:36px;margin-left:6px">Download now</button>`}</p>`:""}`;engStatus();$("extra").insertAdjacentHTML("beforeend",`<p style="margin-top:6px;font-size:15px"><span id="vst"></span> <button id="vbtn" style="min-height:36px;margin-left:6px">Turn on natural voice</button></p>`);voiceStatus();$("vbtn").onclick=()=>loadVoice();$("catsel").onchange=e=>{cat=e.target.value;st("bf_cat",cat);if(cat&&READ[idx.read][0]!==cat)idx.read=READ.findIndex(x=>x[0]===cat);$("rep").innerHTML="";render()};if(st("bf_nat")&&!NAT)loadVoice();if($("engdl"))$("engdl").onclick=()=>{$("engdl").remove();loadEngine()};if(st("bf_eng")&&!ENG)loadEngine()}
+  else if(mode==="scen"){const s=SCEN[idx.scen];$("stag").textContent=`Scenario ${idx.scen+1} of ${SCEN.length} · ${s[0]}`;$("stitle").textContent=s[1];$("sbody").textContent=s[2]}
+  else if(mode==="jarg"){const j=JARG[idx.jarg],m=(st("bf_jm")||{})[j[0]]||{};$("stag").textContent=`Term ${idx.jarg+1} of ${JARG.length}${m.q&&m.u?" · mastered":""}`;$("stitle").textContent=j[0];$("sbody").textContent="First pick the meaning, then say a sentence of your own using it like a senior colleague would.";renderQuiz(j)}
+  else{$("stag").textContent="Rehearse what you actually have to say";$("stitle").textContent=meetQ?"Answer this question":"Your real meeting";$("sbody").textContent=meetQ?meetQ:"Describe it, then let Claude prep you with an opening and the tough questions, or just say your opening out loud.";
+    $("extra").innerHTML=`<div class="row" style="margin-top:12px">${meetQ?`<button id="mback">Back to opening</button>`:""}<button id="prep">Prep me: opening and tough questions</button></div><div id="prepout"></div>`;
+    $("prep").onclick=prepMeeting;if(meetQ)$("mback").onclick=()=>{meetQ=null;render()};if(st("bf_prep"))showPrep(st("bf_prep"))}
+}
+function renderQuiz(j){
+  const others=JARG.filter(x=>x!==j).sort(()=>Math.random()-.5).slice(0,2).map(x=>x[1]),opts=[j[1],...others].sort(()=>Math.random()-.5);
+  $("extra").innerHTML=`<div class="quiz" id="quiz">${opts.map(o=>`<button data-ok="${o===j[1]}">${esc(o)}</button>`).join("")}</div><div id="jinfo" hidden><dl><dt>Register</dt><dd>${esc(j[2])}</dd><dt>Examples</dt><dd>${j[5].map(x=>`<div>“${esc(x)}”</div>`).join("")}</dd></dl></div>`;
+  $("quiz").querySelectorAll("button").forEach(b=>b.onclick=()=>{const ok=b.dataset.ok==="true";b.className=ok?"right":"wrong";
+    if(ok){$("quiz").querySelectorAll("button").forEach(x=>x.disabled=x!==b);$("jinfo").hidden=false;jm(j[0],"q")}});
+}
+function jm(term,k){const m=st("bf_jm")||{};m[term]=m[term]||{};m[term][k]=(m[term][k]||0)+1;st("bf_jm",m)}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.m));
+function go(m){if(on)return;mode=m;drill=null;$("rep").innerHTML="";$("live").textContent="";render();scrollTo({top:0})}
+const step=d=>{const n={read:READ,scen:SCEN,jarg:JARG}[mode].length;do{idx[mode]=(idx[mode]+d+n)%n}while(mode==="read"&&cat&&READ[idx.read][0]!==cat);$("rep").innerHTML="";$("live").textContent="";render()};
+$("next").onclick=()=>step(1);$("prev").onclick=()=>step(-1);
+const hearText=()=>drill||(mode==="read"?READ[idx.read][1]:`${JARG[idx.jarg][0]}. ${JARG[idx.jarg][5].join(" ")}`);
+$("hear").onclick=()=>speak(hearText());$("slow").onclick=()=>speak(hearText(),true);
+
+// ---------- Recording ----------
+function wireDict(){
+  DICT.onPartial(({text})=>{tick();interim=text;showLive()});
+  DICT.onFinal(({text})=>{tick();interim="";if(text&&text.trim())finals.push({text:text.trim(),conf:0,alts:[text.trim()]});showLive()});
+  DICT.onState(({state,reason})=>{if(state==="idle"&&on){on=false;finish()}else if(state==="idle"&&reason&&reason!=="stopped"&&reason!=="viewer_stopped"&&!finals.length)finish()});
+}
+function tick(){const n=Date.now();if(!tFirst)tFirst=n;else if(n-tLast>1800)pauses++;tLast=n}
+function showLive(){$("live").textContent=(finals.map(f=>f.text).join(" ")+" "+interim).trim()}
+$("mic").onclick=()=>on?stop():start();
+function start(){
+  if(mode==="free"&&!$("freein").value.trim()){$("rep").innerHTML=`<p class="err">Describe the situation first.</p>`;return}
+  if(task().scripted&&AUD.ok)return startAudio();
+  if(!DICT&&!SR){$("typebox").open=true;$("typein").focus();return}
+  finals=[];interim="";tFirst=tLast=0;pauses=0;done=false;$("rep").innerHTML="";$("live").textContent="";on=true;
+  $("mic").classList.add("on");$("recst").textContent="Listening… tap to stop";$("mic").setAttribute("aria-label","Stop recording");
+  if(DICT){DICT.start().catch(e=>{on=false;resetMic();const c=e&&e.code||e;$("rep").innerHTML=`<p class="err">${c==="not_granted"?"Microphone access was declined. You can type or use your keyboard mic below.":"Couldn't start listening. Tap the mic to try again."}</p>`;$("typebox").open=true})}
+  else run();
+}
+function run(){
+  rec=new SR();rec.lang=acc;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=4;
+  rec.onresult=e=>{tick();interim="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];
+    if(r.isFinal){const alts=[];for(let k=0;k<r.length;k++)alts.push(r[k].transcript.trim());finals.push({text:alts[0],conf:r[0].confidence||0,alts})}
+    else interim+=r[0].transcript}showLive()};
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){on=false;$("rep").innerHTML=`<p class="err">Microphone blocked here. Type or use your keyboard mic below, or open the link in Chrome.</p>`;$("typebox").open=true}
+    else if(e.error==="network"){on=false;$("rep").innerHTML=`<p class="err">Speech recognition needs an internet connection.</p>`}};
+  rec.onend=()=>{if(on){try{run()}catch(x){finish()}}else finish()};
+  try{rec.start()}catch(x){on=false;finish()}
+}
+function stop(){if(AUD.rec){AUD.rec=false;return stopAudio()}on=false;$("recst").textContent="Checking…";if(DICT){DICT.stop().then(finish,finish)}else{try{rec.stop()}catch(e){finish()}}}
+function resetMic(){$("mic").classList.remove("on");$("recst").textContent="Tap to record";$("mic").setAttribute("aria-label","Start recording")}
+function finish(){
+  if(done)return;resetMic();
+  if(interim){finals.push({text:interim.trim(),conf:0,alts:[interim.trim()]});interim=""}
+  if(!finals.length){if(!$("rep").innerHTML)$("rep").innerHTML=`<p class="err">Nothing was picked up. Move closer to the mic and try again.</p>`;return}
+  done=true;analyse();
+}
+$("typego").onclick=()=>{const v=$("typein").value.trim();if(!v)return;if(mode==="free"&&!$("freein").value.trim()){$("rep").innerHTML=`<p class="err">Describe the situation first.</p>`;return}
+  finals=[{text:v,conf:0,alts:[v]}];tFirst=tLast=0;pauses=0;$("typein").value="";analyse()};
+
+// ---------- Analysis ----------
+function align(a,b){
+  const n=a.length,m=b.length,D=[...Array(n+1)].map(()=>Array(m+1).fill(0));
+  for(let i=0;i<=n;i++)D[i][0]=i;for(let j=0;j<=m;j++)D[0][j]=j;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  const ops=[];let i=n,j=m;
+  while(i>0||j>0){
+    if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(a[i-1]===b[j-1]?0:1)){ops.unshift(a[i-1]===b[j-1]?{t:"ok",w:a[i-1]}:{t:"sub",w:a[i-1],h:b[j-1]});i--;j--}
+    else if(i>0&&D[i][j]===D[i-1][j]+1){ops.unshift({t:"del",w:a[i-1]});i--}
+    else{ops.unshift({t:"ins",h:b[j-1]});j--}
+  }return ops;
+}
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+const near=(a,b)=>b&&1-lev(a,b)/Math.max(a.length,b.length)>=.7;
+function countPh(text,list){const t=" "+toks(text).join(" ")+" ";const hits={};list.forEach(p=>{const m=t.split(" "+p+" ").length-1;if(m)hits[p]=m});return hits}
+function speechStats(heard){
+  const hw=toks(heard),secs=tFirst&&tLast>tFirst?(tLast-tFirst)/1000+0.6:0,wpm=secs>3?Math.round(hw.length/(secs/60)):null;
+  const fill=countPh(heard,FILL),hedge=countPh(heard,HEDGE),nf=Object.values(fill).reduce((a,b)=>a+b,0),nh=Object.values(hedge).reduce((a,b)=>a+b,0);
+  const weak=Object.keys(WEAK).filter(w=>(" "+hw.join(" ")+" ").includes(" "+w+" "));
+  const uniq=new Set(hw).size,ttr=hw.length?uniq/hw.length:0,long=hw.filter(w=>w.length>=8).length/Math.max(hw.length,1);
+  let flu=100;if(wpm){flu-=wpm<110?(110-wpm)*.8:wpm>170?(wpm-170)*.8:0}flu-=nf*6+pauses*5;flu=Math.max(5,Math.min(100,Math.round(flu)));
+  let voc=Math.round(Math.min(100,40+ttr*45+long*120-weak.length*6));voc=Math.max(5,voc);
+  let pres=Math.max(5,Math.min(100,Math.round(100-nh*8-nf*4-(hw.length<15?20:0))));
+  return{hw,wpm,fill,hedge,nf,nh,weak,flu,voc,pres,secs};
+}
+function analyse(){
+  const t=task(),heard=finals.map(f=>f.text).join(" "),S=speechStats(heard);
+  const confs=finals.map(f=>f.conf).filter(c=>c>0),conf=confs.length?Math.round(100*confs.reduce((a,b)=>a+b)/confs.length):null;
+  last={t,heard,conf,S,typed:!tFirst};
+  if(t.kind==="jarg"&&t.term[4].some(p=>heard.toLowerCase().includes(p))){last.jused=true;jm(t.term[0],"u")}
+  if(t.scripted){
+    const altSet=new Set(finals.flatMap(f=>f.alts.slice(1).flatMap(toks)));
+    const display=t.text.split(/\s+/),target=display.map(norm);
+    const ops=align(target,S.hw);let ti=0;const items=[];
+    ops.forEach(o=>{if(o.t==="ins")return;const d=display[ti++];
+      items.push(o.t==="ok"?{d,c:"g"}:o.t==="sub"&&(altSet.has(o.w)||near(o.w,o.h))?{d,c:"m",h:o.h}:{d,c:"b",h:o.t==="sub"?o.h:"(not heard)"})});
+    const good=items.filter(x=>x.c==="g").length,mid=items.filter(x=>x.c==="m").length;
+    last.clar=Math.round(100*(good+.5*mid)/items.length);last.score=last.clar;
+    last.miss=items.filter(x=>x.c!=="g").map(x=>({said:x.d,heard:x.h}));
+    const tips=[...new Set(last.miss.map(m=>norm(m.said)))].filter(w=>STRESS[w]);
+    report(`<div class="words">${items.map(x=>`<span class="w ${x.c}">${esc(x.d)}${x.h?`<small>${esc(x.h)}</small>`:""}</span>`).join(" ")}</div>
+      <p class="hint">Under each red or amber word: what the listener heard instead.</p>
+      ${tips.length?`<h4 style="margin:14px 0 6px">How to say the words you missed</h4>${tips.map(w=>`<div class="fix"><strong>${esc(w)}</strong> <button class="chip" data-say="${esc(w)}">Hear it</button><div>${esc(STRESS[w])}</div></div>`).join("")}`:""}`);
+    document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,true));
+  }else{
+    last.words=heard.split(/\s+/).filter(Boolean);last.fix={};last.clar=100;last.score=localScore();
+    report(`<p>Here's what the listener heard. <strong>Tap any word that isn't what you said</strong> and type what you meant. Those become your accent problem words.</p>
+      <div class="words" id="tw">${last.words.map((w,i)=>`<button class="w g" data-i="${i}">${esc(w)}</button>`).join(" ")}</div>
+      <div id="fixbox" hidden class="ctl"><input id="fixin" placeholder="What you actually said" style="flex:1"><button class="pri" id="fixok">Mark</button></div>`);
+    let cur=null;
+    $("tw").querySelectorAll("button").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;$("fixbox").hidden=false;$("fixin").value=last.fix[cur]||"";$("fixin").focus()});
+    $("fixok").onclick=()=>{if(cur==null)return;const v=$("fixin").value.trim(),b=$("tw").querySelector(`[data-i="${cur}"]`);
+      if(v){last.fix[cur]=v;b.className="w b";b.innerHTML=`${esc(v)}<small>heard: ${esc(last.words[cur])}</small>`}else{delete last.fix[cur];b.className="w g";b.textContent=last.words[cur]}
+      $("fixbox").hidden=true;cur=null;updScore()};
+    updScore(true);
+  }
+}
+function updScore(first){
+  const n=last.words.length,k=Object.keys(last.fix).length;last.clar=Math.round(100*(n-k)/Math.max(n,1));
+  last.miss=Object.entries(last.fix).map(([i,v])=>({said:v,heard:last.words[i]}));
+  last.score=last.ai&&typeof last.ai.overall==="number"?Math.round(last.ai.overall):localScore();
+  $("big").textContent=last.score;$("verd").textContent=verdict(last.score);$("b-clar").style.width=last.clar+"%";$("n-clar").textContent=last.clar;save(!first);
+}
+function localScore(){const S=last.S,v=[last.clar,S.voc,S.pres];if(!last.typed)v.push(S.flu);return avg(v)}
+function verdict(s){return s>=92?"Boardroom-ready. Near-native clarity.":s>=82?"Strong. A few things to polish.":s>=68?"Understandable, but a listener would notice.":"A listener would struggle. Slow down and drill the red words."}
+function bar(id,label,v){return v==null?"":`<div class="bar"><span>${label}</span><i><b id="b-${id}" style="width:${v}%"></b></i><span id="n-${id}">${v}</span></div>`}
+function report(body){
+  const {S,conf,t}=last,pace=S.wpm?`${S.wpm} words/min ${S.wpm<110?"(a bit slow)":S.wpm>170?"(too fast for a meeting)":"(good meeting pace)"}`:"";
+  const fl=Object.entries(S.fill).map(([k,n])=>`“${k}” ×${n}`).join(", "),hg=Object.entries(S.hedge).map(([k,n])=>`“${k}” ×${n}`).join(", ");
+  $("rep").innerHTML=`<div class="score"><div class="big" id="big">${last.score??"–"}</div><div><h3 id="verd">${last.score!=null?verdict(last.score):""}</h3><p class="hint">${acc==="en-GB"?"British":"American"} English${pace?" · "+pace:""}${conf?` · engine confidence ${conf}%`:""}${last.typed?" · typed, so no pace or pause data":""}</p></div></div>
+  <div class="bars">${bar("clar","Understood",last.clar)}${last.typed?"":bar("flu","Fluency",S.flu)}${t.scripted?"":bar("voc","Vocabulary",S.voc)+bar("pres","Exec presence",S.pres)}</div>
+  ${last.jused?`<p class="hint" style="color:var(--ok);font-weight:600">You used “${esc(t.term[0])}”. Logged toward mastery.</p>`:t.kind==="jarg"?`<p class="err">I didn't hear “${esc(t.term[0])}” in your answer. Try again and use it.</p>`:""}
+  <div class="sec"><h3>${t.scripted?"Was every word understood?":"What the listener heard"}</h3><p class="hint">This checks whether a listener understood your words. Speech engines forgive accents, so a high score here does not mean you sound native. Use Claude coaching for likely sound problems.</p><div class="legend"><span>Green: understood</span><span>Amber: close</span><span>Red: misheard</span></div>${body}</div>
+  <div class="sec"><h3>How you speak</h3><ul class="pl">
+   ${last.typed?"":`<li><strong>Pace:</strong> ${S.wpm?pace+". Aim for 130 to 160 in meetings.":"Speak a little longer to measure pace."}</li><li><strong>Long pauses:</strong> ${pauses} ${pauses>2?"(plan your next point before you start the sentence)":"(fine)"}</li>`}
+   <li><strong>Fillers:</strong> ${fl||"none heard"}. <span class="hint">Speech engines drop some “um”s, so the real number may be higher.</span></li>
+   ${t.scripted?"":`<li><strong>Hedging:</strong> ${hg||"none. Good, you sound decisive."}</li><li><strong>Weak words:</strong> ${S.weak.length?S.weak.map(w=>`“${esc(w)}” → ${esc(WEAK[w])}`).join("; "):"none"}</li>`}
+  </ul></div>
+  <div class="sec"><h3>Claude coaching</h3><div id="aibox">${SAMPLE?`<p>Claude reviews your accent, grammar, word choice and executive impact, then rewrites your answer at C2 level.</p><div class="ctl"><button class="pri" id="aigo">Coach me</button></div>`:`<p>Copy this and paste it into a Claude chat for the full coaching.</p><div class="ctl"><button class="pri" id="cp">Copy for Claude</button></div>`}</div>
+   <div class="ctl"><button id="again">Try again</button><button id="hearall">Hear the correct version</button><button id="nx">Next</button></div></div>`;
+  if($("aigo"))$("aigo").onclick=coach;
+  if($("cp"))$("cp").onclick=()=>navigator.clipboard.writeText(prompt()).then(()=>{$("cp").textContent="Copied. Paste it in Claude"}).catch(()=>{$("cp").textContent="Copy failed"});
+  $("again").onclick=()=>{$("rep").innerHTML="";$("live").textContent="";scrollTo({top:0,behavior:"smooth"})};
+  $("nx").hidden=mode==="free"||!!drill;$("nx").onclick=()=>{step(1);scrollTo({top:0,behavior:"smooth"})};
+  $("hearall").onclick=()=>speak(last.ai&&last.ai.executive_version||(t.scripted?t.text:last.words.map((w,i)=>last.fix[i]||w).join(" ")));
+  $("rep").scrollIntoView({behavior:"smooth",block:"start"});
+  if(t.scripted)save();
+  if(SAMPLE&&aiOK)coach();
+}
+function prompt(json){
+  const {t,heard,S,miss}=last,intended=t.scripted?t.text:last.words.map((w,i)=>last.fix[i]||w).join(" ");
+  return `You are an exacting accent and executive-English coach for an advanced non-native speaker in a corporate job. Target accent: ${acc==="en-GB"?"British":"American"}.
+Task (${t.label}): ${t.title}. ${t.scripted?"Read aloud: "+t.text:t.text}
+What they meant to say: "${intended}"
+What a speech recogniser heard: "${heard}"
+Misheard words (said → heard): ${miss&&miss.length?miss.map(m=>`${m.said} → ${m.heard}`).join("; "):"none"}
+${S.wpm?`Pace: ${S.wpm} words per minute. Long pauses: ${pauses}.`:""} Fillers detected: ${Object.keys(S.fill).join(", ")||"none"}.
+Infer the likely pronunciation problems from the mishearings (substituted sounds, dropped endings, wrong word stress). Be concrete and brief.
+${json?`Return ONLY a JSON object with these keys:
+{"overall":0-100,"scores":{"pronunciation":0-100,"fluency":0-100,"grammar":0-100,"vocabulary":0-100,"executive_presence":0-100},
+"summary":"two sentences, direct",
+"pronunciation":[{"word":"","likely_issue":"which sound or stress went wrong","ipa":"","tip":"mouth position or stress tip","drill":["minimal pair 1","minimal pair 2"]}],
+"grammar":[{"said":"","better":"","why":""}],
+"vocabulary":[{"weak":"","strong":""}],
+"jargon_note":"was any corporate jargon used well, misused or overused; empty if none",
+"executive_version":"${t.scripted?"empty string":"a C2 executive version of what they meant, spoken style, max 90 words, bottom line first"}",
+"phrases":["3 phrases to steal"],
+"next_drill":"one specific exercise for tomorrow"}
+Use empty arrays when nothing applies. Pronunciation items max 5.`:`1) For each mishearing, name the sound likely wrong (IPA), the mouth position, and 2 minimal pairs.
+2) Mark stress on multi-syllable words likely mis-stressed.
+${t.scripted?"":"3) Fix grammar and word choice, flag clichéd jargon, then give a C2 executive version (max 90 words, bottom line first) and 3 phrases to steal."}`}`;
+}
+async function coach(){
+  const box=$("aibox");if(!box||!SAMPLE)return;const mine=last;
+  box.innerHTML=`<p><span class="spin"></span>Claude is listening back to your answer…</p>`;
+  try{
+    let a;const p=prompt(true);
+    if(SAMPLE.json)a=await SAMPLE.json(p,{modelTier:"default"});
+    else{const r=await SAMPLE(p,{modelTier:"default"});a=JSON.parse(r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1))}
+    if(typeof a==="string")a=JSON.parse(a.slice(a.indexOf("{"),a.lastIndexOf("}")+1));
+    aiOK=true;st("bf_ai",true);if(mine!==last)return;showAI(a);
+  }catch(e){
+    const c=e&&e.code;if(c==="not_granted"){aiOK=false;st("bf_ai",false);SAMPLE=null}
+    box.innerHTML=`<p class="err">${c==="rate_limited"?"Claude is busy. Wait a minute and try again.":c==="not_granted"?"Claude coaching was turned off for this page.":"Claude couldn't finish the review."}</p>${c==="not_granted"?"":`<div class="ctl"><button class="pri" id="aigo">Try again</button></div>`}`;
+    if($("aigo"))$("aigo").onclick=coach;
+  }
+}
+function showAI(a){
+  last.ai=a;const sc=a.scores||{},L=x=>Array.isArray(x)?x:[];
+  if(!last.t.scripted&&typeof a.overall==="number"){last.score=Math.round(a.overall);$("big").textContent=last.score;$("verd").textContent=verdict(last.score)}
+  $("aibox").innerHTML=`<div class="ai"><p><strong>${esc(a.summary)}</strong></p>
+   <div class="bars">${Object.entries(sc).map(([k,v])=>bar("ai"+k,esc(k.replace("_"," ").replace(/^./,c=>c.toUpperCase())),Math.max(0,Math.min(100,+v||0)))).join("")}</div>
+   ${L(a.pronunciation).length?`<h4>Pronunciation</h4>${L(a.pronunciation).map(p=>`<div class="fix"><strong>${esc(p.word)}</strong> ${p.ipa?`<span class="hint">${esc(p.ipa)}</span>`:""} <button class="chip" data-say="${esc(p.word)}">Hear it</button><div>${esc(p.likely_issue)}. ${esc(p.tip)}</div>${L(p.drill).length?`<div class="chips" style="margin-top:6px">${L(p.drill).map(d=>`<button class="chip" data-say="${esc(d)}">${esc(d)}</button>`).join("")}</div>`:""}</div>`).join("")}`:""}
+   ${L(a.grammar).length?`<h4>Grammar</h4>${L(a.grammar).map(g=>`<div class="fix"><s>${esc(g.said)}</s> → <strong>${esc(g.better)}</strong><div>${esc(g.why)}</div></div>`).join("")}`:""}
+   ${L(a.vocabulary).length?`<h4>Stronger words</h4><div class="chips">${L(a.vocabulary).map(v=>`<span class="chip">${esc(v.weak)} → <strong>${esc(v.strong)}</strong></span>`).join("")}</div>`:""}
+   ${a.jargon_note?`<h4>Jargon</h4><p>${esc(a.jargon_note)}</p>`:""}
+   ${a.executive_version?`<h4>Say it like an executive</h4><div class="model">${esc(a.executive_version)}</div><div class="ctl"><button id="hexec">Hear it</button><button id="shadow">Practise this version</button></div>`:""}
+   ${L(a.phrases).length?`<h4>Phrases to steal</h4><ul class="pl">${L(a.phrases).map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
+   ${a.next_drill?`<h4>Tomorrow's drill</h4><p>${esc(a.next_drill)}</p>`:""}</div>`;
+  $("aibox").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,true));
+  if($("hexec"))$("hexec").onclick=()=>speak(a.executive_version);
+  if($("shadow"))$("shadow").onclick=()=>{drill=a.executive_version;render();$("rep").innerHTML="";$("live").textContent="";scrollTo({top:0,behavior:"smooth"})};
+  save(true);
+}
+async function prepMeeting(){
+  const sit=$("freein").value.trim();if(!sit){$("prepout").innerHTML=`<p style="margin-top:10px;font-weight:600">Describe the situation first.</p>`;return}
+  if(!SAMPLE){$("prepout").innerHTML=`<p style="margin-top:10px">Claude prep works inside the Claude link. You can still say your opening out loud below.</p>`;return}
+  $("prepout").innerHTML=`<p style="margin-top:10px"><span class="spin"></span>Preparing…</p>`;
+  try{
+    const p=`An advanced non-native English speaker must handle this real corporate situation: "${sit}". Return ONLY JSON: {"opening":"a strong spoken opening, bottom line first, max 70 words","questions":["4 tough questions they will likely be asked"],"phrases":["4 executive phrases useful here"]}`;
+    let a=SAMPLE.json?await SAMPLE.json(p):JSON.parse((t=>t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))((await SAMPLE(p)).text));
+    st("bf_prep",{sit,...a});showPrep(st("bf_prep")||{sit,...a});
+  }catch(e){$("prepout").innerHTML=`<p style="margin-top:10px">Prep didn't finish. Try again in a moment.</p>`}
+}
+function showPrep(a){
+  if(!$("prepout")||a.sit!==$("freein").value.trim())return;const L=x=>Array.isArray(x)?x:[];
+  $("prepout").innerHTML=`<div class="read" style="font-size:17px"><strong>Suggested opening</strong><p style="margin:6px 0 0">${esc(a.opening)}</p></div>
+   <p style="margin:14px 0 6px;font-weight:600">Tough questions. Tap one to rehearse your answer:</p><div class="quiz">${L(a.questions).map((q,i)=>`<button data-q="${i}">${esc(q)}</button>`).join("")}</div>
+   ${L(a.phrases).length?`<p style="margin:14px 0 4px;font-weight:600">Useful phrases</p><ul class="pl">${L(a.phrases).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`;
+  $("prepout").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{meetQ=L(a.questions)[+b.dataset.q];render();$("recbox").scrollIntoView({behavior:"smooth"})});
+}
+$("freein").value=(st("bf_prep")||{}).sit||"";
+
+// ---------- Progress ----------
+function save(update){
+  if(last.score==null)return;
+  const h=st("bf_hist")||[],e={ts:Date.now(),d:new Date().toLocaleString(),day:day(),k:last.t.kind,t:last.t.title,s:last.score,c:last.clar,wpm:last.S.wpm,f:last.S.nf,heard:last.heard,miss:(last.miss||[]).map(m=>m.said),iss:(last.iss||[]).map(i=>i.exp+">"+i.heard)};
+  if(update&&h[0]&&h[0].heard===last.heard)h[0]=e;else h.unshift(e);st("bf_hist",h.slice(0,300));renderStreak();
+}
+function streak(h){const days=new Set(h.map(x=>x.day));let n=0,d=new Date();if(!days.has(day(d)))d.setDate(d.getDate()-1);while(days.has(day(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderStreak(){const n=streak(st("bf_hist")||[]);$("streak").textContent=n?`${n}-day streak`:""}
+function problemWords(h){const f={};h.forEach(x=>(x.miss||[]).forEach(w=>{w=norm(w);if(w&&w.length>2)f[w]=(f[w]||0)+1}));return Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,12)}
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+function profile(h){const c={};h.forEach(x=>(x.iss||[]).forEach(k=>{const e=k.split(">")[0];c[e]=(c[e]||0)+1}));const t=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const all=h.flatMap(x=>(x.iss||[]).map(k=>{const [exp,heard]=k.split(">");return{exp,heard}})),pat=typeof accentPattern==="function"?accentPattern(all):null;
+  if(!t.length)return"";return `<div class="sec"><h3>Your accent profile</h3>${pat?`<p><strong>${esc(pat)}</strong> across your recordings.</p>`:""}<div class="bars">${t.map(([e,n])=>`<div class="bar"><span>${esc((SND[e]||[e])[0])}</span><i><b style="width:${Math.round(100*n/t[0][1])}%"></b></i><span>${n}</span></div>`).join("")}</div><p class="hint">How often each sound went wrong. The Accent check tab drills them.</p></div>`}
+function renderHome(){
+  const h=st("bf_hist")||[],today=h.filter(x=>x.day===day()),jmm=st("bf_jm")||{},mastered=JARG.filter(j=>jmm[j[0]]&&jmm[j[0]].q&&jmm[j[0]].u).length;
+  const done={read:today.some(x=>x.k==="read"),scen:today.some(x=>x.k==="scen"),jarg:today.some(x=>x.k==="jarg"),free:today.some(x=>x.k==="free")};
+  const top=problemWords(h),wk=h.filter(x=>x.ts>Date.now()-7*864e5),prev=h.filter(x=>x.ts<=Date.now()-7*864e5&&x.ts>Date.now()-14*864e5);
+  const a7=avg(wk.map(x=>+x.s||0)),p7=avg(prev.map(x=>+x.s||0)),w7=avg(wk.map(x=>x.wpm).filter(Boolean)),c7=avg(wk.map(x=>x.c).filter(x=>x!=null));
+  const plan=[["read","Accent check: read one sentence"],["jarg","Jargon: learn and use one term"],["scen","Exec scenario: answer one"],["free","Rehearse a real meeting"]];
+  const n=plan.filter(p=>done[p[0]]).length,series=h.slice(0,30).reverse();
+  $("home").innerHTML=`<section class="slab"><div class="tag">${new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div>
+   <h2>${n===4?"Today's plan is done. Strong work.":h.length?`Today's plan: ${n} of 4 done`:"Speak like the most senior person in the room"}</h2>
+   <p>${h.length?"Ten focused minutes a day. Each rep checks your accent, pace, fillers, word choice and executive impact.":"Read a sentence, answer a tough exec question, or rehearse your real meeting. You get word-by-word accent marks, pace and filler counts, and Claude rewrites your answer at C2 level."}</p>
+   <div class="plan">${plan.map(p=>`<button data-go="${p[0]}" class="${done[p[0]]?"done":""}"><span>${p[1]}</span><span>${done[p[0]]?"Done":"Start"}</span></button>`).join("")}
+   ${top.length?`<button data-drill="1"><span>Drill your ${Math.min(top.length,6)} toughest words</span><span>Start</span></button>`:""}</div></section>
+   <div class="kpis"><div class="kpi"><b>${streak(h)}</b><span>day streak</span></div><div class="kpi"><b>${a7??"–"}</b><span>avg score, 7 days${a7!=null&&p7!=null?` (${a7>=p7?"+":""}${a7-p7} vs last week)`:""}</span></div><div class="kpi"><b>${c7??"–"}</b><span>words understood, 7 days</span></div><div class="kpi"><b>${w7??"–"}</b><span>words/min (aim 130–160)</span></div><div class="kpi"><b>${mastered}/${JARG.length}</b><span>jargon terms mastered</span></div><div class="kpi"><b>${h.length}</b><span>total reps</span></div></div>
+   ${series.length>1?`<div class="sec"><h3>Your last ${series.length} scores</h3><div class="spark" role="img" aria-label="Score history">${series.map(x=>`<i style="height:${Math.max(3,+x.s||0)}%" title="${esc(x.t)}: ${esc(x.s)}"></i>`).join("")}</div></div>`:""}
+   ${profile(h)}
+   ${top.length?`<div class="sec"><h3>Your recurring problem words</h3><div class="chips">${top.map(([w,k])=>`<button class="chip b" data-w="${esc(w)}">${esc(w)} ×${k}</button>`).join("")}</div><p class="hint">Tap one to hear it slowly${Object.keys(STRESS).length?". Stress guide shown where we have one":""}.</p><p id="wtip"></p></div>`:""}
+   ${h.length?`<div class="sec"><h3>History</h3>${h.slice(0,20).map(x=>`<div class="hi"><span class="s">${esc(x.s)}</span><strong>${esc(x.t)}</strong> <span class="hint">${esc(x.d)}${x.wpm?` · ${esc(x.wpm)} wpm`:""}</span><p>${esc(x.heard)}</p></div>`).join("")}<div class="ctl"><button id="hc">Clear all progress</button></div><p class="hint">Progress is saved in this browser only.</p></div>`:""}`;
+  $("home").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+  $("home").querySelectorAll("[data-drill]").forEach(b=>b.onclick=()=>{mode="read";drill=top.slice(0,6).map(x=>x[0]).join(", ");$("rep").innerHTML="";render();scrollTo({top:0})});
+  $("home").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{speak(b.dataset.w,true);$("wtip").textContent=STRESS[b.dataset.w]||""});
+  if($("hc"))$("hc").onclick=()=>{if($("hc").dataset.sure){st("bf_hist",[]);st("bf_jm",{});renderHome();renderStreak()}else{$("hc").dataset.sure=1;$("hc").textContent="Tap again to confirm"}};
+}
+// ================= Sound-level accent engine (runs on the device) =================
+const MODEL="onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX",TFJS="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2",CMU="https://cdn.jsdelivr.net/npm/cmu-pronouncing-dictionary@3.0.0/index.js";
+const AUD={ok:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&(window.AudioContext||window.webkitAudioContext))};
+const ARP={AA:"ɑ",AE:"æ",AH:"ʌ",AO:"ɑ",AW:"aʊ",AY:"aɪ",EH:"ɛ",ER:"ɜ",EY:"eɪ",IH:"ɪ",IY:"i",OW:"oʊ",OY:"ɔɪ",UH:"ʊ",UW:"u",B:"b",CH:"tʃ",D:"d",DH:"ð",F:"f",G:"g",HH:"h",JH:"dʒ",K:"k",L:"l",M:"m",N:"n",NG:"ŋ",P:"p",R:"ɹ",S:"s",SH:"ʃ",T:"t",TH:"θ",V:"v",W:"w",Y:"j",Z:"z",ZH:"ʒ"};
+const VW=new Set(["i","ɪ","eɪ","ɛ","æ","ɑ","ʌ","ə","ʊ","u","oʊ","aɪ","aʊ","ɔɪ","ɜ","e","o","a","y","ø","œ","ɨ","ɯ","ɤ"]);
+const MTAB={"ɡ":"g","ɐ":"ə","ᵻ":"ɪ","ɚ":"ɜ","ɝ":"ɜ","ɒ":"ɑ","ɔ":"ɑ","əʊ":"oʊ","o":"oʊ","e":"ɛ","ɫ":"l","ɑ̃":"ɑ","ɔ̃":"ɑ","ɛ̃":"ɛ","ʌ̃":"ʌ","ɹ̩":"ɜ","ɾ̃":"ɾ","ʍ":"w","ɬ":"l","ɕ":"ʃ","ʂ":"ʃ","ʐ":"ʒ","ç":"h","ɣ":"g","β":"v","ɦ":"h","ʋ":"v","ɻ":"ɹ"};
+const PAIRS=[["a","ɪ","aɪ"],["a","ʊ","aʊ"],["e","ɪ","eɪ"],["ɛ","ɪ","eɪ"],["o","ʊ","oʊ"],["ə","ʊ","oʊ"],["ɔ","ɪ","ɔɪ"],["t","ʃ","tʃ"],["d","ʒ","dʒ"]];
+// Sound coaching: name, how to fix, drills
+const SND={
+θ:["TH as in “think”","Put the tip of your tongue lightly between your teeth and blow air out. No voice. Don't touch the teeth with the tongue tip hard.",["think / sink","thought / taught","three / free","path / pass"]],
+ð:["TH as in “this”","Same tongue position as “think”, but switch your voice on. It should buzz on the tongue.",["then / zen","they / day","breathe / breeze","though / dough"]],
+w:["W as in “we”","Round your lips like a small O, then open. Your teeth must not touch your lip.",["west / vest","wine / vine","while / vile","wet / vet"]],
+v:["V as in “very”","Rest your top teeth on your lower lip and buzz. Lips stay flat, not rounded.",["vest / west","very / berry","vote / boat","vine / wine"]],
+ɹ:["English R","Pull the tongue back and up without touching anything. Don't roll or tap it, and don't make it in the throat.",["right / light","road / load","rice / lice","correct / collect"]],
+h:["H as in “have”","Just breathe out softly before the vowel, like fogging a mirror. Not from the throat, and don't drop it.",["hair / air","heat / eat","hold / old","hand / and"]],
+ɪ:["Short I as in “ship”","Short and relaxed. Don't smile or stretch it into “ee”.",["ship / sheep","fit / feet","live / leave","bit / beat"]],
+i:["Long EE as in “see”","Long and tense, lips spread in a slight smile.",["sheep / ship","leave / live","feel / fill","seat / sit"]],
+æ:["A as in “cat”","Drop your jaw wide and push the tongue forward. Wider than “e” in “bed”.",["bad / bed","man / men","sat / set","had / head"]],
+ʌ:["U as in “cut”","Short, central and relaxed. Mouth half open, not rounded.",["cut / cat","luck / lock","fun / fan","much / match"]],
+ɛ:["E as in “bed”","Mid-open, jaw slightly down. Not as closed as “ay”.",["bed / bad","pen / pan","let / late","met / mate"]],
+eɪ:["AY as in “day”","Start at “e” and glide to “ee”. It's two sounds, not one.",["late / let","pain / pen","sale / sell","date / debt"]],
+oʊ:["O as in “go”","Start with the mouth open and glide into a rounded “w”. Two sounds, not a flat “o”.",["coat / caught","low / law","boat / bought","so / saw"]],
+ɑ:["AH as in “father/hot”","Open the jaw wide, tongue low and back.",["cot / cut","hot / hut","lock / luck","model / muddle"]],
+ʊ:["Short OO as in “book”","Short, lips slightly rounded, relaxed.",["full / fool","pull / pool","look / Luke","should / shoed"]],
+u:["Long OO as in “food”","Long, lips tightly rounded.",["fool / full","pool / pull","suit / soot"]],
+ɜ:["ER as in “work”","A long central vowel with the tongue relaxed in the middle. Not “or”, “ar” or “air”.",["work / walk","firm / farm","bird / bud","word / ward"]],
+ə:["Weak “uh” (schwa)","Unstressed syllables in English shrink to a quick, lazy “uh”. Don't pronounce every vowel fully.",["a-BOUT","pho-TOG-ra-phy","sup-PORT","con-TROL"]],
+aɪ:["I as in “my”","Glide from “ah” to “ee”.",["buy / bay","price / prize"]],aʊ:["OW as in “now”","Glide from “ah” to a rounded “oo”.",["now / no","town / tone"]],ɔɪ:["OY as in “boy”","Glide from “aw” to “ee”.",["boy / buy","coin / cane"]],
+ŋ:["NG as in “sing”","Back of the tongue touches the soft palate. Don't add a hard “g” after it.",["sing / sin","thing / thin","wing / win","running / runnin'"]],
+l:["English L","Tongue tip on the ridge behind your top teeth. At the end of words it's darker and softer.",["light / right","feel / fear","collect / correct"]],
+z:["Voiced Z","Keep the buzz on, especially at the end of words like “is”, “was”, “plans”.",["prize / price","eyes / ice","rise / rice","plays / place"]],
+d:["Final D","Keep your voice on and hold the stop. Don't turn it into a “t”.",["bad / bat","side / sight","code / coat"]],
+b:["Final B","Keep the voice on at the end.",["cab / cap","rob / rope"]],g:["Final G","Keep the voice on at the end.",["bag / back","dog / dock"]],
+ʒ:["ZH as in “measure”","Like “sh” with voice.",["measure","decision","usual"]],ʃ:["SH as in “she”","Lips pushed forward, tongue further back than “s”.",["she / see","ship / sip"]],
+tʃ:["CH as in “check”","Start with a “t”, release into “sh”.",["check / shake","chair / share"]],dʒ:["J as in “job”","Start with a “d”, release into “zh”.",["job / chop","budget"]],
+t:["T","Tongue tip on the ridge behind the top teeth, short burst of air.",["time / dime","bet / bed"]],s:["S","Tongue close to the ridge, steady hiss.",["sink / think","pass / path"]],
+n:["N","Tongue tip on the ridge behind the top teeth.",["thin / thing"]],m:["M","Lips together, hum.",["some / sun"]],k:["K","Back of the tongue, strong burst.",["back / bag"]],p:["P","Lips together, puff of air.",["pat / bat"]],f:["F","Top teeth on the lower lip, no voice.",["free / three","fan / van"]],j:["Y as in “yes”","Tongue high and forward, glide.",["yes / jess","use / ooze"]]};
+const IPA_SHOW=x=>x==="ɑ"?"ɑː":x==="i"?"iː":x==="u"?"uː":x==="ɜ"?"ɜː":x;
+let ENG=null,engP=null,engProg={};
+function engStatus(){const el=$("engst");if(!el)return;if(ENG){el.textContent=`Sound checker ready${ENG.dev==="webgpu"?" (fast graphics-chip mode)":""}.`;return}
+  const fs=Object.values(engProg),L=fs.reduce((a,f)=>a+(f.loaded||0),0),T=fs.reduce((a,f)=>a+(f.total||0),0);
+  el.textContent=engP?(T?`Downloading the sound checker… ${Math.round(L/1048576)} of ${Math.round(T/1048576)} MB (one time only)`:"Loading the sound checker…"):"Sound checker: one-time download of about 300 MB. It starts when you first record, or tap Download now."}
+function loadEngine(){
+  if(ENG)return Promise.resolve(ENG);if(engP)return engP;
+  engP=Promise.all([wcall("load"),import(CMU).then(m=>m.dictionary)]).then(([dev,dict])=>{ENG={dev,dict};st("bf_eng",1);engStatus();return ENG});
+  engP.catch(e=>{console.error(e);engP=null;const el=$("engst");if(el)el.textContent="The sound checker couldn't load. Check your connection and try again."});
+  engStatus();return engP;
+}
+// Heavy AI work runs in a background worker so the page never freezes.
+const WSRC=()=>`
+const TFJS="${TFJS}",MODEL="${MODEL}",KOKORO="${KOKORO}";
+let tf,model,id2,dev,ready,tts,vready,q=Promise.resolve();
+const prog=p=>{if(p.status==="progress"&&p.file)postMessage({prog:{file:p.file,loaded:p.loaded,total:p.total}})};
+async function load(){tf=await import(TFJS);tf.env.allowLocalModels=false;let gpu=false;
+  try{gpu=!!(self.navigator&&navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
+  try{model=await tf.AutoModelForCTC.from_pretrained(MODEL,gpu?{dtype:"q4f16",device:"webgpu",progress_callback:prog}:{dtype:"q8",device:"wasm",progress_callback:prog});dev=gpu?"webgpu":"wasm"}
+  catch(e){if(!gpu)throw e;model=await tf.AutoModelForCTC.from_pretrained(MODEL,{dtype:"q8",device:"wasm",progress_callback:prog});dev="wasm"}
+  const v=await fetch("https://huggingface.co/"+MODEL+"/resolve/main/vocab.json").then(r=>r.json());id2={};for(const k in v)id2[v[k]]=k;return dev}
+async function rec(x){let m=0;for(let i=0;i<x.length;i++)m+=x[i];m/=x.length;let s=0;for(let i=0;i<x.length;i++)s+=(x[i]-m)**2;s=Math.sqrt(s/x.length)+1e-7;
+  const y=new Float32Array(x.length);for(let i=0;i<x.length;i++)y[i]=(x[i]-m)/s;
+  const o=await model({input_values:new tf.Tensor("float32",y,[1,y.length]),attention_mask:new tf.Tensor("int64",new BigInt64Array(y.length).fill(1n),[1,y.length])});
+  const L=o.logits,T=L.dims[1],V=L.dims[2],d=L.data,seq=[];let prev=-1;
+  for(let t=0;t<T;t++){let bi=0,bv=-Infinity;for(let k=0;k<V;k++){const z=+d[t*V+k];if(z>bv){bv=z;bi=k}}
+    if(bi!==prev){const tok=id2[bi];if(tok&&!/^[<\\\\[|]/.test(tok)&&tok.trim())seq.push({raw:tok,a:t,b:t})}else if(seq.length&&id2[bi]===seq[seq.length-1].raw)seq[seq.length-1].b=t;prev=bi}
+  return seq}
+async function vload(){const m=await import(KOKORO);tts=await m.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm"});return 1}
+onmessage=e=>{const {id,cmd,a}=e.data;
+  const run=async()=>{if(cmd==="load"){ready=ready||load();ready.catch(()=>{ready=null});return await ready}
+    if(cmd==="rec"){await (ready||(ready=load()));return await rec(a.x)}
+    if(cmd==="vload"){vready=vready||vload();vready.catch(()=>{vready=null});return await vready}
+    if(cmd==="say"){await (vready||(vready=vload()));const r=await tts.generate(a.text,{voice:a.voice,speed:a.speed});return{x:r.audio,sr:r.sampling_rate}}};
+  const p=(cmd==="load"||cmd==="vload")?run():(q=q.then(run,run));
+  p.then(r=>postMessage({id,ok:r},r&&r.x?[r.x.buffer]:[]),err=>postMessage({id,err:String(err&&err.message||err)}))};`;
+let W=null,wid=0;const WP=new Map();
+function worker(){if(W)return W;W=new Worker(URL.createObjectURL(new Blob([WSRC()],{type:"text/javascript"})),{type:"module"});
+  W.onmessage=e=>{const d=e.data;if(d.prog){engProg[d.prog.file]={loaded:d.prog.loaded,total:d.prog.total};engStatus();voiceStatus();return}const p=WP.get(d.id);if(!p)return;WP.delete(d.id);d.err?p.rej(new Error(d.err)):p.res(d.ok)};
+  W.onerror=e=>{console.error(e)};return W}
+function wcall(cmd,a,tr){return new Promise((res,rej)=>{const id=++wid;WP.set(id,{res,rej});worker().postMessage({id,cmd,a},tr||[])})}
+// ---- audio capture ----
+let media=null,actx=null,proc=null,chunks=[],srcRate=48000,recTimer=null,recT0=0;
+function startAudio(){
+  AUD.rec=true;if(NAT||natP||st("bf_nat"))setTimeout(()=>nativeAnalysis(task().text).catch(()=>{}),300);finals=[];interim="";done=false;$("rep").innerHTML="";$("live").textContent="";on=true;
+  try{actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  $("mic").classList.add("on");$("recst").textContent="Recording… tap to stop";$("mic").setAttribute("aria-label","Stop recording");
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}).then(s=>{
+    if(!on){s.getTracks().forEach(t=>t.stop());return}
+    media=s;const src=actx.createMediaStreamSource(s);proc=actx.createScriptProcessor(4096,1,1);chunks=[];srcRate=actx.sampleRate;
+    proc.onaudioprocess=e=>{if(!on)return;const c=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(c));let m=0;for(let i=0;i<c.length;i+=8)m=Math.max(m,Math.abs(c[i]));$("mic").style.boxShadow=`0 0 0 ${Math.round(Math.min(1,m*3)*16)}px rgba(255,74,28,.3)`};
+    src.connect(proc);proc.connect(actx.destination);recT0=Date.now();
+    recTimer=setInterval(()=>{$("live").textContent=`Recording ${((Date.now()-recT0)/1000).toFixed(1)}s. Read the whole sentence, then tap to stop.`},200);
+    loadEngine();
+  }).catch(e=>{on=false;AUD.rec=false;resetMic();$("rep").innerHTML=`<p class="err">${e&&e.name==="NotAllowedError"?"Microphone blocked. Allow it for this site in your browser settings, then reload.":"Couldn't open the microphone: "+esc(e&&e.message)}</p>`});
+}
+async function stopAudio(){
+  on=false;clearInterval(recTimer);$("mic").style.boxShadow="";resetMic();$("recst").textContent="Analysing your sounds…";
+  try{media&&media.getTracks().forEach(t=>t.stop());proc&&proc.disconnect()}catch(e){}
+  const n=chunks.reduce((a,c)=>a+c.length,0),x=new Float32Array(n);let o=0;chunks.forEach(c=>{x.set(c,o);o+=c.length});chunks=[];
+  try{actx&&actx.close()}catch(e){}
+  if(n<srcRate*.5){$("recst").textContent="Tap to record";$("rep").innerHTML=`<p class="err">That was too short. Read the whole sentence.</p>`;return}
+  try{await processAudio(await to16k(x,srcRate),task())}catch(e){console.error(e);$("rep").innerHTML=`<p class="err">Analysis failed: ${esc(e&&e.message||e)}</p>`}
+  $("recst").textContent="Tap to record";$("live").textContent="";
+}
+async function to16k(x,rate){
+  if(rate===16000)return x;const len=Math.ceil(x.length*16000/rate),oc=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,len,16000);
+  const b=oc.createBuffer(1,x.length,rate);b.getChannelData(0).set(x);const s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start();
+  return (await oc.startRendering()).getChannelData(0);
+}
+// ---- signal features ----
+function frames(x){ // 20 ms frames: rms and pitch (Hz or 0)
+  const H=320,W=640,F=[];
+  for(let s=0;s+W<=x.length;s+=H){let e=0;for(let i=s;i<s+W;i++)e+=x[i]*x[i];F.push({rms:Math.sqrt(e/W),f0:0})}
+  const mx=Math.max(...F.map(f=>f.rms),1e-6);
+  F.forEach((f,k)=>{if(f.rms<mx*.12)return;const s=k*H;let best=0,bl=0;
+    let e0=0;for(let i=0;i<W;i++)e0+=x[s+i]*x[s+i];
+    for(let lag=40;lag<=229;lag++){let c=0,e1=0;for(let i=0;i<W-lag;i++){c+=x[s+i]*x[s+i+lag];e1+=x[s+i+lag]*x[s+i+lag]}const r=c/Math.sqrt(e0*e1+1e-9);if(r>best){best=r;bl=lag}}
+    if(best>.55)f.f0=16000/bl});
+  // remove octave jumps with a median filter
+  const p=F.map(f=>f.f0);F.forEach((f,k)=>{if(!f.f0)return;const w=p.slice(Math.max(0,k-3),k+4).filter(Boolean).sort((a,b)=>a-b);const med=w[w.length>>1];if(f.f0>med*1.6||f.f0<med*.6)f.f0=0});
+  return{F,mx};
+}
+// ---- phoneme recognition ----
+async function recognise(x){const c=new Float32Array(x);return wcall("rec",{x:c},[c.buffer])}
+const SPLIT={"əl":["ə","l"],"aɪɚ":["aɪ","ɜ"],"aɪə":["aɪ","ə"],"ts":["t","s"],"ju":["j","u"],"eə":["ɛ","ə"],"ʊə":["ʊ","ə"],"iə":["i","ə"]};
+function canonHeard(seq){
+  const ex=[];seq.forEach(o=>{let t=o.raw.replace(/[\u02d0\u02d1\u02c8\u02cc\u0329\u032f\u0361:]/g,"");
+    if(SPLIT[t])SPLIT[t].forEach(q=>ex.push({...o,raw:q}));else if(t.length>1&&t.endsWith("\u0279")){ex.push({...o,raw:t.slice(0,-1)});ex.push({...o,raw:"\u0279"})}else ex.push({...o,raw:t})});
+  let s=ex.map(o=>{let t=MTAB[o.raw]||o.raw;if(t==="a")t="æ";return{...o,p:t}});
+  const out=[];for(let i=0;i<s.length;i++){const a=s[i],b=s[i+1];const pr=b&&PAIRS.find(q=>q[0]===a.p&&q[1]===b.p);if(pr){out.push({...a,p:pr[2],b:b.b});i++}else out.push(a)}
+  return collapseR(out);
+}
+function collapseR(a){const o=[];for(let i=0;i<a.length;i++){const x=a[i],y=a[i+1],z=a[i+2];
+  if((x.p==="ɜ"||x.p==="ə")&&y&&y.p==="ɹ"&&!(z&&VW.has(z.p))){o.push({...x,p:"ɜ",b:y.b!=null?y.b:x.b});i++}else o.push(x)}return o}
+function lookup(w){const D=ENG.dict;let a=D[w];
+  if(!a&&w.endsWith("'s")&&D[w.slice(0,-2)])a=D[w.slice(0,-2)]+" Z";
+  if(!a){const u=w.replace(/isation/,"ization").replace(/ise$/,"ize").replace(/ised$/,"ized").replace(/ising$/,"izing").replace(/our$/,"or").replace(/tre$/,"ter").replace(/ence$/,"ense").replace(/lled$/,"led");a=D[u]}
+  if(!a)return null;
+  return a.split(" ").map(t=>{const m=t.match(/^([A-Z]+)(\d)?$/),s=m[2]==null?null:+m[2];return{p:m[1]==="AH"&&s===0?"ə":ARP[m[1]],s}});
+}
+const WEAKW=new Set("a an the and but or for to of at from as than that you your can could do does was were have has had them us our some there is are be been am will would should just".split(" "));
+function expected(text){
+  const ws=[],seq=[];
+  text.split(/\s+/).filter(Boolean).forEach((raw,wi)=>{
+    const parts=raw.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z'\-]/g,"").replace(/^'+|'+$/g,"").split("-").filter(Boolean);
+    let ph=[],ok=parts.length>0;for(const p of parts){const a=lookup(p);if(!a){ok=false;break}ph=ph.concat(a)}
+    const lw=parts.join("");if(ok&&WEAKW.has(lw))ph=ph.map(x=>VW.has(x.p)?{...x,s:0}:x);
+    if(ok&&ph.length>1&&(ph[ph.length-1].p==="t"||ph[ph.length-1].p==="d")&&!VW.has(ph[ph.length-2].p))ph[ph.length-1]={...ph[ph.length-1],opt:1};
+    ws.push({d:raw,ok,n:0});if(ok)ph.forEach(x=>seq.push({...x,w:wi}));
+  });
+  let s=collapseR(seq);
+  if(acc==="en-GB")s=s.filter((x,i)=>!(x.p==="ɹ"&&!(s[i+1]&&VW.has(s[i+1].p))));
+  s.forEach(x=>ws[x.w].n++);return{ws,seq:s};
+}
+function eqP(e,h){
+  if(e.p===h)return true;
+  if(VW.has(e.p)&&VW.has(h)&&e.s===0)return true;
+  if((e.p==="ʌ"&&h==="ə")||(e.p==="ə"&&h==="ʌ"))return true;
+  if(e.p==="t"&&(h==="ɾ"||h==="ʔ"||h==="d"))return true;
+  if(e.p==="d"&&h==="ɾ")return true;
+  if(e.p==="ɑ"&&h==="a"&&acc==="en-GB")return true;
+  if(e.p==="oʊ"&&h==="ɑ"&&acc==="en-GB")return false;
+  return false;
+}
+function alignP(E,H){
+  const n=E.length,m=H.length,D=[...Array(n+1)].map(()=>new Float32Array(m+1)),INS=.8,DEL=1;
+  for(let i=1;i<=n;i++)D[i][0]=i*DEL;for(let j=1;j<=m;j++)D[0][j]=j*INS;
+  const sc=(e,h)=>eqP(e,h.p)?0:(VW.has(e.p)===VW.has(h.p)?1:1.6);
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+DEL,D[i][j-1]+INS,D[i-1][j-1]+sc(E[i-1],H[j-1]));
+  const res=E.map(()=>null);let i=n,j=m;
+  while(i>0&&j>0){if(Math.abs(D[i][j]-(D[i-1][j-1]+sc(E[i-1],H[j-1])))<1e-4){res[i-1]=H[j-1];i--;j--}else if(Math.abs(D[i][j]-(D[i-1][j]+DEL))<1e-4)i--;else j--}
+  return res;
+}
+// ---- the full analysis ----
+function trimSil(x){const H=320,n=Math.floor(x.length/H),r=new Float32Array(n);let mx=0;for(let k=0;k<n;k++){let e=0;for(let i=k*H;i<k*H+H;i++)e+=x[i]*x[i];r[k]=Math.sqrt(e/H);if(r[k]>mx)mx=r[k]}
+  let a=0,b=n-1;while(a<n&&r[a]<mx*.08)a++;while(b>a&&r[b]<mx*.08)b--;return x.subarray(Math.max(0,(a-15)*H),Math.min(x.length,(b+16)*H))}
+async function processAudio(x16,t){x16=trimSil(x16);
+  const tAll=Date.now();
+  if(!ENG){$("rep").innerHTML=`<p><span class="spin"></span><span id="engst2">Loading the sound checker. The first time takes a few minutes; after that it's instant.</span></p>`;await loadEngine()}
+  $("rep").innerHTML=`<p><span class="spin"></span>Listening to every sound…</p>`;
+  const {F}=frames(x16),voiced=F.map(f=>f.rms>Math.max(...F.map(q=>q.rms))*.1);
+  const first=voiced.indexOf(true),lastV=voiced.lastIndexOf(true);
+  if(first<0){$("rep").innerHTML=`<p class="err">I couldn't hear any speech. Move closer to the microphone.</p>`;return}
+  const H=canonHeard(await recognise(x16)),X=expected(t.text),A=alignP(X.seq,H);
+  // per-phoneme correctness
+  const iss=[];let wsum=0,okw=0;
+  X.seq.forEach((e,i)=>{const h=A[i],good=h?eqP(e,h.p):!!e.opt,w=VW.has(e.p)&&e.s===0?.5:1;wsum+=w;if(good)okw+=w;e.ok=good;e.h=h?h.p:null;e.fr=h?[h.a,h.b]:null;
+    if(!good&&!(acc==="en-GB"&&e.p==="ɹ"))iss.push({exp:e.p,heard:h?h.p:"",w:e.w})});
+  const words=X.ws.map((w,wi)=>{const ph=X.seq.filter(e=>e.w===wi),k=ph.filter(e=>e.ok).length;return{...w,ph,sc:ph.length?k/ph.length:null}});
+  // stress: most prominent vowel per multi-syllable word vs dictionary stress
+  const stressIss=[];
+  words.forEach(w=>{const vs=w.ph.filter(e=>VW.has(e.p)&&e.fr);if(vs.length<2||w.ph.filter(e=>VW.has(e.p)).length<2)return;
+    const pr=vs.map(e=>{const [a,b]=e.fr,fs=F.slice(a,b+2);const dur=b-a+1,en=fs.reduce((s,f)=>s+f.rms,0)/Math.max(fs.length,1),p0=fs.filter(f=>f.f0).map(f=>f.f0);return{e,dur,en,p:p0.length?p0.reduce((s,v)=>s+v,0)/p0.length:0}});
+    const md=Math.max(...pr.map(q=>q.dur)),me=Math.max(...pr.map(q=>q.en)),mp=Math.max(...pr.map(q=>q.p),1);
+    pr.forEach(q=>q.score=q.dur/md+q.en/me+(q.p?q.p/mp:0));
+    const top=pr.reduce((a,b)=>b.score>a.score?b:a),want=pr.find(q=>q.e.s===1);
+    if(want&&top!==want&&top.score-want.score>.15){const allV=w.ph.filter(e=>VW.has(e.p));w.stress={want:allV.indexOf(want.e)+1,got:allV.indexOf(top.e)+1,n:allV.length};stressIss.push(w)}});
+  // rhythm: stressed vs unstressed vowel length
+  const vd=X.seq.filter(e=>VW.has(e.p)&&e.ok&&e.fr),sv=vd.filter(e=>e.s===1).map(e=>e.fr[1]-e.fr[0]+1),uv=vd.filter(e=>e.s===0).map(e=>e.fr[1]-e.fr[0]+1);
+  const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,rhythm=sv.length>1&&uv.length>1?mean(sv)/Math.max(mean(uv),.5):null;
+  // intonation: pitch range in semitones and final movement
+  const P=F.map(f=>f.f0).filter(Boolean).sort((a,b)=>a-b),range=P.length>10?12*Math.log2(P[Math.floor(P.length*.9)]/P[Math.floor(P.length*.1)]):null;
+  const tail=F.slice(first,lastV+1).map(f=>f.f0).filter(Boolean),endMove=tail.length>12?12*Math.log2(mean(tail.slice(-6))/mean(tail.slice(-18,-6))):null;
+  const secs=(lastV-first+1)*.02,nw=X.ws.length,wpm=secs>1.5?Math.round(nw/(secs/60)):null;
+  let pz=0,gap=0;for(let k=first;k<=lastV;k++){if(!voiced[k])gap++;else{if(gap>=30)pz++;gap=0}}
+  const score=Math.round(100*okw/Math.max(wsum,1));
+  last={x16,spans:spans(X),t,heard:H.map(h=>h.p).join(" "),S:{wpm,nf:0,fill:{},hedge:{},weak:[]},clar:score,score,typed:false,ph:true,
+    miss:words.filter(w=>w.sc!=null&&w.sc<1).map(w=>({said:w.d,heard:w.ph.map(e=>e.h||"·").join("")})),iss,stressIss,rhythm,range,endMove,pz,words,F,first,lastV};
+  reportPh();save();
+}
+const ACC_PAT=[
+ ["Russian-speaker pattern",{"θ>s":2,"θ>t":2,"θ>f":1,"ð>z":2,"ð>d":2,"w>v":3,"ɹ>r":3,"ɹ>ɾ":3,"h>x":3,"ɪ>i":1,"æ>ɛ":2,"z>s":1,"d>t":1}],
+ ["French-speaker pattern",{"θ>s":2,"θ>z":1,"ð>z":2,"ð>d":1,"h>":3,"ɹ>ʁ":3,"ɪ>i":2,"ʌ>œ":2,"ʌ>ɑ":1,"oʊ>oʊ":0}],
+ ["Spanish-speaker pattern",{"v>b":3,"ɪ>i":2,"z>s":2,"ʃ>tʃ":2,"ð>d":1,"θ>t":1,"j>dʒ":2}],
+ ["German-speaker pattern",{"w>v":3,"θ>s":2,"ð>z":2,"z>s":2,"d>t":2,"æ>ɛ":2}],
+ ["Asian-language pattern",{"ɹ>l":3,"l>ɹ":3,"θ>s":1,"v>b":2,"ɪ>i":1,"f>h":2}]];
+function accentPattern(iss){const c={};iss.forEach(i=>{const k=i.exp+">"+i.heard;c[k]=(c[k]||0)+1});
+  let best=null,bs=0;ACC_PAT.forEach(([n,w])=>{let s=0;for(const k in w)s+=(c[k]||0)*w[k];if(s>bs){bs=s;best=n}});return bs>=4?best:null}
+function reportPh(){
+  const L=last,iss=L.iss,by={};iss.forEach(i=>{(by[i.exp]=by[i.exp]||{n:0,h:{},w:new Set()}).n++;by[i.exp].h[i.heard]=(by[i.exp].h[i.heard]||0)+1;by[i.exp].w.add(L.words[i.w].d.replace(/[^\w'’-]/g,""))});
+  const top=Object.entries(by).sort((a,b)=>b[1].n-a[1].n).slice(0,6),pat=accentPattern(iss);
+  const prs=[];
+  if(L.rhythm!=null)prs.push(L.rhythm<1.35?`<li><strong>Rhythm: too even.</strong> Your stressed vowels are only ${L.rhythm.toFixed(1)}× longer than unstressed ones (natives: about 1.6 to 2.5×). Every syllable gets equal weight, which is the most noticeable sign of a foreign accent. Make stressed syllables longer and louder, and shrink the rest to a quick “uh”.</li>`:`<li><strong>Rhythm: good.</strong> Stressed syllables stand out (${L.rhythm.toFixed(1)}× longer than weak ones), like native English.</li>`);
+  if(L.range!=null)prs.push(L.range<4?`<li><strong>Intonation: flat.</strong> Your pitch moves only ${L.range.toFixed(1)} semitones. In English that sounds monotone or bored. Lift your voice on the key word of each phrase.</li>`:L.range>14?`<li><strong>Intonation: very wide</strong> (${L.range.toFixed(0)} semitones). It can sound emotional in a boardroom. Keep the rises for key words.</li>`:`<li><strong>Intonation: lively</strong> (${L.range.toFixed(0)} semitones of pitch movement). Good.</li>`);
+  const q=/\?\s*$/.test(L.t.text),wh=/^(what|why|how|when|where|who|which|could you elaborate)/i.test(L.t.text.trim());
+  if(L.endMove!=null)prs.push(q&&!wh?(L.endMove>1?`<li><strong>Question ending: rising.</strong> Good for a yes/no question.</li>`:`<li><strong>Question ending:</strong> your voice didn't rise. For a yes/no question, lift the pitch on the last stressed word.</li>`):(L.endMove<-1?`<li><strong>Ending: falling.</strong> Good, that sounds confident and finished.</li>`:`<li><strong>Ending: your voice ${L.endMove>1?"rose":"stayed level"} at the end.</strong> In a statement that sounds unsure, like a question. Let the pitch drop on the last word.</li>`));
+  if(L.S.wpm)prs.push(`<li><strong>Pace:</strong> ${L.S.wpm} words/min${L.S.wpm<110?", slow. Natural speech is 130 to 160.":L.S.wpm>175?", too fast to follow in a meeting.":", good."}${L.pz?` ${L.pz} long pause${L.pz>1?"s":""} inside the sentence.`:""}</li>`);
+  const show=e=>`<span style="color:${e.ok?"var(--ok)":"var(--vd)"}">${esc(IPA_SHOW(e.p))}</span>`;
+  $("rep").innerHTML=`<div class="score"><div class="big" id="big">${L.score}</div><div><h3 id="verd">${L.score>=92?"Very close to native sounds.":L.score>=80?"Clear, with a noticeable accent on some sounds.":L.score>=65?"Strong accent on several sounds.":"Many sounds differ from native English. Work through the drills below."}</h3><p class="hint">Sound accuracy against ${acc==="en-GB"?"British":"American"} English, measured on your recording</p></div></div>
+  ${pat?`<p class="note" style="margin-top:14px"><strong>Your accent pattern:</strong> ${esc(pat)}. The sounds below are the classic giveaways for it.</p>`:""}
+  <div class="sec"><h3>Sound by sound</h3><div class="legend"><span>Green: native-like</span><span>Amber: one sound off</span><span>Red: several sounds off</span><span>Tap a word to hear it</span></div>
+   <div class="words">${L.words.map(w=>`<button class="w ${w.sc==null?"":w.sc===1?"g":w.sc>=.7?"m":"b"}" data-say="${esc(w.d.replace(/[^\w'’-]/g,""))}">${esc(w.d)}<small style="color:var(--mut);font-weight:500">${w.ph.map(show).join("")}</small>${w.stress?`<small>stress ${w.stress.want} of ${w.stress.n}, you said ${w.stress.got}</small>`:""}</button>`).join(" ")}</div>
+   <p class="hint">Under each word: the sounds you should make. Red ones were wrong or missing.</p></div>
+  ${top.length?`<div class="sec"><h3>Fix these sounds first</h3>${top.map(([e,o])=>{const s=SND[e]||[e,"Listen and copy the model.",[]],heard=Object.entries(o.h).sort((a,b)=>b[1]-a[1]).map(([h,n])=>h?`“${IPA_SHOW(h)}”`:"nothing (you dropped it)").join(", ");
+     return `<div class="fix"><strong>${esc(s[0])}</strong> <span class="hint">/${esc(IPA_SHOW(e))}/ · ${o.n}×</span><div>Expected /${esc(IPA_SHOW(e))}/, you made ${esc(heard)} in: ${esc([...o.w].join(", "))}.</div><div style="color:var(--ink);margin-top:4px">${esc(s[1])}</div>${s[2].length?`<div class="chips" style="margin-top:8px">${s[2].map(d=>`<button class="chip" data-say="${esc(d.replace(" / ",", "))}">${esc(d)}</button>`).join("")}</div>`:""}</div>`}).join("")}<p class="hint">Tap a pair to hear both words slowly, then say them back.</p></div>`:`<div class="sec"><h3>Every sound was native-like</h3><p>Try a harder sentence or the TH, V/W and R/L sentences.</p></div>`}
+  ${L.stressIss.length?`<div class="sec"><h3>Word stress</h3>${L.stressIss.map(w=>{const k=norm(w.d);return `<div class="fix"><strong>${esc(w.d.replace(/[^\w'’-]/g,""))}</strong>: stress syllable ${w.stress.want} of ${w.stress.n}, you stressed syllable ${w.stress.got}. ${STRESS[k]?`<div>${esc(STRESS[k])}</div>`:""}</div>`}).join("")}</div>`:""}
+  <div class="sec"><h3>You vs a native speaker</h3><div id="cmp"></div></div>
+  <div class="sec"><h3>How you sound overall</h3><ul class="pl">${prs.join("")}</ul>
+   ${L.F?`<div style="margin-top:10px"><svg id="pitch" viewBox="0 0 600 120" preserveAspectRatio="none" style="width:100%;height:120px;background:var(--card);border-radius:10px" role="img" aria-label="Your pitch over time"></svg><p class="hint">Your pitch (intonation) over time. A native statement rises on key words and falls at the end.</p></div>`:""}</div>
+  <div class="sec"><div class="ctl"><button class="pri" id="again">Try again</button><button id="hearall">Hear the native version</button><button id="hslow">Hear it slowly</button>${drill?"":`<button id="nx">Next sentence</button>`}<button id="cp">Copy for Claude</button></div></div>`;
+  drawPitch();compareNative();
+  $("rep").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,true));
+  $("again").onclick=()=>{$("rep").innerHTML="";scrollTo({top:0,behavior:"smooth"})};
+  $("hearall").onclick=()=>speak(L.t.text);$("hslow").onclick=()=>speak(L.t.text,true);
+  if($("nx"))$("nx").onclick=()=>{step(1);scrollTo({top:0,behavior:"smooth"})};
+  $("cp").onclick=()=>navigator.clipboard.writeText(`You're my accent coach. I'm a non-native speaker (target: ${acc==="en-GB"?"British":"American"} English). I read: "${L.t.text}". A phoneme recogniser found these sound errors (expected>heard): ${iss.map(i=>i.exp+">"+(i.heard||"dropped")).join(", ")||"none"}. Stress errors: ${L.stressIss.map(w=>w.d).join(", ")||"none"}. Rhythm ratio ${L.rhythm?L.rhythm.toFixed(1):"n/a"}, pitch range ${L.range?L.range.toFixed(1):"n/a"} semitones. Give me a 10-minute drill plan for these exact problems.`).then(()=>{$("cp").textContent="Copied"}).catch(()=>{});
+  $("rep").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function drawPitch(){
+  const s=$("pitch");if(!s)return;const L=last,fs=L.F.slice(L.first,L.lastV+1),P=fs.map(f=>f.f0).filter(Boolean);if(P.length<5){s.remove();return}
+  const lo=Math.min(...P)*.95,hi=Math.max(...P)*1.05,W=600,Hh=120,n=fs.length;let d="",pen=false;
+  fs.forEach((f,i)=>{if(!f.f0){pen=false;return}const x=i/(n-1)*W,y=Hh-10-(Math.log(f.f0/lo)/Math.log(hi/lo))*(Hh-20);d+=(pen?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);pen=true});
+  s.innerHTML=`<path d="${d}" fill="none" stroke="#ff4a1c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+}
+// ================= Natural native voice + you-vs-native comparison =================
+const KOKORO="https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js",NATCACHE=new Map();
+let NAT=null,natP=null,player=null;
+function natVoice(){return acc==="en-GB"?"bf_emma":"af_heart"}
+function loadVoice(){
+  if(NAT)return Promise.resolve(NAT);if(natP)return natP;
+  natP=wcall("vload").then(()=>{NAT=1;st("bf_nat",1);voiceStatus();return NAT});
+  natP.catch(e=>{console.error(e);natP=null;const el=$("vst");if(el)el.textContent="The natural voice couldn't load. Using your browser's best voice."});
+  voiceStatus();return natP;
+}
+function voiceStatus(){const el=$("vst");if(!el)return;el.textContent=NAT?"Natural voice on.":natP?"Loading the natural voice (about 90 MB, one time)…":"The native voice uses your browser. For a natural human-like voice, turn on the free natural voice (about 90 MB, one time).";const b=$("vbtn");if(b)b.hidden=!!(NAT||natP)}
+async function nativeAudio(text,slow){
+  const k=natVoice()+"|"+(slow?1:0)+"|"+text;if(NATCACHE.has(k))return NATCACHE.get(k);
+  const p=(async()=>{await loadVoice();return await wcall("say",{text,voice:natVoice(),speed:slow?.8:1})})();
+  NATCACHE.set(k,p);p.catch(()=>NATCACHE.delete(k));return p;
+}
+function wavURL(x,sr){const n=x.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function play(x,sr){return new Promise(res=>{try{if(player){player.pause();URL.revokeObjectURL(player.src)}let m=0;for(let i=0;i<x.length;i++)m=Math.max(m,Math.abs(x[i]));const g=m>0?Math.min(8,.9/m):1,y=new Float32Array(x.length);for(let i=0;i<x.length;i++)y[i]=x[i]*g;
+  player=new Audio(wavURL(y,sr));player.onended=res;player.onerror=res;player.play().catch(res)}catch(e){res()}})}
+function bestVoice(){const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-")===acc);if(!vs.length)return null;
+  const rank=v=>{const n=v.name;return /Natural|Neural|Online/i.test(n)?6:/Google/i.test(n)?5:/Premium/i.test(n)?4:/Enhanced/i.test(n)?3:/Samantha|Ava|Allison|Daniel|Serena|Kate|Evan|Zoe/i.test(n)?2:v.localService?0:1};
+  return vs.sort((a,b)=>rank(b)-rank(a))[0]}
+// one native recording analysed like the user's, for comparison
+const NATAN=new Map();
+async function nativeAnalysis(text){
+  const k=natVoice()+"|"+text;if(NATAN.has(k))return NATAN.get(k);
+  const p=(async()=>{const a=await nativeAudio(text),x16=await to16k(a.x,a.sr),{F}=frames(x16),H=canonHeard(await recognise(x16)),X=expected(text),A=alignP(X.seq,H);
+    X.seq.forEach((e,i)=>{e.h=A[i]?A[i].p:null;e.fr=A[i]?[A[i].a,A[i].b]:null});return{x16,F,X,spans:spans(X)}})();
+  NATAN.set(k,p);p.catch(()=>NATAN.delete(k));return p;
+}
+function spans(X){return X.ws.map((w,wi)=>{const fr=X.seq.filter(e=>e.w===wi&&e.fr).map(e=>e.fr);return fr.length?[Math.min(...fr.map(f=>f[0])),Math.max(...fr.map(f=>f[1]))]:null})}
+const seg=(x,sp)=>sp?x.subarray(Math.max(0,sp[0]*320-1600),Math.min(x.length,(sp[1]+1)*320+2400)):x;
+function semis(F){const fs=F.filter(f=>f.f0).map(f=>f.f0).sort((a,b)=>a-b);const med=fs[fs.length>>1]||1;let v=F.map(f=>f.f0?12*Math.log2(f.f0/med):null);
+  v=v.map((x,i)=>{if(x==null)return null;const w=v.slice(Math.max(0,i-3),i+4).filter(y=>y!=null).sort((p,q)=>p-q);return w[w.length>>1]});
+  let last=-1;v.forEach((x,i)=>{if(x==null)return;if(last>=0&&i-last>1&&i-last<=8)for(let k=last+1;k<i;k++)v[k]=v[last]+(x-v[last])*(k-last)/(i-last);last=i});
+  return v.map((x,i)=>x==null?null:v.slice(Math.max(0,i-2),i+3).filter(y=>y!=null).reduce((p,q,_,r)=>p+q/r.length,0))}
+function voicedRange(F){const mx=Math.max(...F.map(f=>f.rms));let a=F.findIndex(f=>f.rms>mx*.1),b=F.length-1;while(b>0&&F[b].rms<=mx*.1)b--;return[Math.max(0,a),b]}
+async function compareNative(){
+  const box=$("cmp"),L=last;if(!box)return;
+  if(!NAT&&!natP){box.innerHTML=`<p>Turn on the natural voice to compare your pitch, timing and each word with a native speaker side by side.</p><div class="ctl"><button class="pri" id="natgo">Turn on natural voice (90 MB, once)</button></div>`;$("natgo").onclick=()=>{loadVoice();compareNative()};return}
+  box.innerHTML=`<p><span class="spin"></span>Recording a native speaker saying the same sentence and comparing…</p>`;
+  try{
+    const N=await nativeAnalysis(L.t.text);if(L!==last)return;L.nat=N;
+    const yu=semis(L.F),na=semis(N.F),[ya,yb]=voicedRange(L.F),[na0,nb]=voicedRange(N.F),yd=(yb-ya+1)*.02,nd=(nb-na0+1)*.02;
+    const rows=L.words.map((w,wi)=>{const nw=N.X.seq.filter(e=>e.w===wi),diff=w.ph.some(e=>!e.ok)||w.stress;return{w,wi,nw,diff,ys:L.spans[wi],ns:N.spans[wi]}});
+    const ratio=yd/nd;
+    box.innerHTML=`<div class="ctl" style="margin-top:0"><button class="pri" id="pboth">▶ You, then native</button><button id="pyou">▶ Your recording</button><button id="pnat">▶ Native speaker</button></div>
+     <h4 style="margin:16px 0 6px">Melody: you vs native</h4>
+     <svg id="pcmp" viewBox="0 0 600 150" preserveAspectRatio="none" style="width:100%;height:150px;background:var(--card);border-radius:10px" role="img" aria-label="Your pitch compared with a native speaker"></svg>
+     <div class="legend" style="margin-top:6px"><span style="color:var(--vd);font-weight:600">━ You</span><span style="font-weight:600">┅ Native speaker</span></div>
+     <p class="hint">Where the lines go in different directions, your melody differs. Native speakers rise on the key word of each phrase and fall at the end of a statement.</p>
+     <h4 style="margin:16px 0 6px">Speed</h4><p>You took <strong>${yd.toFixed(1)}s</strong>, the native speaker <strong>${nd.toFixed(1)}s</strong>. ${ratio>1.35?"You're much slower. Link words together and shorten the unstressed syllables.":ratio>1.15?"A little slower than native. Fine for a meeting, but don't pause between every word.":ratio<.8?"You're faster than native. Slow down so key words land.":"Very close to native timing."}</p>
+     <h4 style="margin:16px 0 6px">Word by word</h4>
+     <div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:16px"><thead><tr><th style="text-align:left;padding:6px">Word</th><th style="text-align:left;padding:6px">Native</th><th style="text-align:left;padding:6px">You</th><th style="text-align:left;padding:6px">Listen</th></tr></thead><tbody>
+     ${rows.filter(r=>r.w.ph.length).map(r=>`<tr style="border-top:1px solid var(--line);${r.diff?"background:light-dark(#fff4ef,#2a1610)":""}"><td style="padding:6px;font-weight:600">${esc(r.w.d.replace(/[^\w'’-]/g,""))}${r.w.stress?`<div class="hint">stress ${r.w.stress.want}, you ${r.w.stress.got}</div>`:""}</td>
+       <td style="padding:6px;white-space:nowrap">/${r.w.ph.map(e=>esc(IPA_SHOW(e.p))).join("")}/</td>
+       <td style="padding:6px;white-space:nowrap">/${r.w.ph.map(e=>e.ok?`<span style="color:var(--ok)">${esc(IPA_SHOW(e.h||e.p))}</span>`:`<span style="color:var(--vd);font-weight:700">${e.h?esc(IPA_SHOW(e.h)):"∅"}</span>`).join("")}/</td>
+       <td style="padding:6px;white-space:nowrap"><button class="chip" data-yw="${r.wi}">You</button> <button class="chip" data-nw="${r.wi}">Native</button></td></tr>`).join("")}
+     </tbody></table></div><p class="hint">Red: a sound you made differently (∅ means you dropped it). Tap You and Native to hear the difference.</p>`;
+    drawCmp(yu.slice(ya,yb+1),na.slice(na0,nb+1));
+    $("pyou").onclick=()=>play(L.x16,16000);$("pnat").onclick=()=>play(N.x16,16000);$("pboth").onclick=async()=>{await play(L.x16,16000);await play(N.x16,16000)};
+    box.querySelectorAll("[data-yw]").forEach(b=>b.onclick=()=>play(seg(L.x16,L.spans[+b.dataset.yw]),16000));
+    box.querySelectorAll("[data-nw]").forEach(b=>b.onclick=()=>play(seg(N.x16,N.spans[+b.dataset.nw]),16000));
+  }catch(e){console.error(e);box.innerHTML=`<p class="err">The native comparison couldn't run: ${esc(e&&e.message||e)}</p>`}
+}
+function drawCmp(a,b){const s=$("pcmp");if(!s)return;const all=[...a,...b].filter(v=>v!=null),lo=Math.min(-6,...all),hi=Math.max(6,...all),W=600,H=150;
+  const path=arr=>{let d="",pen=false;arr.forEach((v,i)=>{if(v==null){pen=false;return}const x=i/Math.max(arr.length-1,1)*W,y=H-12-(v-lo)/(hi-lo)*(H-24);d+=(pen?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);pen=true});return d};
+  s.innerHTML=`<path d="${path(b)}" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="3" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/><path d="${path(a)}" fill="none" stroke="#ff4a1c" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
+// Testing aid: analyse a recording from a URL against a known sentence
+window.__bfTest=async(url,text)=>{const buf=await (await fetch(url)).arrayBuffer(),ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,16000,16000),ab=await ac.decodeAudioData(buf);
+  const x=await to16k(ab.getChannelData(0),ab.sampleRate);await processAudio(x,{scripted:true,title:"Test",text,label:"Test",kind:"read"});return{score:last.score,heard:last.heard,iss:last.iss.length}};
+
+setTimeout(()=>{if(st("bf_eng"))loadEngine();if(st("bf_nat"))loadVoice()},1200);
+if(cat&&!CATS.includes(cat))cat="";if(cat)idx.read=READ.findIndex(x=>x[0]===cat);
+render();
+}
+</script>
+</body></html>
