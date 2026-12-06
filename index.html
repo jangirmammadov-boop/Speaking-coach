@@ -999,6 +999,7 @@ function reportPh(){
   if(L.S.wpm)prs.push(`<li><strong>Pace:</strong> ${L.S.wpm} words/min${L.S.wpm<110?", slow. Natural speech is 130 to 160.":L.S.wpm>175?", too fast to follow in a meeting.":", good."}${L.pz?` ${L.pz} long pause${L.pz>1?"s":""} inside the sentence.`:""}</li>`);
   const show=e=>`<span style="color:${e.ok?"var(--ok)":"var(--vd)"}">${esc(IPA_SHOW(e.p))}</span>`;
   $("rep").innerHTML=`<div class="score"><div class="big" id="big">${L.score}</div><div><h3 id="verd">${L.score>=92?"Very close to native sounds.":L.score>=80?"Clear, with a noticeable accent on some sounds.":L.score>=65?"Strong accent on several sounds.":"Many sounds differ from native English. Work through the drills below."}</h3><p class="hint">Sound accuracy against ${acc==="en-GB"?"British":"American"} English, measured on your recording</p></div></div>
+  <div class="ctl" style="margin-top:10px"><button class="pri" id="pme">▶ Hear my recording</button></div>
   ${pat?`<p class="note" style="margin-top:14px"><strong>Your accent pattern:</strong> ${esc(pat)}. The sounds below are the classic giveaways for it.</p>`:""}
   <div class="sec"><h3>Sound by sound</h3><div class="legend"><span>Green: native-like</span><span>Amber: one sound off</span><span>Red: several sounds off</span><span>Tap a word to hear it</span></div>
    <div class="words">${L.words.map(w=>`<button class="w ${w.sc==null?"":w.sc===1?"g":w.sc>=.7?"m":"b"}" data-say="${esc(w.d.replace(/[^\w'’-]/g,""))}">${esc(w.d)}<small style="color:var(--mut);font-weight:500">${w.ph.map(show).join("")}</small>${w.stress?`<small>stress ${w.stress.want} of ${w.stress.n}, you said ${w.stress.got}</small>`:""}</button>`).join(" ")}</div>
@@ -1010,7 +1011,7 @@ function reportPh(){
   <div class="sec"><h3>How you sound overall</h3><ul class="pl">${prs.join("")}</ul>
    ${L.F?`<div style="margin-top:10px"><svg id="pitch" viewBox="0 0 600 120" preserveAspectRatio="none" style="width:100%;height:120px;background:var(--card);border-radius:10px" role="img" aria-label="Your pitch over time"></svg><p class="hint">Your pitch (intonation) over time. A native statement rises on key words and falls at the end.</p></div>`:""}</div>
   <div class="sec"><div class="ctl"><button class="pri" id="again">Try again</button><button id="hearall">Hear the native version</button><button id="hslow">Hear it slowly</button>${drill?"":`<button id="nx">Next sentence</button>`}<button id="cp">Copy for Claude</button></div></div>`;
-  drawPitch();compareNative();
+  drawPitch();if($("pme"))$("pme").onclick=()=>{hush();play(L.x16,16000)};compareNative();
   $("rep").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,true));
   $("again").onclick=()=>{$("rep").innerHTML="";scrollTo({top:0,behavior:"smooth"})};
   $("hearall").onclick=()=>speak(L.t.text);$("hslow").onclick=()=>speak(L.t.text,true);
