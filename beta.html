@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js/+esm","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","talkinghead":"https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@1.7/modules/talkinghead.mjs"}}</script>
 <title>Boardroom English</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -113,6 +113,10 @@ table th{color:var(--mut);font-weight:500;font-size:14px}
 .mcall .who.speaking~.nametag .spk,.mcall .who.active~.nametag .spk{background:#30d158}
 .mcap{margin:10px 0 0;background:#1c1c1e;color:#f5f5f7;border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.45}.mcap b{color:#64d2ff;font-weight:600}
 .mtr{margin-top:6px;font-size:14px;color:var(--mut)}.mtr p{margin:4px 0}
+.h3{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .5s}.has3d>.h3{opacity:1}
+.has3d>.who{opacity:0}.stagev.has3d .who,.mcall.has3d .who{opacity:0}
+.h3load::after{content:"Loading a 3D person…";position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:12px;color:#c7c7cc;background:rgba(0,0,0,.45);border-radius:8px;padding:3px 8px;z-index:3}
+.stagev .nametag,.stagev .self,.stagev .connecting,.mcall .nametag,.mcall .mtiles,.mcall .mtop{z-index:2}
 /* faces */
 .face{display:block;width:100%;height:100%}.face .eyes{transform-origin:100px 94px;transition:transform .08s}
 .avf{width:48px;height:48px;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#dfe7f1,#c9d5e3);flex:none;display:block}
@@ -383,7 +387,7 @@ function wireDict(){
 function tick(){const n=Date.now();if(!tFirst)tFirst=n;else if(n-tLast>1800)pauses++;tLast=n}
 function showLive(){$("live").textContent=(finals.map(f=>f.text).join(" ")+" "+interim).trim()}
 $("mic").onclick=()=>on?stop():start();
-function hush(){try{speechSynthesis.cancel()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{player&&player.pause()}catch(e){}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}try{typeof stop3D==="function"&&stop3D()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{player&&player.pause()}catch(e){}}
 function start(){hush();
   if(mode==="free"&&!$("freein").value.trim()){$("rep").innerHTML=`<p class="err">Describe the situation first.</p>`;return}
   if(task().scripted&&AUD.ok)return startAudio();
@@ -1003,7 +1007,7 @@ async function startBoss(b){
   $("bsend").onclick=()=>{const v=$("bin").value.trim();if(v){$("bin").value="";answer(v,0)}};
   $("bin").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("bsend").click()}};
   $("bquit").onclick=()=>endBoss();$("bmic").onclick=()=>{if(!SR){$("cdraw").hidden=false;$("bin").focus();$("blive").textContent="Voice answers need Chrome or Safari. Type your answer instead.";return}bossMic()};
-  await waitVoice();if(!CALL||B.P!==P)return;const c=$("cconn");c&&c.remove();CALL.t0=Date.now();
+  const p3=show3D(document.querySelector("#call .stagev"),P);await waitVoice();await Promise.race([p3,new Promise(r=>setTimeout(r,8000))]);if(!CALL||B.P!==P)return;const c=$("cconn");c&&c.remove();CALL.t0=Date.now();
   bossSays(b.turns[0].say);
 }
 function setMood(d){B.mood=Math.max(0,Math.min(100,B.mood+d));const m=B.mood,el=$("bmood");if(!el)return;
@@ -1097,7 +1101,8 @@ function coachSet(lines){ // lines: [{p:person,text,speak}] shown as a small vid
   show(lines[0]);
   const say=()=>{(async()=>{for(const l of lines){if(l.speak===false)continue;show(l);const f=faceOf(l.p);await speakAs(l.p,l.text,[f]).catch(()=>{})}})()};
   $("creplay").onclick=say;$("cmute").onclick=()=>{coachVoiceOn=!coachVoiceOn;st("bf_cv",coachVoiceOn);$("cmute").textContent=coachVoiceOn?"Mute voice":"Turn voice on";if(!coachVoiceOn)hush()};
-  if(coachVoiceOn)say();else{const l=lines[lines.length-1];show(l)}
+  const go=()=>{if(coachVoiceOn)say();else{const l=lines[lines.length-1];show(l)}};
+  if(CAN3D){const mc=el.querySelector(".mcall");Promise.race([show3D(mc,main),new Promise(r=>setTimeout(r,H3.head?4000:1500))]).then(go)}else go();
 }
 let B_=null;
 function bossVoiceP(text,p){if(typeof NAT!=="undefined"&&NAT)return nativeAudio(text,false,p.voice).then(a=>play(a.x,a.sr)).catch(()=>sayBrowser(text,p));return sayBrowser(text,p)}
@@ -1168,12 +1173,59 @@ function envOf(x,sr){const hop=Math.round(sr/60),n=Math.ceil(x.length/hop),e=new
 // speak as a person, moving the mouth of every face in `roots`
 function speakAs(p,text,roots){
   roots=(roots||[]).filter(Boolean);cancelAnimationFrame(mouthRAF);const tk=r=>roots.forEach(x=>x.classList.toggle("speaking",r));
+  const h3=h3For(roots,p);if(h3)return speak3D(h3,p,text,roots,tk);
   if(typeof NAT!=="undefined"&&NAT){return nativeAudio(text,false,p.voice).then(a=>{const env=envOf(a.x,a.sr);const pr=play(a.x,a.sr);tk(1);const loop=()=>{const t=player?player.currentTime:0,o=env[Math.min(env.length-1,Math.floor(t*60))]||0;roots.forEach(r=>setMouth(r,o));if(player&&!player.paused&&!player.ended)mouthRAF=requestAnimationFrame(loop)};mouthRAF=requestAnimationFrame(loop);return pr.then(()=>{cancelAnimationFrame(mouthRAF);roots.forEach(r=>setMouth(r,0));tk(0)})}).catch(()=>browserTalk(p,text,roots,tk))}
   return browserTalk(p,text,roots,tk)}
 function browserTalk(p,text,roots,tk){tk(1);let on=true;const t0=performance.now();const loop=()=>{if(!on)return;const t=(performance.now()-t0)/1000,o=Math.max(0,Math.sin(t*16)*.5+Math.sin(t*7.3)*.35+.15);roots.forEach(r=>setMouth(r,o));mouthRAF=requestAnimationFrame(loop)};loop();
   return sayBrowser(text,p).then(()=>{on=false;cancelAnimationFrame(mouthRAF);roots.forEach(r=>setMouth(r,0));tk(0)})}
+// ---------- realistic 3D people (TalkingHead, MIT; free sample avatars) ----------
+const AV_BASE="https://raw.githubusercontent.com/met4citizen/TalkingHead/main/avatars/";
+const CAST={
+ "Maya":{f:"avaturn",body:"F"},
+ "Sophie Laurent":{f:"avaturn",body:"F",tint:{avaturn_hair_0_material:"#2e2622",avaturn_hair_1_material:"#2e2622",avaturn_look_0_material:"#b8566a"}},
+ "Margaret Hale":{f:"brunette",body:"F",tint:{Wolf3D_Outfit_Top:"#5a6a90"}},
+ "Alex":{f:"avatarsdk",body:"M",shirt:"#2a1a5e"},
+ "David Chen":{f:"avatarsdk",body:"M",shirt:"#151517",skin:"#d9c3ad"},
+ "James Okafor":{f:"avatarsdk",body:"M",shirt:"#10264a",skin:"#5a3a2c"}};
+function castFor(p){if(CAST[p.n])return CAST[p.n];const fem=isFem(p);let h=0;for(const c of p.n)h=(h*31+c.charCodeAt(0))>>>0;
+  if(fem){const v=[{f:"avaturn",body:"F",tint:{avaturn_look_0_material:"#7f95c0"}},{f:"brunette",body:"F",tint:{Wolf3D_Outfit_Top:"#8a5a5a"}},{f:"avaturn",body:"F",tint:{avaturn_hair_0_material:"#3a2a20",avaturn_hair_1_material:"#3a2a20"}}];return v[h%3]}
+  const v=[{f:"avatarsdk",body:"M",shirt:"#0b3b36",skin:"#d9b59a"},{f:"avatarsdk",body:"M",shirt:"#3d1414",skin:"#8a6048"},{f:"avatarsdk",body:"M",shirt:"#1f2633"}];return v[h%3]}
+const CAN3D=(()=>{try{if(LITE)return false;if(st("bf_3d")===0)return false;const c=navigator.connection;if(c&&c.saveData)return false;if(navigator.deviceMemory&&navigator.deviceMemory<2)return false;const cv=document.createElement("canvas");return !!cv.getContext("webgl2")}catch(e){return false}})();
+const H3={el:null,head:null,cur:"",loading:null,host:null,mod:null};
+async function h3Init(){if(H3.head)return H3.head;if(H3.loading)return H3.loading;
+  H3.loading=(async()=>{const m=await import("talkinghead");H3.el=document.createElement("div");H3.el.className="h3";
+    const mob=matchMedia("(max-width:700px)").matches;
+    H3.head=new m.TalkingHead(H3.el,{ttsEndpoint:"none",lipsyncModules:["en"],lipsyncLang:"en",cameraView:"upper",cameraRotateEnable:false,cameraPanEnable:false,cameraZoomEnable:false,avatarMood:"neutral",modelFPS:mob?24:30,modelPixelRatio:Math.min(devicePixelRatio||1,mob?1.5:2),avatarIdleEyeContact:.6,avatarSpeakingEyeContact:.8});
+    return H3.head})();
+  H3.loading.catch(()=>{H3.loading=null});return H3.loading}
+function h3Tint(head,c){head.armature.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>{
+  if(c.tint&&c.tint[mt.name]){mt.color.set(c.tint[mt.name])}
+  if(c.shirt&&mt.name==="outfit_top"){mt.map=null;mt.color.set(c.shirt);mt.needsUpdate=true}
+  if(c.skin&&(mt.name==="AvatarHead"||mt.name==="AvatarBody"))mt.color.set(c.skin)})})}
+// put the 3D person into `container` (a call stage); the cartoon stays until the 3D one is ready
+async function show3D(container,p){if(!CAN3D||!container)return false;
+  try{const head=await h3Init();if(!container.isConnected)return false;
+    if(H3.host&&H3.host!==container)H3.host.classList.remove("has3d");
+    const anchor=container.querySelector(".office");anchor?anchor.after(H3.el):container.prepend(H3.el);H3.host=container;
+    if(H3.cur!==p.n){const c=castFor(p);H3.cur=p.n;container.classList.add("h3load");
+      await head.showAvatar({url:AV_BASE+c.f+".glb",body:c.body,avatarMood:"neutral",lipsyncLang:"en"});h3Tint(head,c);
+      if(H3.cur!==p.n)return false}
+    head.onResize&&head.onResize();container.classList.remove("h3load");container.classList.add("has3d");container.dataset.h3=p.n;return true}
+  catch(e){console.error("3D avatar",e);container.classList.remove("h3load");return false}}
+function h3For(roots,p){if(!H3.head||!H3.host||!H3.host.classList.contains("has3d")||H3.host.dataset.h3!==p.n)return null;return roots.some(r=>H3.host.contains(r)||r.contains(H3.host)||r===H3.host)?H3.head:null}
+function wordTimes(text,durMs){const words=text.split(/\s+/).filter(Boolean),wt=[],wd=[];const w8=words.map(w=>w.replace(/[^\w']/g,"").length+1.5+(/[.,;:!?]$/.test(w)?3:0));const tot=w8.reduce((a,b)=>a+b,0)||1;let t=60;const span=Math.max(200,durMs-120);
+  words.forEach((w,i)=>{const d=span*w8[i]/tot;wt.push(Math.round(t));wd.push(Math.round(d*(/[.,;:!?]$/.test(w)?0.6:0.92)));t+=d});return{words,wtimes:wt,wdurations:wd}}
+function stop3D(){try{H3.head&&H3.head.stopSpeaking()}catch(e){}}
+async function speak3D(head,p,text,roots,tk){stop3D();try{await head.audioCtx.resume()}catch(e){}
+  const ctx=head.audioCtx;let buf,dur,ext=null;
+  if(typeof NAT!=="undefined"&&NAT){try{const a=await nativeAudio(text,false,p.voice);buf=ctx.createBuffer(1,a.x.length,a.sr);buf.copyToChannel(a.x,0);dur=a.x.length/a.sr*1000}catch(e){buf=null}}
+  if(!buf){dur=Math.max(900,text.split(/\s+/).length*340);buf=ctx.createBuffer(1,Math.round(ctx.sampleRate*dur/1000),ctx.sampleRate);ext=true}
+  head.speakAudio({audio:buf,...wordTimes(text,dur)},{lipsyncLang:"en"});tk(1);
+  const tmo=new Promise(r=>setTimeout(r,dur+250));
+  if(ext){await Promise.all([sayBrowser(text,p).catch(()=>{}),tmo])}else await tmo;
+  tk(0)}
 // natural voices load automatically on the first tap (unless data saver is on)
-document.addEventListener("pointerdown",()=>{const c=navigator.connection;if(!(c&&c.saveData)&&typeof loadVoice==="function"&&!NAT&&!natP)loadVoice()},{once:true});
+document.addEventListener("pointerdown",()=>{const c=navigator.connection;if(!(c&&c.saveData)&&typeof loadVoice==="function"&&!NAT&&!natP)loadVoice();if(CAN3D)h3Init().catch(()=>{})},{once:true});
 // ---------- the call room ----------
 let CALL=null;
 function openCall(b){
