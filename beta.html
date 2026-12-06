@@ -714,7 +714,7 @@ function loadEngine(){
 // Heavy AI work runs in a background worker so the page never freezes.
 const WSRC=()=>`
 const TFJS="${TFJS}",MODEL="${MODEL}",KOKORO="${KOKORO}";
-let tf,model,id2,dev,ready,tts,vready,q=Promise.resolve();
+let tf,model,id2,dev,ready,tts,vready,busy=false;const HI=[],LO=[];\nfunction enq(f,pri){return new Promise((res,rej)=>{(pri?HI:LO).push({f,res,rej});pump()})}\nasync function pump(){if(busy)return;const t=HI.shift()||LO.shift();if(!t)return;busy=true;try{t.res(await t.f())}catch(e){t.rej(e)}busy=false;pump()}
 const prog=p=>{if(p.status==="progress"&&p.file)postMessage({prog:{file:(p.name||"")+"/"+p.file,loaded:p.loaded,total:p.total}})};
 async function load(){tf=await import(TFJS);tf.env.allowLocalModels=false;let gpu=false;
   try{gpu=!!(self.navigator&&navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
@@ -734,13 +734,14 @@ onmessage=e=>{const {id,cmd,a}=e.data;
     if(cmd==="rec"){await (ready||(ready=load()));return await rec(a.x)}
     if(cmd==="vload"){vready=vready||vload();vready.catch(()=>{vready=null});return await vready}
     if(cmd==="say"){await (vready||(vready=vload()));const r=await tts.generate(a.text,{voice:a.voice,speed:a.speed});return{x:r.audio,sr:r.sampling_rate}}};
-  const p=(cmd==="load"||cmd==="vload")?run():(q=q.then(run,run));
+  const p=(cmd==="load"||cmd==="vload")?run():enq(run,a&&a.pri);
   p.then(r=>postMessage({id,ok:r},r&&r.x?[r.x.buffer]:[]),err=>postMessage({id,err:String(err&&err.message||err)}))};`;
 let W=null,wid=0;const WP=new Map();
-function worker(){if(W)return W;W=new Worker(URL.createObjectURL(new Blob([WSRC()],{type:"text/javascript"})),{type:"module"});
+function worker(k){k=k||"asr";if(WS[k])return WS[k];const W=WS[k]=new Worker(URL.createObjectURL(new Blob([WSRC()],{type:"text/javascript"})),{type:"module"});
   W.onmessage=e=>{const d=e.data;if(d.prog){engProg[d.prog.file]={loaded:d.prog.loaded,total:d.prog.total};engStatus();voiceStatus();return}const p=WP.get(d.id);if(!p)return;WP.delete(d.id);d.err?p.rej(new Error(d.err)):p.res(d.ok)};
   W.onerror=e=>{console.error(e)};return W}
-function wcall(cmd,a,tr){return new Promise((res,rej)=>{const id=++wid;WP.set(id,{res,rej});worker().postMessage({id,cmd,a},tr||[])})}
+const WS={};
+function wcall(cmd,a,tr){return new Promise((res,rej)=>{const id=++wid;WP.set(id,{res,rej});worker(cmd==="vload"||cmd==="say"?"tts":"asr").postMessage({id,cmd,a},tr||[])})}
 // ---- audio capture ----
 let media=null,actx=null,proc=null,chunks=[],srcRate=48000,recTimer=null,recT0=0;
 function startAudio(){
@@ -784,7 +785,7 @@ function frames(x){ // 20 ms frames: rms and pitch (Hz or 0)
   return{F,mx};
 }
 // ---- phoneme recognition ----
-async function recognise(x){const c=new Float32Array(x);return wcall("rec",{x:c},[c.buffer])}
+async function recognise(x,pri){const c=new Float32Array(x);return wcall("rec",{x:c,pri:!!pri},[c.buffer])}
 const SPLIT={"əl":["ə","l"],"aɪɚ":["aɪ","ɜ"],"aɪə":["aɪ","ə"],"ts":["t","s"],"ju":["j","u"],"eə":["ɛ","ə"],"ʊə":["ʊ","ə"],"iə":["i","ə"]};
 function canonHeard(seq){
   const ex=[];seq.forEach(o=>{let t=o.raw.replace(/[\u02d0\u02d1\u02c8\u02cc\u0329\u032f\u0361:]/g,"");
@@ -840,11 +841,12 @@ function trimSil(x){const H=320,n=Math.floor(x.length/H),r=new Float32Array(n);l
 async function processAudio(x16,t){x16=trimSil(x16);
   const tAll=Date.now();
   if(!ENG){$("rep").innerHTML=`<p><span class="spin"></span><span id="engst2">Loading the sound checker. The first time takes a few minutes; after that it's instant.</span></p>`;await loadEngine()}
-  $("rep").innerHTML=`<p><span class="spin"></span>Listening to every sound…</p>`;
   const {F}=frames(x16),voiced=F.map(f=>f.rms>Math.max(...F.map(q=>q.rms))*.1);
   const first=voiced.indexOf(true),lastV=voiced.lastIndexOf(true);
   if(first<0){$("rep").innerHTML=`<p class="err">I couldn't hear any speech. Move closer to the microphone.</p>`;return}
-  const H=canonHeard(await recognise(x16)),X=expected(t.text),A=alignP(X.seq,H);
+  {const sec=(lastV-first+1)*.02,nw=(t.text.match(/\S+/g)||[]).length,wpm=sec>1.5?Math.round(nw/(sec/60)):null;let pz=0,g=0;for(let k=first;k<=lastV;k++){if(!voiced[k])g++;else{if(g>=30)pz++;g=0}}
+   $("rep").innerHTML=`<div class="quick" id="quick"><p style="margin:0 0 6px"><strong>Got it.</strong> ${sec.toFixed(1)} seconds${wpm?`, about ${wpm} words a minute (${wpm<110?"a bit slow, aim for 130 to 160":wpm>175?"fast, slow down a little":"a good pace"})`:""}${pz?`, ${pz} long pause${pz>1?"s":""}`:", no long pauses"}.</p><p class="hint" style="margin:0"><span class="spin"></span>Checking every sound…</p></div>`}
+  const H=canonHeard(await recognise(x16,1)),X=expected(t.text),A=alignP(X.seq,H);
   // per-phoneme correctness
   const iss=[];let wsum=0,okw=0;
   X.seq.forEach((e,i)=>{const h=A[i],good=h?eqP(e,h.p):!!e.opt,w=VW.has(e.p)&&e.s===0?.5:1;wsum+=w;if(good)okw+=w;e.ok=good;e.h=h?h.p:null;e.fr=h?[h.a,h.b]:null;
@@ -927,9 +929,9 @@ function loadVoice(){
   voiceStatus();return natP;
 }
 function voiceStatus(){const el=$("vst");if(!el)return;el.textContent=NAT?"Natural voice on.":natP?"Loading the natural voice (about 90 MB, one time)…":"The native voice uses your browser. For a natural human-like voice, turn on the free natural voice (about 90 MB, one time).";const b=$("vbtn");if(b)b.hidden=!!(NAT||natP)}
-async function nativeAudio(text,slow,vo){
+async function nativeAudio(text,slow,vo,pri){
   const k=(vo||natVoice())+"|"+(slow?1:0)+"|"+text;if(NATCACHE.has(k))return NATCACHE.get(k);
-  const p=(async()=>{await loadVoice();return await wcall("say",{text,voice:vo||natVoice(),speed:slow?.8:1})})();
+  const p=(async()=>{await loadVoice();return await wcall("say",{text,voice:vo||natVoice(),speed:slow?.8:1,pri:!!pri})})();
   NATCACHE.set(k,p);p.catch(()=>NATCACHE.delete(k));return p;
 }
 function wavURL(x,sr){const n=x.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
@@ -1057,7 +1059,7 @@ async function startBoss(b){
 function setMood(d){B.mood=Math.max(0,Math.min(100,B.mood+d));const m=B.mood,el=$("bmood");if(!el)return;
   el.querySelector("i").style.background=m>=70?"var(--ok)":m>=45?"var(--mut)":"var(--mid)";el.querySelector("span").textContent=m>=70?"Impressed":m>=45?"Listening":"Losing patience"}
 function addBub(cls,text){if(!$("chat"))return;const d=document.createElement("div");d.className="bub "+cls;d.textContent=text;$("chat").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"nearest"})}
-async function bossSays(text){if(!CALL)return;addBub("boss",text);B.log.push({who:"boss",text});$("ccap").textContent=text;{const u=$("cbub");if(u)u.innerHTML=`<b>${esc(B.P.n.split(" ")[0])}:</b> ${esc(text)}`}await speakAs(B.P,text,[$("bface")]);const nx=B.b.turns[B.i+1];if(NAT&&nx)nativeAudio(nx.say,false,B.b.voice).catch(()=>{})}
+async function bossSays(text){if(!CALL)return;addBub("boss",text);B.log.push({who:"boss",text});$("ccap").textContent=text;{const u=$("cbub");if(u)u.innerHTML=`<b>${esc(B.P.n.split(" ")[0])}:</b> ${esc(text)}`}await speakAs(B.P,text,[$("bface")]);const nx=B.b.turns[B.i+1];if(NAT&&nx)nativeAudio(splitSay(nx.say)[0],false,B.b.voice).catch(()=>{})}
 let bRec=null,bOn=false,bTxt="",bT0=0,bT1=0;
 function bossMic(){hush();
   if(DICT){const ui=x=>{$("bmic").classList.toggle("on",x);$("cself")&&$("cself").classList.toggle("talking",x)};
@@ -1281,8 +1283,15 @@ function speakAs(p,text,roots){
   if(!BOOTED)return Promise.resolve();
   roots=(roots||[]).filter(Boolean);cancelAnimationFrame(mouthRAF);const g=SAYGEN;const tk=r=>roots.forEach(x=>x.classList.toggle("speaking",r));
   const h3=h3For(roots,p);if(h3)return speak3D(h3,p,text,roots,tk);
-  if(typeof NAT!=="undefined"&&NAT){return nativeAudio(text,false,p.voice).then(a=>{if(g!==SAYGEN)return;const env=envOf(a.x,a.sr);const pr=play(a.x,a.sr);tk(1);const loop=()=>{const t=player?player.currentTime:0,o=env[Math.min(env.length-1,Math.floor(t*60))]||0;roots.forEach(r=>setMouth(r,o));if(player&&!player.paused&&!player.ended)mouthRAF=requestAnimationFrame(loop)};mouthRAF=requestAnimationFrame(loop);return pr.then(()=>{cancelAnimationFrame(mouthRAF);roots.forEach(r=>setMouth(r,0));tk(0)})}).catch(()=>g===SAYGEN&&browserTalk(p,text,roots,tk))}
+  if(typeof NAT!=="undefined"&&NAT){const parts=splitSay(text);
+    return (async()=>{let nx=nativeAudio(parts[0],false,p.voice,1);nx.catch(()=>{});
+      for(let i=0;i<parts.length;i++){let a;try{a=await nx}catch(e){if(i===0&&g===SAYGEN)return browserTalk(p,text,roots,tk);break}
+        if(g!==SAYGEN)break;if(i+1<parts.length){nx=nativeAudio(parts[i+1],false,p.voice,1);nx.catch(()=>{})}
+        const env=envOf(a.x,a.sr),pr=play(a.x,a.sr);tk(1);const loop=()=>{const t=player?player.currentTime:0,o=env[Math.min(env.length-1,Math.floor(t*60))]||0;roots.forEach(r=>setMouth(r,o));if(player&&!player.paused&&!player.ended)mouthRAF=requestAnimationFrame(loop)};mouthRAF=requestAnimationFrame(loop);
+        await pr;cancelAnimationFrame(mouthRAF);roots.forEach(r=>setMouth(r,0))}
+      tk(0)})()}
   return browserTalk(p,text,roots,tk)}
+function splitSay(t){const m=String(t).split(/(?<=[.!?]["”’)]?)\s+/),o=[];for(const x of m){const y=x.trim();if(!y)continue;if(o.length&&y.length<4)o[o.length-1]+=" "+y;else o.push(y)}return o.length?o:[String(t)]}
 function textEnv(text,rate){rate=rate||1;const fps=60,ev=[];let t=0;const push=(dur,peak,shape)=>{const n=Math.max(2,Math.round(dur*fps));for(let i=0;i<n;i++){const x=i/n;ev.push(peak*(shape?Math.pow(Math.sin(Math.PI*x),1.4):0))}};
   const words=text.replace(/[“”"]/g,"").split(/\s+/).filter(Boolean);
   words.forEach((w,wi)=>{const lw=w.toLowerCase().replace(/[^a-z']/g,"");const groups=lw.match(/[aeiouy]+/g)||["a"];const syl=Math.max(1,groups.length-(/e$/.test(lw)&&groups.length>1?1:0));
@@ -1407,7 +1416,7 @@ function boot(){
   const run=()=>{act.hidden=true;stx.textContent="Starting…";
     const P=faces.map(k=>ptLoad(CAST2[k].src).then(()=>{pics++}).catch(()=>{pics++}));
     const v=loadVoice().then(()=>{vOK=1}),e=loadEngine().then(()=>{eOK=1});
-    Promise.all([v,e,...P]).then(async()=>{const vs=[natVoice()];
+    Promise.all([v,e,...P]).then(async()=>{try{await recognise(new Float32Array(16000),1)}catch(x){}const vs=[natVoice()];
       for(const vo of vs){try{await wcall("say",{text:"Hi.",voice:vo,speed:1})}catch(x){}warm+=1/vs.length}warm=1;draw();finish()})
     .catch(err=>{console.error(err);act.hidden=false;el.querySelector("#bootskip").textContent=vOK?"Open now (voices are ready)":"Open without the natural voice";stx.textContent=vOK?"The voices are ready, but the sound checker didn't finish. Tap Try again, or open now and it will retry when you record.":"The download stopped. Check your connection and tap Try again."});};
   el.querySelector("#bootretry").onclick=run;
