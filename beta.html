@@ -143,6 +143,10 @@ table th{color:var(--mut);font-weight:500;font-size:14px}
  .stagev .self{top:auto;bottom:12px;right:12px;width:120px}
  .mcall{height:clamp(300px,46vh,440px)}
 }
+canvas.pt{display:block;width:100%!important;height:100%!important}
+.who:has(canvas.pt.big){inset:0;left:0!important;width:100%;height:100%;transform:none;aspect-ratio:auto;filter:none}
+.mcall .who:has(canvas.pt.big){height:100%}
+@media (min-width:900px){.mcall .sbub{right:calc(2% + clamp(64px,16vw,96px) + 18px);width:36%}}
 /* faces */
 .face{display:block;width:100%;height:100%}.face .eyes{transform-origin:100px 94px;transition:transform .08s}
 .avf{width:48px;height:48px;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#dfe7f1,#c9d5e3);flex:none;display:block}
@@ -1164,6 +1168,67 @@ function coachReact(){
   coachSet([{p:L.t.kind==="jarg"?ALEX:MAYA,text:t}]);
 }
 // ================= Human avatars that talk, and the video-call room =================
+const CAST2={"maya": {"src": "cast/maya.jpg", "lm": {"le": [[0.3959, 0.2824], [0.4678, 0.2854], [0.4244, 0.2673], [0.4309, 0.2928]], "re": [[0.5498, 0.2792], [0.62, 0.2662], [0.5892, 0.2549], [0.5884, 0.2816]], "mo": [[0.4598, 0.3777], [0.5802, 0.3688], [0.5211, 0.3713], [0.5242, 0.4002], [0.5218, 0.3818], [0.5224, 0.3825]], "chin": [0.5294, 0.4475], "nose": [0.5196, 0.3462], "brow": [[0.3993, 0.2305], [0.6061, 0.2144]], "jawL": [0.4023, 0.3997], "jawR": [0.636, 0.3842]}}, "sophie": {"src": "cast/sophie.jpg", "lm": {"le": [[0.3897, 0.2623], [0.4552, 0.2616], [0.4151, 0.2501], [0.4223, 0.2676]], "re": [[0.5314, 0.2547], [0.5921, 0.2428], [0.5655, 0.2357], [0.5652, 0.2543]], "mo": [[0.4444, 0.3582], [0.5727, 0.3424], [0.5101, 0.3482], [0.5147, 0.3768], [0.5115, 0.359], [0.5121, 0.3591]], "chin": [0.5219, 0.4278], "nose": [0.5072, 0.3227], "brow": [[0.3923, 0.2158], [0.58, 0.1948]], "jawL": [0.3904, 0.386], "jawR": [0.6274, 0.362]}}, "margaret": {"src": "cast/margaret.jpg", "lm": {"le": [[0.38, 0.258], [0.4387, 0.2596], [0.4031, 0.2475], [0.4082, 0.2636]], "re": [[0.5206, 0.2559], [0.5816, 0.2499], [0.5565, 0.2414], [0.5521, 0.2574]], "mo": [[0.4291, 0.3671], [0.5455, 0.3606], [0.4829, 0.3566], [0.4859, 0.3834], [0.4843, 0.3662], [0.4849, 0.367]], "chin": [0.4894, 0.4391], "nose": [0.4765, 0.3219], "brow": [[0.3774, 0.2145], [0.5767, 0.2061]], "jawL": [0.374, 0.3873], "jawR": [0.618, 0.3795]}}, "david": {"src": "cast/david.jpg", "lm": {"le": [[0.4013, 0.2616], [0.4624, 0.267], [0.4236, 0.2541], [0.4291, 0.2701]], "re": [[0.5326, 0.2656], [0.5937, 0.2576], [0.5706, 0.2513], [0.5659, 0.2676]], "mo": [[0.4445, 0.379], [0.5538, 0.3768], [0.4992, 0.3715], [0.4996, 0.3928], [0.4992, 0.3788], [0.4994, 0.3792]], "chin": [0.5019, 0.4478], "nose": [0.4988, 0.3373], "brow": [[0.3974, 0.2265], [0.5946, 0.2233]], "jawL": [0.3763, 0.3886], "jawR": [0.6205, 0.3847]}}, "james": {"src": "cast/james.jpg", "lm": {"le": [[0.3863, 0.269], [0.4532, 0.2652], [0.4124, 0.2569], [0.4171, 0.2717]], "re": [[0.5363, 0.2597], [0.6014, 0.2544], [0.5743, 0.2458], [0.5725, 0.2612]], "mo": [[0.4245, 0.3682], [0.589, 0.3577], [0.5086, 0.3586], [0.5112, 0.3935], [0.5092, 0.3688], [0.5095, 0.3717]], "chin": [0.5175, 0.4685], "nose": [0.5052, 0.3235], "brow": [[0.3828, 0.2204], [0.5947, 0.2066]], "jawL": [0.3723, 0.4162], "jawR": [0.6472, 0.3969]}}};
+const PT_NAME={"Maya":"maya","Sophie Laurent":"sophie","Margaret Hale":"margaret","David Chen":"david","James Okafor":"james"};
+function ptKey(p){if(!p||!p.n)return null;if(PT_NAME[p.n])return PT_NAME[p.n];if(p.n==="Alex")return null;if(/^(Your|Audience|Leadership|Executive)/.test(p.n))return null;let h=0;for(const ch of p.n)h=(h*31+ch.charCodeAt(0))>>>0;return isFem(p)?["sophie","margaret"][h%2]:["david","james"][h%2]}
+// ---------- animated portraits: lips, blinks, breathing over a still picture ----------
+const PT_IMG={};
+function ptLoad(src){if(PT_IMG[src])return PT_IMG[src];PT_IMG[src]=new Promise((res,rej)=>{const im=new Image();im.decoding="async";im.onload=()=>res(im);im.onerror=rej;im.src=src});return PT_IMG[src]}
+class Portrait{
+  constructor(cv,spec,mode){this.cv=cv;this.s=spec;this.mode=mode;this.o=0;this.oS=0;this.bl=0;this.nextBl=performance.now()+1500+Math.random()*2500;this.t0=performance.now()+Math.random()*4000;this.ready=false;
+    ptLoad(spec.src).then(im=>{this.im=im;this.prep();this.ready=true}).catch(()=>{})}
+  prep(){const im=this.im,W=im.naturalWidth,H=im.naturalHeight,L=this.s.lm;this.W=W;this.H=H;
+    const P=a=>[a[0]*W,a[1]*H];this.P={le:L.le.map(P),re:L.re.map(P),mo:L.mo.map(P),chin:P(L.chin),nose:P(L.nose),brow:L.brow.map(P),jawL:P(L.jawL),jawR:P(L.jawR)};
+    // feathered copy of the picture for the scene mode
+    const f=document.createElement("canvas");f.width=W;f.height=H;const g=f.getContext("2d");g.drawImage(im,0,0);
+    if(this.mode==="scene"){g.globalCompositeOperation="destination-in";const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(.16,"#000");gr.addColorStop(.84,"#000");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(0,0,W,H)}
+    this.fg=f;
+    // skin tone just above each eye, for eyelids
+    const sc=document.createElement("canvas");sc.width=W;sc.height=H;const sg=sc.getContext("2d",{willReadFrequently:true});sg.drawImage(im,0,0);
+    const samp=(x,y)=>{try{const d=sg.getImageData(Math.round(x)-2,Math.round(y)-2,5,5).data;let r=0,gg=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2]}const n=d.length/4;return[r/n,gg/n,b/n]}catch(e){return[214,170,140]}};
+    const lid=(eye,brow)=>{const top=eye[2],x=(eye[0][0]+eye[1][0])/2;const h=Math.abs(eye[3][1]-top[1])||4;return samp(x,top[1]-h*1.1)};
+    this.lidL=lid(this.P.le,this.P.brow[0]);this.lidR=lid(this.P.re,this.P.brow[1]);this.bgDone=0;this.lay=null}
+  layout(){const cv=this.cv,dpr=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;
+    if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);this.bgDone=0}
+    const W=this.W,H=this.H,CW=cv.width,CH=cv.height,P=this.P;let sc,ox,oy;
+    if(this.mode==="scene"){sc=CH/H*1.02;const fx=matchMedia("(min-width:900px)").matches?.3:.5;ox=CW*fx-P.nose[0]*sc;oy=CH-H*sc+CH*.01;
+      if(!this.bgDone){const b=document.createElement("canvas");b.width=CW;b.height=CH;const g=b.getContext("2d");const fw=W*sc,fh=H*sc,e=.16;g.filter="blur("+Math.max(6,Math.round(CW/80))+"px)";
+        g.drawImage(this.im,0,0,W*e,H,-40,oy,ox+fw*e+40,fh);g.drawImage(this.im,W*(1-e),0,W*e,H,ox+fw*(1-e),oy,CW-(ox+fw*(1-e))+40,fh);
+        g.drawImage(this.im,0,0,W,H*.02,-40,-40,CW+80,oy+42);g.filter="none";this.bg=b;this.bgDone=1}}
+    else{const faceH=(P.chin[1]-P.brow[0][1])*1.9;sc=CH/faceH;const cx=P.nose[0],cy=(P.brow[0][1]+P.chin[1])/2;ox=CW/2-cx*sc;oy=CH*.52-cy*sc}
+    this.lay={sc,ox,oy};return true}
+  frame(now){if(!this.ready)return;if(!this.lay||this.cv.width!==Math.round(this.cv.clientWidth*Math.min(devicePixelRatio||1,2)))if(!this.layout())return;
+    const g=this.cv.getContext("2d"),{sc,ox,oy}=this.lay,P=this.P,t=(now-this.t0)/1000;
+    // smooth mouth, blinking
+    this.oS+=(this.o-this.oS)*.45;const o=Math.max(0,Math.min(1,this.oS));
+    if(now>this.nextBl){this.blS=now;this.nextBl=now+2200+Math.random()*3800}const bt=this.blS?(now-this.blS)/150:9;const bl=bt<1?Math.sin(bt*Math.PI):0;
+    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,this.cv.width,this.cv.height);if(this.bg)g.drawImage(this.bg,0,0);
+    // breathing and a little head motion
+    const br=Math.sin(t*1.7)*.0045,sw=Math.sin(t*.55)*.006+Math.sin(t*1.3)*.002+(o>.05?Math.sin(t*3.1)*.004:0);
+    const px=P.chin[0],py=this.H;g.setTransform(sc,0,0,sc,ox,oy);g.translate(px,py);g.rotate(sw*.35);g.scale(1+br,1+br);g.translate(-px,-py-br*this.H*.4);
+    g.drawImage(this.fg,0,0);
+    // mouth: dark opening + jaw dropped down
+    if(o>.02){const m=P.mo,L=m[0],R=m[1],up=m[4],lo=m[5],mw=Math.hypot(R[0]-L[0],R[1]-L[1]),cx=(up[0]+lo[0])/2,cy=(up[1]+lo[1])/2,gap=o*mw*.32,ang=Math.atan2(R[1]-L[1],R[0]-L[0]);
+      g.save();g.translate(cx,cy);g.rotate(ang);const rx=mw*.44*(1-.12*o),ry=Math.max(1,gap*.62);
+      const gr=g.createRadialGradient(0,ry*.2,0,0,0,rx);gr.addColorStop(0,"#1a0608");gr.addColorStop(1,"#4a1a1e");g.fillStyle=gr;g.beginPath();g.ellipse(0,ry*.35,rx,ry,0,0,Math.PI*2);g.fill();
+      if(o>.25){g.save();g.clip();g.fillStyle="rgba(238,232,226,.85)";g.fillRect(-rx,-ry*.7,rx*2,ry*.55);g.restore()}
+      g.restore();
+      const jx0=P.jawL[0],jx1=P.jawR[0],jy0=cy+mw*.02,jy1=P.chin[1]+(P.chin[1]-cy)*.18,jw=jx1-jx0,jh=jy1-jy0;
+      if(!this.jaw){const j=document.createElement("canvas");j.width=Math.ceil(jw);j.height=Math.ceil(jh+4);this.jaw=j}
+      const jg=this.jaw.getContext("2d");jg.globalCompositeOperation="source-over";jg.clearRect(0,0,this.jaw.width,this.jaw.height);jg.drawImage(this.fg,jx0,jy0,jw,jh,0,0,jw,jh);
+      jg.globalCompositeOperation="destination-in";const hm=jg.createLinearGradient(0,0,jw,0);hm.addColorStop(0,"rgba(0,0,0,0)");hm.addColorStop(.22,"#000");hm.addColorStop(.78,"#000");hm.addColorStop(1,"rgba(0,0,0,0)");jg.fillStyle=hm;jg.fillRect(0,0,jw,jh);
+      const vm=jg.createLinearGradient(0,0,0,jh);vm.addColorStop(0,"#000");vm.addColorStop(.8,"#000");vm.addColorStop(1,"rgba(0,0,0,0)");jg.fillStyle=vm;jg.fillRect(0,0,jw,jh);
+      g.drawImage(this.jaw,0,0,jw,jh,jx0,jy0+gap,jw,jh)}
+    // eyelids
+    if(bl>.02)[[P.le,this.lidL],[P.re,this.lidR]].forEach(([e,c])=>{const x0=e[0][0],x1=e[1][0],a=Math.min(x0,x1),b=Math.max(x0,x1),top=e[2][1],bot=e[3][1],h=(bot-top),cx=(a+b)/2,cy=(top+bot)/2,rx=(b-a)*.56,ry=h*.62+1;
+      g.save();g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);g.clip();const y=cy-ry+(ry*2)*bl;g.fillStyle=`rgb(${c.map(Math.round).join(",")})`;g.fillRect(cx-rx,cy-ry-2,rx*2,y-(cy-ry)+2);
+      g.strokeStyle="rgba(40,25,20,.75)";g.lineWidth=Math.max(.8,h*.12);g.beginPath();g.moveTo(cx-rx,y-ry*.15);g.quadraticCurveTo(cx,y+ry*.25,cx+rx,y-ry*.15);g.stroke();g.restore()})
+  }}
+const PTS=new Set();let ptRAF=0;
+function ptLoop(now){PTS.forEach(p=>{if(!p.cv.isConnected){PTS.delete(p);return}p.frame(now)});ptRAF=PTS.size?requestAnimationFrame(ptLoop):0}
+function ptMount(root){root.querySelectorAll("canvas.pt:not([data-on])").forEach(cv=>{const s=CAST2[cv.dataset.pt];if(!s)return;cv.dataset.on=1;const p=new Portrait(cv,s,cv.dataset.mode||"tile");cv.__pt=p;PTS.add(p)});if(PTS.size&&!ptRAF)ptRAF=requestAnimationFrame(ptLoop)}
+new MutationObserver(()=>ptMount(document)).observe(document.documentElement,{childList:true,subtree:true});
+
 const LOOKS={
  Maya:{skin:"#f0c4a0",hair:"#3b2416",style:"long",top:"#0a84ff",f:1},
  Alex:{skin:"#c68e6a",hair:"#111",style:"short",top:"#8e5cf0"},
@@ -1175,7 +1240,7 @@ const FEM=/^(Rachel|Elena|Priya|Laura|Nina|Claire|Fiona|Olivia|Diana|Maya|Sophie
 function lookFor(p){if(LOOKS[p.n])return LOOKS[p.n];let h=0;for(const c of p.n)h=(h*31+c.charCodeAt(0))>>>0;
   const skins=["#f2c9a6","#e0ac85","#c68e6a","#9b6847","#f5d6bd","#7a4b31"],hairs=["#2a1a10","#111","#6b4226","#c9a36b","#8a8a8a"],tops=["#2b5fa8","#3a3a3c","#7c3aed","#0f766e","#b45309","#be123c"],f=FEM.test(p.n);
   return{skin:skins[h%6],hair:hairs[(h>>3)%5],style:f?"long":["short","crop","short"][(h>>5)%3],top:tops[(h>>7)%6],f:f?1:0,glasses:(h>>9)%4===0?1:0}}
-function faceSVG(p,cls){const L=lookFor(p),s=L.skin,hr=L.hair,dk="rgba(0,0,0,.18)";
+function faceSVG(p,cls){const pk=ptKey(p);if(pk&&CAST2[pk])return `<canvas class="face pt ${cls||""}" data-pt="${pk}" data-mode="${cls==="big"?"scene":"tile"}" aria-hidden="true"></canvas>`;const L=lookFor(p),s=L.skin,hr=L.hair,dk="rgba(0,0,0,.18)";
   const back=L.style==="long"?`<path d="M46 92 Q44 40 100 34 Q156 40 154 92 L160 170 Q130 160 100 162 Q70 160 40 170Z" fill="${hr}"/>`:L.style==="bob"?`<path d="M48 96 Q46 40 100 36 Q154 40 152 96 L154 132 Q128 128 100 130 Q72 128 46 132Z" fill="${hr}"/>`:L.style==="bun"?`<circle cx="100" cy="30" r="16" fill="${hr}"/>`:"";
   const front=L.style==="short"?`<path d="M58 80 Q56 42 100 40 Q146 42 142 80 Q132 60 100 60 Q74 60 58 80Z" fill="${hr}"/>`:L.style==="crop"?`<path d="M60 74 Q62 46 100 44 Q138 46 140 74 Q120 62 100 62 Q80 62 60 74Z" fill="${hr}"/>`:L.style==="bun"?`<path d="M58 84 Q58 44 100 42 Q142 44 142 84 Q130 58 100 58 Q72 58 58 84Z" fill="${hr}"/>`:`<path d="M56 92 Q58 44 100 42 Q144 44 144 92 Q136 62 104 58 Q78 66 56 92Z" fill="${hr}"/>`;
   return `<svg class="face ${cls||""}" viewBox="0 0 200 220" aria-hidden="true">
@@ -1193,7 +1258,7 @@ function faceSVG(p,cls){const L=lookFor(p),s=L.skin,hr=L.hair,dk="rgba(0,0,0,.18
   </svg>`}
 // blinking for every face on the page
 setInterval(()=>{document.querySelectorAll(".face .eyes").forEach(e=>{if(Math.random()<.35){e.style.transform="scaleY(.1)";setTimeout(()=>e.style.transform="",130)}})},1400);
-function setMouth(root,o){if(!root)return;root.querySelectorAll(".mo").forEach(m=>{m.setAttribute("ry",(1.6+o*9).toFixed(1));m.setAttribute("rx",(11-o*2).toFixed(1))});root.querySelectorAll(".lip").forEach(l=>l.setAttribute("d",`M88 ${128-o*2} Q100 ${133-o*3} 112 ${128-o*2}`))}
+function setMouth(root,o){if(!root)return;root.querySelectorAll("canvas.pt").forEach(c=>{if(c.__pt)c.__pt.o=o});root.querySelectorAll(".mo").forEach(m=>{m.setAttribute("ry",(1.6+o*9).toFixed(1));m.setAttribute("rx",(11-o*2).toFixed(1))});root.querySelectorAll(".lip").forEach(l=>l.setAttribute("d",`M88 ${128-o*2} Q100 ${133-o*3} 112 ${128-o*2}`))}
 let mouthRAF=0;
 function envOf(x,sr){const hop=Math.round(sr/60),n=Math.ceil(x.length/hop),e=new Float32Array(n);let mx=1e-6;for(let k=0;k<n;k++){let s=0;const a=k*hop,b=Math.min(x.length,a+hop);for(let i=a;i<b;i++)s+=x[i]*x[i];e[k]=Math.sqrt(s/Math.max(1,b-a));if(e[k]>mx)mx=e[k]}for(let k=0;k<n;k++)e[k]=Math.min(1,e[k]/mx*1.4);return e}
 // speak as a person, moving the mouth of every face in `roots`
@@ -1229,7 +1294,7 @@ function h3Tint(head,c){head.armature.traverse(o=>{if(!o.isMesh)return;if(c.hide
   if(c.shirt&&mt.name==="outfit_top"){mt.map=null;mt.color.set(c.shirt);mt.needsUpdate=true}
   if(c.skin&&(mt.name==="AvatarHead"||mt.name==="AvatarBody"))mt.color.set(c.skin)})})}
 // put the 3D person into `container` (a call stage); the cartoon stays until the 3D one is ready
-async function show3D(container,p){if(!CAN3D||!container)return false;
+async function show3D(container,p){if(!CAN3D||!container||ptKey(p))return false;
   try{const head=await h3Init();if(!container.isConnected)return false;
     if(H3.host&&H3.host!==container)H3.host.classList.remove("has3d");
     const anchor=container.querySelector(".office");anchor?anchor.after(H3.el):container.prepend(H3.el);H3.host=container;
