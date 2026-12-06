@@ -378,8 +378,11 @@ function micAvail(){micChecked=true;$("nomic").hidden=!!(DICT||SR)}
 setTimeout(()=>{if(!micChecked)micAvail()},11000);
 if(!window.claude)micAvail();
 
-function speak(text,slow){
-  if(typeof NAT!=="undefined"&&NAT){const g=SAYGEN;nativeAudio(text,slow).then(a=>g===SAYGEN&&play(a.x,a.sr)).catch(()=>browserSpeak(text,slow));return}
+// get the tap-to-hear words ready in the background, so a tap plays at once
+function preSay(root){if(!(typeof NAT!=="undefined"&&NAT)||!root)return;const seen=new Set(),list=[...root.querySelectorAll("[data-say]")].map(b=>b.dataset.say).filter(t=>t&&!seen.has(t)&&seen.add(t)).slice(0,24);const my=PRESAY=(PRESAY||0)+1;(async()=>{for(const t of list){if(my!==PRESAY||!document.body.contains(root))break;try{await nativeAudio(t,true)}catch(e){}}})()}
+let PRESAY=0;
+function speak(text,slow){hush();
+  if(typeof NAT!=="undefined"&&NAT){const g=SAYGEN;nativeAudio(text,slow,undefined,1).then(a=>g===SAYGEN&&play(a.x,a.sr)).catch(()=>browserSpeak(text,slow));return}
   if(TTS){const g=SAYGEN;TTS.speak(text,{rate:slow?.75:1,language:"en"}).catch(e=>{if(ttsFallback(e,g))browserSpeak(text,slow)});return}
   browserSpeak(text,slow);
 }
@@ -505,7 +508,7 @@ function analyse(){
     report(`<div class="words">${items.map(x=>`<span class="w ${x.c}">${esc(x.d)}${x.h?`<small>${esc(x.h)}</small>`:""}</span>`).join(" ")}</div>
       <p class="hint">Under each red or amber word: what the listener heard instead.</p>
       ${tips.length?`<h4 style="margin:14px 0 6px">How to say the words you missed</h4>${tips.map(w=>`<div class="fix"><strong>${esc(w)}</strong> <button class="chip" data-say="${esc(w)}">Hear it</button><div>${esc(STRESS[w])}</div></div>`).join("")}`:""}`);
-    document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,true));
+    document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,true));preSay($("rep"));
   }else{
     last.words=heard.split(/\s+/).filter(Boolean);last.fix={};last.clar=100;last.tone=toneCheck(heard,toneCtx(t));last.msg=msgCheck(heard,t);last.score=toneCap(localScore(),last.tone);
     report(`<p>Here's what the listener heard. <strong>Tap any word that isn't what you said</strong> and type what you meant. Those become your accent problem words.</p>
@@ -1012,7 +1015,7 @@ function reportPh(){
    ${L.F?`<div style="margin-top:10px"><svg id="pitch" viewBox="0 0 600 120" preserveAspectRatio="none" style="width:100%;height:120px;background:var(--card);border-radius:10px" role="img" aria-label="Your pitch over time"></svg><p class="hint">Your pitch (intonation) over time. A native statement rises on key words and falls at the end.</p></div>`:""}</div>
   <div class="sec"><div class="ctl"><button class="pri" id="again">Try again</button><button id="hearall">Hear the native version</button><button id="hslow">Hear it slowly</button>${drill?"":`<button id="nx">Next sentence</button>`}<button id="cp">Copy for Claude</button></div></div>`;
   drawPitch();if($("pme"))$("pme").onclick=()=>{hush();play(L.x16,16000)};compareNative();
-  $("rep").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,true));
+  $("rep").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,true));preSay($("rep"));
   $("again").onclick=()=>{$("rep").innerHTML="";scrollTo({top:0,behavior:"smooth"})};
   $("hearall").onclick=()=>speak(L.t.text);$("hslow").onclick=()=>speak(L.t.text,true);
   if($("nx"))$("nx").onclick=()=>{step(1);scrollTo({top:0,behavior:"smooth"})};
