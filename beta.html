@@ -111,12 +111,38 @@ table th{color:var(--mut);font-weight:500;font-size:14px}
 .mtile.mself{background:#1c1c1e}.mtile.mself .mini{left:4px}
 .mtile.speaking,.mtile.active{border-color:#30d158}
 .mcall .who.speaking~.nametag .spk,.mcall .who.active~.nametag .spk{background:#30d158}
-.mcap{margin:10px 0 0;background:#1c1c1e;color:#f5f5f7;border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.45}.mcap b{color:#64d2ff;font-weight:600}
+.mcap{margin:10px 0 0;background:linear-gradient(180deg,#24527f,#1d4f86);color:#f5f5f7;border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.45}.mcap b{color:#64d2ff;font-weight:600}
 .mtr{margin-top:6px;font-size:14px;color:var(--mut)}.mtr p{margin:4px 0}
 .h3{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .5s}.has3d>.h3{opacity:1}
 .has3d>.who{opacity:0}.stagev.has3d .who,.mcall.has3d .who{opacity:0}
 .h3load::after{content:"Loading a 3D person…";position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:12px;color:#c7c7cc;background:rgba(0,0,0,.45);border-radius:8px;padding:3px 8px;z-index:3}
 .stagev .nametag,.stagev .self,.stagev .connecting,.mcall .nametag,.mcall .mtiles,.mcall .mtop{z-index:2}
+
+/* glass-office scene */
+.office.glass{background:linear-gradient(180deg,#1d4f86 0%,#2f6aa6 38%,#24527f 70%,#173a5e 100%);overflow:hidden}
+.office.glass i{position:absolute;inset:0;display:block}
+.office.glass .sky{inset:-20px;background:
+ repeating-linear-gradient(90deg,rgba(255,255,255,.0) 0 22px,rgba(190,225,255,.22) 22px 26px,rgba(255,255,255,0) 26px 48px),
+ linear-gradient(180deg,rgba(120,180,240,.0) 0 20%,rgba(10,30,60,.55) 20% 21%,rgba(120,180,240,0) 21% 100%),
+ linear-gradient(90deg,#2a5d93 0 8%,#3d78b5 8% 14%,#2b5f97 14% 26%,#4a86c2 26% 31%,#2c6199 31% 47%,#3f7bb8 47% 52%,#2a5d93 52% 70%,#4b88c5 70% 76%,#2b5f97 76% 100%);
+ filter:blur(7px);opacity:.9;transform:scale(1.05)}
+.office.glass .lights{background:linear-gradient(90deg,transparent 6%,rgba(255,255,255,.75) 6% 22%,transparent 22% 34%,rgba(255,255,255,.75) 34% 52%,transparent 52% 64%,rgba(255,255,255,.75) 64% 84%,transparent 84%) top/100% 7px no-repeat;filter:blur(2px);top:5%;height:12px}
+.office.glass .panes{background:linear-gradient(90deg,transparent 0 23%,rgba(255,255,255,.16) 23% 23.6%,transparent 23.6% 61%,rgba(255,255,255,.16) 61% 61.6%,transparent 61.6%),linear-gradient(180deg,transparent 0 68%,rgba(8,24,48,.55) 68% 100%);filter:blur(1px)}
+.office.glass::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 70%,rgba(120,200,255,.25),transparent 60%)}
+.sbub{display:none}
+.nametag{gap:10px;padding:8px 14px 8px 8px;border-radius:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff}
+.nametag b{display:block;font-size:15px;font-weight:600}.nametag small{display:block;font-size:12.5px;opacity:.85}
+.ntav{width:38px;height:38px;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#dfe7f1,#c9d5e3);flex:none}.ntav .face{width:100%;height:100%}
+@media (min-width:900px){
+ .stagev .h3,.mcall .h3{right:42%}
+ .stagev .who,.mcall .who{left:29%}
+ .sbub{display:block;position:absolute;z-index:2;right:4%;top:12%;width:38%;max-height:62%;overflow:auto;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;font-size:17px;line-height:1.5;box-shadow:0 10px 30px rgba(0,30,70,.25)}
+ .sbub:empty{display:none}.sbub b{display:block;margin-bottom:4px}
+ .sbub::before{content:"";position:absolute;left:-12px;top:34px;border:12px solid transparent;border-left:0;border-right-color:rgba(255,255,255,.35)}
+ .call .cap{display:none}.mcap{display:none}
+ .stagev .self{top:auto;bottom:12px;right:12px;width:120px}
+ .mcall{height:clamp(300px,46vh,440px)}
+}
 /* faces */
 .face{display:block;width:100%;height:100%}.face .eyes{transform-origin:100px 94px;transition:transform .08s}
 .avf{width:48px;height:48px;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#dfe7f1,#c9d5e3);flex:none;display:block}
@@ -1013,7 +1039,7 @@ async function startBoss(b){
 function setMood(d){B.mood=Math.max(0,Math.min(100,B.mood+d));const m=B.mood,el=$("bmood");if(!el)return;
   el.querySelector("i").style.background=m>=70?"var(--ok)":m>=45?"var(--mut)":"var(--mid)";el.querySelector("span").textContent=m>=70?"Impressed":m>=45?"Listening":"Losing patience"}
 function addBub(cls,text){if(!$("chat"))return;const d=document.createElement("div");d.className="bub "+cls;d.textContent=text;$("chat").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"nearest"})}
-async function bossSays(text){if(!CALL)return;addBub("boss",text);B.log.push({who:"boss",text});$("ccap").textContent=text;await speakAs(B.P,text,[$("bface")]);const nx=B.b.turns[B.i+1];if(NAT&&nx)nativeAudio(nx.say,false,B.b.voice).catch(()=>{})}
+async function bossSays(text){if(!CALL)return;addBub("boss",text);B.log.push({who:"boss",text});$("ccap").textContent=text;{const u=$("cbub");if(u)u.innerHTML=`<b>${esc(B.P.n.split(" ")[0])}:</b> ${esc(text)}`}await speakAs(B.P,text,[$("bface")]);const nx=B.b.turns[B.i+1];if(NAT&&nx)nativeAudio(nx.say,false,B.b.voice).catch(()=>{})}
 let bRec=null,bOn=false,bTxt="",bT0=0,bT1=0;
 function bossMic(){hush();
   if(DICT){const ui=x=>{$("bmic").classList.toggle("on",x);$("cself")&&$("cself").classList.toggle("talking",x)};
@@ -1088,16 +1114,16 @@ function coachSet(lines){ // lines: [{p:person,text,speak}] shown as a small vid
   const el=$("coach");if(!el)return;el.hidden=false;
   const ppl=[];lines.forEach(l=>{if(!ppl.some(q=>q.n===l.p.n))ppl.push(l.p)});
   const main=lines[lines.length-1].p,side=ppl.filter(q=>q.n!==main.n);
-  el.innerHTML=`<div class="mcall"><div class="office"><div class="win"></div><div class="shelf"></div><div class="plant"></div></div>
+  el.innerHTML=`<div class="mcall"><div class="office glass"><i class="sky"></i><i class="lights"></i><i class="panes"></i></div>
     <div class="who" data-n="${esc(main.n)}">${faceSVG(main,"big")}</div>
-    <div class="nametag"><span class="spk"></span>${esc(main.n)}${main.r?` · ${esc(main.r)}`:""}</div>
+    <div class="nametag"><span class="ntav">${faceSVG(main)}</span><span><b>${esc(main.n)}</b>${main.r?`<small>${esc(main.r)}</small>`:""}</span></div><div class="sbub" id="mbub" aria-hidden="true"></div>
     <div class="mtiles">${side.map(q=>`<div class="mtile" data-n="${esc(q.n)}">${faceSVG(q)}<span>${esc(q.n.split(",")[0])}</span></div>`).join("")}<div class="mtile mself"><span class="mini">You</span></div></div>
     <div class="mtop"><span class="rec-dot"></span>Live practice call</div></div>
    <div class="mcap" id="mcap" aria-live="polite"></div>
    <details class="mtr"><summary>Transcript</summary>${lines.map(l=>`<p><b>${esc(l.p.n)}:</b> ${esc(l.text)}</p>`).join("")}</details>
    <div class="ctl" style="margin-top:6px"><button id="creplay" style="min-height:40px;font-size:15px">Play again</button><button id="cmute" style="min-height:40px;font-size:15px">${coachVoiceOn?"Mute voice":"Turn voice on"}</button></div>`;
   const faceOf=p=>el.querySelector(`[data-n="${CSS.escape(p.n)}"]`);
-  const show=l=>{const c=$("mcap");if(c)c.innerHTML=`<b>${esc(l.p.n.split(",")[0])}:</b> ${esc(l.text)}`;el.querySelectorAll(".mtile,.mcall .who").forEach(x=>x.classList.remove("active"));const f=faceOf(l.p);if(f)f.classList.add("active")};
+  const show=l=>{const c=$("mcap"),u=$("mbub"),h=`<b>${esc(l.p.n.split(",")[0])}:</b> ${esc(l.text)}`;if(c)c.innerHTML=h;if(u)u.innerHTML=h;el.querySelectorAll(".mtile,.mcall .who").forEach(x=>x.classList.remove("active"));const f=faceOf(l.p);if(f)f.classList.add("active")};
   show(lines[0]);
   const say=()=>{(async()=>{for(const l of lines){if(l.speak===false)continue;show(l);const f=faceOf(l.p);await speakAs(l.p,l.text,[f]).catch(()=>{})}})()};
   $("creplay").onclick=say;$("cmute").onclick=()=>{coachVoiceOn=!coachVoiceOn;st("bf_cv",coachVoiceOn);$("cmute").textContent=coachVoiceOn?"Mute voice":"Turn voice on";if(!coachVoiceOn)hush()};
@@ -1148,7 +1174,7 @@ const LOOKS={
 const FEM=/^(Rachel|Elena|Priya|Laura|Nina|Claire|Fiona|Olivia|Diana|Maya|Sophie|Margaret)/;
 function lookFor(p){if(LOOKS[p.n])return LOOKS[p.n];let h=0;for(const c of p.n)h=(h*31+c.charCodeAt(0))>>>0;
   const skins=["#f2c9a6","#e0ac85","#c68e6a","#9b6847","#f5d6bd","#7a4b31"],hairs=["#2a1a10","#111","#6b4226","#c9a36b","#8a8a8a"],tops=["#2b5fa8","#3a3a3c","#7c3aed","#0f766e","#b45309","#be123c"],f=FEM.test(p.n);
-  return{skin:skins[h%6],hair:hairs[(h>>3)%5],style:f?["long","bob","long"][(h>>5)%3]:["short","crop","short"][(h>>5)%3],top:tops[(h>>7)%6],f:f?1:0,glasses:(h>>9)%4===0?1:0}}
+  return{skin:skins[h%6],hair:hairs[(h>>3)%5],style:f?"long":["short","crop","short"][(h>>5)%3],top:tops[(h>>7)%6],f:f?1:0,glasses:(h>>9)%4===0?1:0}}
 function faceSVG(p,cls){const L=lookFor(p),s=L.skin,hr=L.hair,dk="rgba(0,0,0,.18)";
   const back=L.style==="long"?`<path d="M46 92 Q44 40 100 34 Q156 40 154 92 L160 170 Q130 160 100 162 Q70 160 40 170Z" fill="${hr}"/>`:L.style==="bob"?`<path d="M48 96 Q46 40 100 36 Q154 40 152 96 L154 132 Q128 128 100 130 Q72 128 46 132Z" fill="${hr}"/>`:L.style==="bun"?`<circle cx="100" cy="30" r="16" fill="${hr}"/>`:"";
   const front=L.style==="short"?`<path d="M58 80 Q56 42 100 40 Q146 42 142 80 Q132 60 100 60 Q74 60 58 80Z" fill="${hr}"/>`:L.style==="crop"?`<path d="M60 74 Q62 46 100 44 Q138 46 140 74 Q120 62 100 62 Q80 62 60 74Z" fill="${hr}"/>`:L.style==="bun"?`<path d="M58 84 Q58 44 100 42 Q142 44 142 84 Q130 58 100 58 Q72 58 58 84Z" fill="${hr}"/>`:`<path d="M56 92 Q58 44 100 42 Q144 44 144 92 Q136 62 104 58 Q78 66 56 92Z" fill="${hr}"/>`;
@@ -1181,14 +1207,14 @@ function browserTalk(p,text,roots,tk){tk(1);let on=true;const t0=performance.now
 // ---------- realistic 3D people (TalkingHead, MIT; free sample avatars) ----------
 const AV_BASE="https://raw.githubusercontent.com/met4citizen/TalkingHead/main/avatars/";
 const CAST={
- "Maya":{f:"avaturn",body:"F"},
- "Sophie Laurent":{f:"avaturn",body:"F",tint:{avaturn_hair_0_material:"#2e2622",avaturn_hair_1_material:"#2e2622",avaturn_look_0_material:"#b8566a"}},
- "Margaret Hale":{f:"brunette",body:"F",tint:{Wolf3D_Outfit_Top:"#5a6a90"}},
+ "Maya":{f:"brunette",body:"F",hide:["Wolf3D_Glasses"],tint:{Wolf3D_Outfit_Top:"#7fa6ff"}},
+ "Sophie Laurent":{f:"brunette",body:"F",hide:["Wolf3D_Glasses"],tint:{Wolf3D_Outfit_Top:"#ff9aa8"},emis:{Wolf3D_Hair:"#3a1e0e"}},
+ "Margaret Hale":{f:"brunette",body:"F",tint:{Wolf3D_Outfit_Top:"#c9ccd6"},emis:{Wolf3D_Hair:"#6a6a6e"}},
  "Alex":{f:"avatarsdk",body:"M",shirt:"#2a1a5e"},
  "David Chen":{f:"avatarsdk",body:"M",shirt:"#151517",skin:"#d9c3ad"},
  "James Okafor":{f:"avatarsdk",body:"M",shirt:"#10264a",skin:"#5a3a2c"}};
 function castFor(p){if(CAST[p.n])return CAST[p.n];const fem=isFem(p);let h=0;for(const c of p.n)h=(h*31+c.charCodeAt(0))>>>0;
-  if(fem){const v=[{f:"avaturn",body:"F",tint:{avaturn_look_0_material:"#7f95c0"}},{f:"brunette",body:"F",tint:{Wolf3D_Outfit_Top:"#8a5a5a"}},{f:"avaturn",body:"F",tint:{avaturn_hair_0_material:"#3a2a20",avaturn_hair_1_material:"#3a2a20"}}];return v[h%3]}
+  if(fem){const v=[{f:"brunette",body:"F",hide:["Wolf3D_Glasses"],tint:{Wolf3D_Outfit_Top:"#9be0c8"}},{f:"brunette",body:"F",tint:{Wolf3D_Outfit_Top:"#ffd39a"}},{f:"brunette",body:"F",hide:["Wolf3D_Glasses"],tint:{Wolf3D_Outfit_Top:"#c8b0ff"},emis:{Wolf3D_Hair:"#3a2212"}}];return v[h%3]}
   const v=[{f:"avatarsdk",body:"M",shirt:"#0b3b36",skin:"#d9b59a"},{f:"avatarsdk",body:"M",shirt:"#3d1414",skin:"#8a6048"},{f:"avatarsdk",body:"M",shirt:"#1f2633"}];return v[h%3]}
 const CAN3D=(()=>{try{if(LITE)return false;if(st("bf_3d")===0)return false;const c=navigator.connection;if(c&&c.saveData)return false;if(navigator.deviceMemory&&navigator.deviceMemory<2)return false;const cv=document.createElement("canvas");return !!cv.getContext("webgl2")}catch(e){return false}})();
 const H3={el:null,head:null,cur:"",loading:null,host:null,mod:null};
@@ -1198,8 +1224,8 @@ async function h3Init(){if(H3.head)return H3.head;if(H3.loading)return H3.loadin
     H3.head=new m.TalkingHead(H3.el,{ttsEndpoint:"none",lipsyncModules:["en"],lipsyncLang:"en",cameraView:"upper",cameraRotateEnable:false,cameraPanEnable:false,cameraZoomEnable:false,avatarMood:"neutral",modelFPS:mob?24:30,modelPixelRatio:Math.min(devicePixelRatio||1,mob?1.5:2),avatarIdleEyeContact:.6,avatarSpeakingEyeContact:.8});
     return H3.head})();
   H3.loading.catch(()=>{H3.loading=null});return H3.loading}
-function h3Tint(head,c){head.armature.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>{
-  if(c.tint&&c.tint[mt.name]){mt.color.set(c.tint[mt.name])}
+function h3Tint(head,c){head.armature.traverse(o=>{if(!o.isMesh)return;if(c.hide&&c.hide.includes(o.name)){o.visible=false;return}(Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>{
+  if(c.tint&&c.tint[mt.name]){mt.color.set(c.tint[mt.name])}if(c.emis&&c.emis[mt.name]&&mt.emissive){mt.emissive.set(c.emis[mt.name])}
   if(c.shirt&&mt.name==="outfit_top"){mt.map=null;mt.color.set(c.shirt);mt.needsUpdate=true}
   if(c.skin&&(mt.name==="AvatarHead"||mt.name==="AvatarBody"))mt.color.set(c.skin)})})}
 // put the 3D person into `container` (a call stage); the cartoon stays until the 3D one is ready
@@ -1221,6 +1247,7 @@ async function speak3D(head,p,text,roots,tk){stop3D();try{await head.audioCtx.re
   if(typeof NAT!=="undefined"&&NAT){try{const a=await nativeAudio(text,false,p.voice);buf=ctx.createBuffer(1,a.x.length,a.sr);buf.copyToChannel(a.x,0);dur=a.x.length/a.sr*1000}catch(e){buf=null}}
   if(!buf){dur=Math.max(900,text.split(/\s+/).length*340);buf=ctx.createBuffer(1,Math.round(ctx.sampleRate*dur/1000),ctx.sampleRate);ext=true}
   head.speakAudio({audio:buf,...wordTimes(text,dur)},{lipsyncLang:"en"});tk(1);
+  try{const G=["side","handup","index","side","shrug"];if(dur>1500)setTimeout(()=>head.playGesture(G[Math.floor(Math.random()*G.length)],Math.min(3,dur/1000*.5),false),350)}catch(e){}
   const tmo=new Promise(r=>setTimeout(r,dur+250));
   if(ext){await Promise.all([sayBrowser(text,p).catch(()=>{}),tmo])}else await tmo;
   tk(0)}
@@ -1232,9 +1259,9 @@ function openCall(b){
   const P={n:b.name,r:b.role,voice:b.voice,gb:b.gb};
   const el=document.createElement("div");el.className="call";el.id="call";el.setAttribute("role","dialog");el.setAttribute("aria-label","Call with "+b.name);
   el.innerHTML=`<div class="call-top"><span class="rec-dot"></span><span id="ctime">00:00</span><span class="ctitle">${esc(b.topic||b.role)}</span><span class="mood" id="bmood"><i></i><span></span></span></div>
-   <div class="stagev"><div class="office"><div class="win"></div><div class="shelf"></div><div class="plant"></div></div>
+   <div class="stagev"><div class="office glass"><i class="sky"></i><i class="lights"></i><i class="panes"></i></div>
     <div class="who" id="bface">${faceSVG(P,"big")}</div>
-    <div class="nametag"><span class="spk" id="bspk"></span>${esc(b.name)} · ${esc(b.role)}</div>
+    <div class="nametag"><span class="ntav">${faceSVG(P)}</span><span><b>${esc(b.name)}</b><small>${esc(b.role)}</small></span></div><div class="sbub" id="cbub" aria-hidden="true"></div>
     <div class="self" id="cself"><video id="cvid" autoplay muted playsinline></video><span class="selfini"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 10l5-3v10l-5-3M3 7h12v10H3z"/><path d="M2 2l20 20"/></svg></span><span class="selftag">You</span><span class="lvl" id="clvl"></span></div>
     <div class="connecting" id="cconn"><div class="ring">${faceSVG(P)}</div><b>Calling ${esc(b.name.split(" ")[0])}…</b><span id="cconnst">Preparing a natural voice</span><button id="cbasic">Start now with basic voice</button></div></div>
    <div class="cap" id="ccap" aria-live="polite"></div>
