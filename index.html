@@ -1200,7 +1200,7 @@ class Portrait{
   frame(now){if(!this.ready)return;if(!this.lay||this.cv.width!==Math.round(this.cv.clientWidth*Math.min(devicePixelRatio||1,2)))if(!this.layout())return;
     const g=this.cv.getContext("2d"),{sc,ox,oy}=this.lay,P=this.P,t=(now-this.t0)/1000;
     // smooth mouth, blinking
-    this.oS+=(this.o-this.oS)*.45;const o=Math.max(0,Math.min(1,this.oS));
+    this.oS+=(this.o-this.oS)*(this.o>this.oS?.35:.2);const o=Math.max(0,Math.min(1,this.oS));
     if(now>this.nextBl){this.blS=now;this.nextBl=now+2200+Math.random()*3800}const bt=this.blS?(now-this.blS)/150:9;const bl=bt<1?Math.sin(bt*Math.PI):0;
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,this.cv.width,this.cv.height);if(this.bg)g.drawImage(this.bg,0,0);
     // breathing and a little head motion
@@ -1208,10 +1208,10 @@ class Portrait{
     const px=P.chin[0],py=this.H;g.setTransform(sc,0,0,sc,ox,oy);g.translate(px,py);g.rotate(sw*.35);g.scale(1+br,1+br);g.translate(-px,-py-br*this.H*.4);
     g.drawImage(this.fg,0,0);
     // mouth: dark opening + jaw dropped down
-    if(o>.02){const m=P.mo,L=m[0],R=m[1],up=m[4],lo=m[5],mw=Math.hypot(R[0]-L[0],R[1]-L[1]),cx=(up[0]+lo[0])/2,cy=(up[1]+lo[1])/2,gap=o*mw*.32,ang=Math.atan2(R[1]-L[1],R[0]-L[0]);
-      g.save();g.translate(cx,cy);g.rotate(ang);const rx=mw*.44*(1-.12*o),ry=Math.max(1,gap*.62);
-      const gr=g.createRadialGradient(0,ry*.2,0,0,0,rx);gr.addColorStop(0,"#1a0608");gr.addColorStop(1,"#4a1a1e");g.fillStyle=gr;g.beginPath();g.ellipse(0,ry*.35,rx,ry,0,0,Math.PI*2);g.fill();
-      if(o>.25){g.save();g.clip();g.fillStyle="rgba(238,232,226,.85)";g.fillRect(-rx,-ry*.7,rx*2,ry*.55);g.restore()}
+    if(o>.02){const m=P.mo,L=m[0],R=m[1],up=m[4],lo=m[5],mw=Math.hypot(R[0]-L[0],R[1]-L[1]),cx=(up[0]+lo[0])/2,cy=(up[1]+lo[1])/2,gap=o*mw*.21,ang=Math.atan2(R[1]-L[1],R[0]-L[0]);
+      g.save();g.translate(cx,cy);g.rotate(ang);const rx=mw*.4*(1-.1*o),ry=Math.max(.8,gap*.6);g.filter="blur("+Math.max(.6,mw*.025).toFixed(1)+"px)";
+      const gr=g.createRadialGradient(0,ry*.2,0,0,0,rx);gr.addColorStop(0,"#2a0c10");gr.addColorStop(.7,"#5a2228");gr.addColorStop(1,"rgba(120,50,55,.6)");g.fillStyle=gr;g.beginPath();g.ellipse(0,ry*.35,rx,ry,0,0,Math.PI*2);g.fill();
+      g.filter="none";if(o>.35){g.save();g.clip();g.fillStyle="rgba(236,228,220,.55)";g.fillRect(-rx*.7,-ry*.6,rx*1.4,ry*.4);g.restore()}
       g.restore();
       const jx0=P.jawL[0],jx1=P.jawR[0],jy0=cy+mw*.02,jy1=P.chin[1]+(P.chin[1]-cy)*.18,jw=jx1-jx0,jh=jy1-jy0;
       if(!this.jaw){const j=document.createElement("canvas");j.width=Math.ceil(jw);j.height=Math.ceil(jh+4);this.jaw=j}
@@ -1220,9 +1220,9 @@ class Portrait{
       const vm=jg.createLinearGradient(0,0,0,jh);vm.addColorStop(0,"#000");vm.addColorStop(.8,"#000");vm.addColorStop(1,"rgba(0,0,0,0)");jg.fillStyle=vm;jg.fillRect(0,0,jw,jh);
       g.drawImage(this.jaw,0,0,jw,jh,jx0,jy0+gap,jw,jh)}
     // eyelids
-    if(bl>.02)[[P.le,this.lidL],[P.re,this.lidR]].forEach(([e,c])=>{const x0=e[0][0],x1=e[1][0],a=Math.min(x0,x1),b=Math.max(x0,x1),top=e[2][1],bot=e[3][1],h=(bot-top),cx=(a+b)/2,cy=(top+bot)/2,rx=(b-a)*.56,ry=h*.62+1;
-      g.save();g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);g.clip();const y=cy-ry+(ry*2)*bl;g.fillStyle=`rgb(${c.map(Math.round).join(",")})`;g.fillRect(cx-rx,cy-ry-2,rx*2,y-(cy-ry)+2);
-      g.strokeStyle="rgba(40,25,20,.75)";g.lineWidth=Math.max(.8,h*.12);g.beginPath();g.moveTo(cx-rx,y-ry*.15);g.quadraticCurveTo(cx,y+ry*.25,cx+rx,y-ry*.15);g.stroke();g.restore()})
+    if(bl>.02)[P.le,P.re].forEach(e=>{const x0=e[0][0],x1=e[1][0],a=Math.min(x0,x1),b=Math.max(x0,x1),top=e[2][1],bot=e[3][1],h=Math.max(2,bot-top),cx=(a+b)/2,cy=(top+bot)/2,rx=(b-a)*.6,ry=h*.75+1,w=rx*2,sh=h*1.4;
+      g.save();g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);g.clip();g.drawImage(this.fg,cx-rx,cy-ry-sh,w,sh,cx-rx,cy-ry-sh+bl*(sh+ry*.9),w,sh);
+      g.strokeStyle="rgba(45,30,25,"+(.55*bl).toFixed(2)+")";g.lineWidth=Math.max(.6,h*.1);const y=cy-ry+bl*ry*1.9;g.beginPath();g.moveTo(cx-rx,y-ry*.1);g.quadraticCurveTo(cx,y+ry*.2,cx+rx,y-ry*.1);g.stroke();g.restore()})
   }}
 const PTS=new Set();let ptRAF=0;
 function ptLoop(now){PTS.forEach(p=>{if(!p.cv.isConnected){PTS.delete(p);return}p.frame(now)});ptRAF=PTS.size?requestAnimationFrame(ptLoop):0}
@@ -1260,14 +1260,22 @@ function faceSVG(p,cls){const pk=ptKey(p);if(pk&&CAST2[pk])return `<canvas class
 setInterval(()=>{document.querySelectorAll(".face .eyes").forEach(e=>{if(Math.random()<.35){e.style.transform="scaleY(.1)";setTimeout(()=>e.style.transform="",130)}})},1400);
 function setMouth(root,o){if(!root)return;root.querySelectorAll("canvas.pt").forEach(c=>{if(c.__pt)c.__pt.o=o});root.querySelectorAll(".mo").forEach(m=>{m.setAttribute("ry",(1.6+o*9).toFixed(1));m.setAttribute("rx",(11-o*2).toFixed(1))});root.querySelectorAll(".lip").forEach(l=>l.setAttribute("d",`M88 ${128-o*2} Q100 ${133-o*3} 112 ${128-o*2}`))}
 let mouthRAF=0;
-function envOf(x,sr){const hop=Math.round(sr/60),n=Math.ceil(x.length/hop),e=new Float32Array(n);let mx=1e-6;for(let k=0;k<n;k++){let s=0;const a=k*hop,b=Math.min(x.length,a+hop);for(let i=a;i<b;i++)s+=x[i]*x[i];e[k]=Math.sqrt(s/Math.max(1,b-a));if(e[k]>mx)mx=e[k]}for(let k=0;k<n;k++)e[k]=Math.min(1,e[k]/mx*1.4);return e}
+function envOf(x,sr){const hop=Math.round(sr/60),n=Math.ceil(x.length/hop),e=new Float32Array(n);let mx=1e-6;for(let k=0;k<n;k++){let s2=0;const a=k*hop,b=Math.min(x.length,a+hop);for(let i=a;i<b;i++)s2+=x[i]*x[i];e[k]=Math.sqrt(s2/Math.max(1,b-a));if(e[k]>mx)mx=e[k]}
+  let y=0;for(let k=0;k<n;k++){let v=Math.pow(Math.min(1,e[k]/(mx*.8)),.7);v=v<.08?0:v;y+=(v-y)*(v>y?.5:.25);e[k]=y}return e}
 // speak as a person, moving the mouth of every face in `roots`
 function speakAs(p,text,roots){
   roots=(roots||[]).filter(Boolean);cancelAnimationFrame(mouthRAF);const tk=r=>roots.forEach(x=>x.classList.toggle("speaking",r));
   const h3=h3For(roots,p);if(h3)return speak3D(h3,p,text,roots,tk);
   if(typeof NAT!=="undefined"&&NAT){return nativeAudio(text,false,p.voice).then(a=>{const env=envOf(a.x,a.sr);const pr=play(a.x,a.sr);tk(1);const loop=()=>{const t=player?player.currentTime:0,o=env[Math.min(env.length-1,Math.floor(t*60))]||0;roots.forEach(r=>setMouth(r,o));if(player&&!player.paused&&!player.ended)mouthRAF=requestAnimationFrame(loop)};mouthRAF=requestAnimationFrame(loop);return pr.then(()=>{cancelAnimationFrame(mouthRAF);roots.forEach(r=>setMouth(r,0));tk(0)})}).catch(()=>browserTalk(p,text,roots,tk))}
   return browserTalk(p,text,roots,tk)}
-function browserTalk(p,text,roots,tk){tk(1);let on=true;const t0=performance.now();const loop=()=>{if(!on)return;const t=(performance.now()-t0)/1000,o=Math.max(0,Math.sin(t*16)*.5+Math.sin(t*7.3)*.35+.15);roots.forEach(r=>setMouth(r,o));mouthRAF=requestAnimationFrame(loop)};loop();
+function textEnv(text,rate){rate=rate||1;const fps=60,ev=[];let t=0;const push=(dur,peak,shape)=>{const n=Math.max(2,Math.round(dur*fps));for(let i=0;i<n;i++){const x=i/n;ev.push(peak*(shape?Math.pow(Math.sin(Math.PI*x),1.4):0))}};
+  const words=text.replace(/[“”"]/g,"").split(/\s+/).filter(Boolean);
+  words.forEach((w,wi)=>{const lw=w.toLowerCase().replace(/[^a-z']/g,"");const groups=lw.match(/[aeiouy]+/g)||["a"];const syl=Math.max(1,groups.length-(/e$/.test(lw)&&groups.length>1?1:0));
+    for(let k=0;k<syl;k++){const v=groups[Math.min(k,groups.length-1)]||"a";const open=/a/.test(v)?.85:/o/.test(v)?.7:/u/.test(v)?.5:/e/.test(v)?.6:.45;const stress=k===0&&syl>1?1.1:.9;
+      push(.19/rate,Math.min(1,open*stress*(.75+Math.random()*.25)),1)}
+    if(/[,;:]$/.test(w))push(.22/rate,0,0);else if(/[.!?]$/.test(w))push(.38/rate,0,0);else push(.04/rate,0,0)});
+  return Float32Array.from(ev)}
+function browserTalk(p,text,roots,tk){tk(1);let on=true;const t0=performance.now();const env=textEnv(text,1);const loop=()=>{if(!on)return;const i=Math.floor((performance.now()-t0)/1000*60),o=i<env.length?env[i]:0;roots.forEach(r=>setMouth(r,o));mouthRAF=requestAnimationFrame(loop)};loop();
   return sayBrowser(text,p).then(()=>{on=false;cancelAnimationFrame(mouthRAF);roots.forEach(r=>setMouth(r,0));tk(0)})}
 // ---------- realistic 3D people (TalkingHead, MIT; free sample avatars) ----------
 const AV_BASE="https://raw.githubusercontent.com/met4citizen/TalkingHead/main/avatars/";
