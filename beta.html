@@ -507,7 +507,7 @@ function analyse(){
       ${tips.length?`<h4 style="margin:14px 0 6px">How to say the words you missed</h4>${tips.map(w=>`<div class="fix"><strong>${esc(w)}</strong> <button class="chip" data-say="${esc(w)}">Hear it</button><div>${esc(STRESS[w])}</div></div>`).join("")}`:""}`);
     document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,true));
   }else{
-    last.words=heard.split(/\s+/).filter(Boolean);last.fix={};last.clar=100;last.score=localScore();
+    last.words=heard.split(/\s+/).filter(Boolean);last.fix={};last.clar=100;last.tone=toneCheck(heard,toneCtx(t));last.score=toneCap(localScore(),last.tone);
     report(`<p>Here's what the listener heard. <strong>Tap any word that isn't what you said</strong> and type what you meant. Those become your accent problem words.</p>
       <div class="words" id="tw">${last.words.map((w,i)=>`<button class="w g" data-i="${i}">${esc(w)}</button>`).join(" ")}</div>
       <div id="fixbox" hidden class="ctl"><input id="fixin" placeholder="What you actually said" style="flex:1"><button class="pri" id="fixok">Mark</button></div>`);
@@ -519,10 +519,48 @@ function analyse(){
     updScore(true);
   }
 }
+
+// ---------- what you said: tone, contradictions, relevance (rule-based, runs in the browser) ----------
+const TONE_RULES=[
+ // [regex, severity 1-3, label, polite replacement ("" drops it)]
+ [/\b(you'?re|you are|ur)\s+(not\s+(a\s+)?(good|nice|decent|competent)(\s+(person|man|woman|manager|boss|leader))?|(an?\s+)?(idiot|stupid|dumb|moron|useless|incompetent|lazy|clueless|pathetic|terrible|horrible|bad person|joke|liar|disgrace|fool|crazy|insane|mess))\b/gi,3,"Personal attack",""],
+ [/\b(you'?re|you are)\s+(totally\s+|completely\s+|absolutely\s+|so\s+|just\s+|dead\s+|plain\s+|simply\s+)?wrong\b/gi,2,"Blunt “you're wrong”","I see this differently"],
+ [/\b(that'?s|that is|this is|it'?s|it is|what a)\s+(a\s+)?(stupid|ridiculous|nonsense|absurd|crazy|dumb|terrible|insane|joke|waste of time)\b(\s+(idea|plan|request))?/gi,2,"Dismissive","I have some concerns about this"],
+ [/\b(i\s+(don'?t|do not)\s+care|who cares|whatever|not my problem|deal with it|your problem)\b/gi,2,"Dismissive","I'm not sure this should be our priority"],
+ [/\b(it'?s|that'?s)\s+(all\s+)?your\s+fault\b/gi,2,"Blame","let's look at what went wrong"],
+ [/\b(idiot|stupid|dumb|moron|imbecile|loser|pathetic|clown|shut up|screw you|get lost|hate you|bullshit|crap|damn|hell no|wtf|f+u+c+k\w*|sh[i*]t\w*|bitch\w*|asshole|piss\w*|bastard)\b/gi,3,"Offensive language",""],
+ [/\byou\s+never\s+/gi,1,"Absolute accusation","it sometimes feels like you don't "],
+ [/\byou\s+always\s+/gi,1,"Absolute accusation","you often "],
+ [/\b(no way|forget it|absolutely not|not happening)\b/gi,1,"Flat refusal","I don't think that will work as it stands"],
+ [/\b(oh\s+(great|wonderful|brilliant|perfect)|yeah,?\s+right|sure,?\s+whatever|thanks for nothing)\b/gi,1,"Sounds sarcastic",""]];
+const STOPW=new Set("i me my we our you your he she it they them this that these those a an the and or but so if then of to in on at for with by from as is are was were be been am do does did have has had will would can could should may might must not no yes just very really about what which who how when where why there here up out over more most some any all also than too only own same such into its it's i'm you're we're they're that's don't can't won't i'll we'll let's get got make made go going like think know want need say said".split(" "));
+const stemW=w=>w.toLowerCase().replace(/[^a-z']/g,"").replace(/'s$/,"").replace(/(ing|ed|es|s|ly)$/,"");
+function toneCtx(t){if(!t)return null;if(t.kind==="scen"){const c=COUNTER[t.label];return [c?c[2]:"",t.title,t.text].join(" ")}if(t.kind==="free")return (typeof meetQ!=="undefined"&&meetQ)||null;if(t.kind==="boss")return t.q||null;return null}
+function toneCheck(text,ctx){
+  const out={sev:0,flags:[],contra:false,offTopic:false,rewrite:null};if(!text||!text.trim())return out;
+  let fixed=" "+text+" ";const seen=new Set();
+  TONE_RULES.forEach(([re,sv,lab,rep])=>{re.lastIndex=0;const m=text.match(re);if(m){out.sev=Math.max(out.sev,sv);if(!seen.has(lab)){seen.add(lab);out.flags.push({lab,sv,ex:m[0].trim()})}re.lastIndex=0;fixed=fixed.replace(re,rep)}});
+  const lo=text.toLowerCase(),agree=/\b(i\s+(totally\s+|completely\s+|fully\s+)?agree|you'?re\s+(right|correct)|good point|fair point)\b/.test(lo),disagree=/\b(wrong|disagree|not\s+right|don'?t\s+agree|nonsense|ridiculous)\b/.test(lo);
+  if(agree&&disagree){out.contra=true;out.sev=Math.max(out.sev,1);out.flags.push({lab:"Mixed message",sv:1,ex:"You say you agree, then say they're wrong."});
+    fixed=fixed.replace(/\b(i\s+(totally\s+|completely\s+|fully\s+)?agree(\s+with\s+you)?|you'?re\s+(right|correct))\b[,.]?/i,"I understand your point,")}
+  if(ctx){const q=new Set(toks(ctx).map(stemW).filter(w=>w.length>2&&!STOPW.has(w))),aw=toks(text).map(stemW).filter(w=>w.length>2&&!STOPW.has(w));
+    if(out.sev<2&&aw.length>=5&&q.size&&!aw.some(w=>q.has(w))){out.offTopic=true;out.flags.push({lab:"Check you answered the question",sv:0,ex:"I couldn't link your words to what you were asked."})}}
+  if(out.sev>0){let t=fixed.replace(/\s+([,.!?])/g,"$1").replace(/([,.!?])[,.]+/g,"$1").replace(/(^|[.!?]\s+)[,.\s]+/g,"$1").replace(/,\s*$/,"").replace(/\s{2,}/g," ").trim();
+    t=t.replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+    const tail=out.flags.some(f=>/wrong|Dismissive|Personal|Offensive|Mixed/.test(f.lab))?" Here's my reasoning, and I'd like to hear yours.":"";
+    if(toks(t).length<4)t="I see this differently, and I'd like to explain why";
+    out.rewrite=(t+(/[.!?]$/.test(t)?"":".")+tail).replace(/\.\./g,".")}
+  return out}
+function toneSec(T){if(!T||!T.flags.length)return"";
+  const head=T.sev>=3?"This would seriously damage the relationship":T.sev>=2?"This would come across as rude":T.contra?"Your message contradicts itself":T.sev>=1?"Watch your tone":"Did you answer the question?";
+  return `<div class="sec tone"><h3 style="color:${T.sev>=2?"var(--vd)":"inherit"}">${head}</h3><ul class="pl">${T.flags.map(f=>`<li><strong>${esc(f.lab)}:</strong> “${esc(f.ex)}”</li>`).join("")}</ul>
+  ${T.rewrite?`<p style="margin:10px 0 4px"><strong>Say it professionally:</strong></p><p style="margin:0;font-size:18px">“${esc(T.rewrite)}”</p><div class="ctl"><button class="chip" id="hearrw">Hear it</button></div>`:""}
+  ${T.offTopic?`<p class="hint">Answer what was asked first, in one sentence. Then add your reasoning.</p>`:""}</div>`}
+function toneCap(score,T){if(!T)return score;let s=score;if(T.sev>=3)s=Math.min(s,20);else if(T.sev>=2)s=Math.min(s,45);else if(T.sev>=1)s-=12;if(T.contra)s-=10;if(T.offTopic)s-=8;return Math.max(0,Math.round(s))}
 function updScore(first){if(!first)setTimeout(coachReact,0);
   const n=last.words.length,k=Object.keys(last.fix).length;last.clar=Math.round(100*(n-k)/Math.max(n,1));
   last.miss=Object.entries(last.fix).map(([i,v])=>({said:v,heard:last.words[i]}));
-  last.score=last.ai&&typeof last.ai.overall==="number"?Math.round(last.ai.overall):localScore();
+  last.tone=toneCheck(last.words.map((w,i)=>last.fix[i]||w).join(" "),toneCtx(last.t));last.score=last.ai&&typeof last.ai.overall==="number"?Math.round(last.ai.overall):toneCap(localScore(),last.tone);
   $("big").textContent=last.score;$("verd").textContent=verdict(last.score);$("b-clar").style.width=last.clar+"%";$("n-clar").textContent=last.clar;save(!first);
 }
 function localScore(){const S=last.S,v=[last.clar,S.voc,S.pres];if(!last.typed)v.push(S.flu);return avg(v)}
@@ -532,6 +570,7 @@ function report(body){
   const {S,conf,t}=last,pace=S.wpm?`${S.wpm} words/min ${S.wpm<110?"(a bit slow)":S.wpm>170?"(too fast for a meeting)":"(good meeting pace)"}`:"";
   const fl=Object.entries(S.fill).map(([k,n])=>`“${k}” ×${n}`).join(", "),hg=Object.entries(S.hedge).map(([k,n])=>`“${k}” ×${n}`).join(", ");
   $("rep").innerHTML=`<div class="score"><div class="big" id="big">${last.score??"–"}</div><div><h3 id="verd">${last.score!=null?verdict(last.score):""}</h3><p class="hint">${acc==="en-GB"?"British":"American"} English${pace?" · "+pace:""}${conf?` · engine confidence ${conf}%`:""}${last.typed?" · typed, so no pace or pause data":""}</p></div></div>
+  ${t.scripted?"":toneSec(last.tone)}
   <div class="bars">${bar("clar","Understood",last.clar)}${last.typed?"":bar("flu","Fluency",S.flu)}${t.scripted?"":bar("voc","Vocabulary",S.voc)+bar("pres","Exec presence",S.pres)}</div>
   ${last.jused?`<p class="hint" style="color:var(--ok);font-weight:600">You used “${esc(t.term[0])}”. Logged toward mastery.</p>`:t.kind==="jarg"?`<p class="err">I didn't hear “${esc(t.term[0])}” in your answer. Try again and use it.</p>`:""}
   <div class="sec"><h3>${t.scripted?"Was every word understood?":"What the listener heard"}</h3><p class="hint">This checks whether a listener understood your words. Speech engines forgive accents, so a high score here does not mean you sound native. Use Claude coaching for likely sound problems.</p><div class="legend"><span>Green: understood</span><span>Amber: close</span><span>Red: misheard</span></div>${body}</div>
@@ -546,7 +585,8 @@ function report(body){
   if($("cp"))$("cp").onclick=()=>navigator.clipboard.writeText(prompt()).then(()=>{$("cp").textContent="Copied. Paste it in Claude"}).catch(()=>{$("cp").textContent="Copy failed"});
   $("again").onclick=()=>{$("rep").innerHTML="";$("live").textContent="";scrollTo({top:0,behavior:"smooth"})};
   $("nx").hidden=mode==="free"||!!drill;$("nx").onclick=()=>{step(1);scrollTo({top:0,behavior:"smooth"})};
-  $("hearall").onclick=()=>speak(last.ai&&last.ai.executive_version||(t.scripted?t.text:last.words.map((w,i)=>last.fix[i]||w).join(" ")));
+  if($("hearrw"))$("hearrw").onclick=()=>speak(last.tone.rewrite);
+  $("hearall").onclick=()=>speak(last.ai&&last.ai.executive_version||(last.tone&&last.tone.rewrite)||(t.scripted?t.text:last.words.map((w,i)=>last.fix[i]||w).join(" ")));
   $("rep").scrollIntoView({behavior:"smooth",block:"start"});
   if(t.scripted)save();
   if(SAMPLE&&aiOK)coach();
@@ -1087,14 +1127,17 @@ function judge(a,turn,secs){
   if(wpm&&wpm>180){notes.push(`Too fast (${wpm} wpm)`);pts-=10}
   if(wpm&&wpm<95){notes.push(`Slow (${wpm} wpm)`);pts-=8}
   miss.forEach(k=>{pts-=18;notes.push({number:"No number",reason:"No reason given",plan:"No clear plan",decision:"No decision",ask:"No clear ask",ownership:"No ownership",impact:"No business impact",bottomline:"Answer not first"}[k])});
-  return{n,nf,nh,wpm,miss,notes,pts:Math.max(0,pts)};
+  const T=toneCheck(a,null);
+  if(T.sev>=3){notes.unshift("Unprofessional: "+T.flags[0].lab);pts-=85}else if(T.sev>=2){notes.unshift("Rude: "+T.flags[0].lab);pts-=50}else if(T.sev>=1){notes.unshift(T.flags[0].lab);pts-=15}
+  return{n,nf,nh,wpm,miss,notes,pts:Math.max(0,pts),T};
 }
 async function answer(a,secs){
   if(!B||B.busy)return;B.busy=1;addBub("me",a);B.log.push({who:"me",text:a});
   const b=B.b,turn=b.turns[B.i],J=judge(a,turn,secs);B.res.push({q:turn.say,a,...J});
   if(J.notes.length){addBub("note2",J.notes.join(" · "));$("blive").textContent="Coach note: "+J.notes.join(" · ")}else $("blive").textContent="";
-  setMood(J.pts>=80?12:J.pts>=55?0:-14);
+  setMood(J.T.sev>=3?-45:J.T.sev>=2?-28:J.pts>=80?12:J.pts>=55?0:-14);
   let reply=null;
+  if(J.T.sev>=1){reply=inRole(J.T);if(J.T.rewrite){addBub("note2","Say it professionally: “"+J.T.rewrite+"”")}B.fu++;await bossSays(reply);B.busy=0;return}
   if(B.fu<1){
     if(J.n<8&&(turn.need||[]).length)reply=pick(["That's it? I need more than that.","Can you expand on that?"]);
     else if(J.n>(turn.max||110))reply=pick(["Too long. Give me the one-sentence version.","Shorter, please. What's the headline?"]);
@@ -1111,7 +1154,7 @@ function endBoss(){
   if(!B)return;closeCall();const R=B.res,b=B.b;if(!R.length){B=null;return renderBossPick()}
   const avgp=avg(R.map(r=>r.pts)),dim=(k)=>Math.round(100*R.filter(r=>!r.miss.includes(k)).length/R.length);
   const has=k=>R.some((r,i)=>(b.turns.find(t=>t.say===r.q)||{need:[]}).need.includes(k));
-  const D=[["Clarity",avg(R.map(r=>r.miss.includes("bottomline")||r.n<8?40:r.n>110?60:100))],["Confidence",avg(R.map(r=>Math.max(0,100-r.nh*25)))],["Fluency",avg(R.map(r=>Math.max(0,100-r.nf*15-(r.wpm&&(r.wpm>180||r.wpm<95)?15:0))))],["Substance",avg(R.map(r=>Math.max(0,100-r.miss.length*35)))]];
+  const D=[["Clarity",avg(R.map(r=>r.miss.includes("bottomline")||r.n<8?40:r.n>110?60:100))],["Confidence",avg(R.map(r=>Math.max(0,100-r.nh*25)))],["Fluency",avg(R.map(r=>Math.max(0,100-r.nf*15-(r.wpm&&(r.wpm>180||r.wpm<95)?15:0))))],["Substance",avg(R.map(r=>Math.max(0,100-r.miss.length*35)))],["Professional tone",avg(R.map(r=>r.T?Math.max(0,100-r.T.sev*35-(r.T.offTopic?15:0)):100))]];
   const score=Math.round(avgp*.6+B.mood*.4);
   last={t:{kind:"boss",title:"Boss: "+b.name,text:b.intro,label:"Boss",scripted:false},heard:R.map(r=>r.a).join(" | "),S:{wpm:avg(R.map(r=>r.wpm).filter(Boolean)),nf:R.reduce((x,r)=>x+r.nf,0)},clar:null,score,miss:[]};save();
   const verdict=score>=85?"You handled your boss like a senior leader.":score>=70?"Solid. A few answers lost the room.":score>=50?"Your boss struggled to get clear answers.":"Tough conversation. Practise the follow-ups below.";
@@ -1152,6 +1195,11 @@ function coachSet(lines){ // lines: [{p:person,text,speak}] shown as a small vid
 }
 let B_=null;
 function bossVoiceP(text,p){if(typeof NAT!=="undefined"&&NAT){const g=SAYGEN;return nativeAudio(text,false,p.voice).then(a=>g!==SAYGEN?0:play(a.x,a.sr)).catch(()=>g===SAYGEN&&sayBrowser(text,p))}return sayBrowser(text,p)}
+function scenCP(label){const c=COUNTER[label]||["Your colleague","Colleague","Go ahead."];return{n:c[0],r:c[1],voice:FEM.test(c[0])?"af_bella":"am_michael",gb:0}}
+function inRole(T){return T.sev>=3?pick(["Excuse me? That's completely unacceptable. I won't be spoken to like that.","Wow. Let's stop right there. That was out of line.","I'm going to pretend I didn't hear that. Try again, professionally."]):
+  T.sev>=2?pick(["Wrong? That's a strong word. Show me why.","That's quite dismissive. What exactly is your concern?","I don't appreciate that tone. What's your actual argument?"]):
+  T.contra?pick(["Wait. Do you agree with me or not?","I'm confused. Are you for this or against it?"]):
+  T.sev>=1?pick(["Hm. That sounds a bit sharp.","Okay, but there's no need to be so blunt."]):pick(["That doesn't really answer my question.","Sorry, how does that relate to what I asked?"])}
 function coachIntro(){
   const el=$("coach");if(!el)return;
   if(mode==="home"||mode==="boss"){el.hidden=true;return}
@@ -1180,7 +1228,11 @@ function coachReact(){
     if(S.wpm&&S.wpm<105)bits.push("Pick up the pace a little.");
     if(S.weak&&S.weak.length)bits.push(`Swap “${S.weak[0]}” for a stronger word.`);
     if(!bits.length)bits.push("Clear, confident and well paced.");
-    t=`${good} ${bits.slice(0,3).join(" ")}`}
+    t=`${good} ${bits.slice(0,3).join(" ")}`;
+    const T=L.tone;if(T&&T.offTopic&&!T.sev)t+=" One more thing: make sure you answer the question directly.";if(T&&T.sev>0){const lines=[];
+      if(L.t.kind==="scen"){const cp=scenCP(L.t.label);lines.push({p:cp,text:inRole(T)})}
+      const fix=T.sev>=3?"That answer would end the conversation and hurt your reputation. Never make it personal. Disagree with the idea, not the person.":T.sev>=2?"That would come across as rude. Disagree politely and give a reason.":T.contra?"You agreed and disagreed in the same breath. Pick one position and say it clearly.":T.sev>=1?"Soften that a little. Stay firm on the point, but polite.":"That didn't answer the question. Answer it first, then add detail.";
+      lines.push({p:L.t.kind==="jarg"?ALEX:MAYA,text:fix+(T.rewrite?` Try this: ${T.rewrite}`:"")});return coachSet(lines)}}
   coachSet([{p:L.t.kind==="jarg"?ALEX:MAYA,text:t}]);
 }
 // ================= Human avatars that talk, and the video-call room =================
