@@ -365,7 +365,7 @@ setTimeout(()=>{if(!micChecked)micAvail()},11000);
 if(!window.claude)micAvail();
 
 function speak(text,slow){
-  if(typeof NAT!=="undefined"&&NAT){nativeAudio(text,slow).then(a=>play(a.x,a.sr)).catch(()=>browserSpeak(text,slow));return}
+  if(typeof NAT!=="undefined"&&NAT){const g=SAYGEN;nativeAudio(text,slow).then(a=>g===SAYGEN&&play(a.x,a.sr)).catch(()=>browserSpeak(text,slow));return}
   if(TTS){TTS.speak(text,{rate:slow?.75:1,language:"en"}).catch(()=>browserSpeak(text,slow));return}
   browserSpeak(text,slow);
 }
@@ -399,7 +399,7 @@ function renderQuiz(j){
 }
 function jm(term,k){const m=st("bf_jm")||{};m[term]=m[term]||{};m[term][k]=(m[term][k]||0)+1;st("bf_jm",m)}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.m));
-function go(m){if(on)return;mode=m;drill=null;$("rep").innerHTML="";$("live").textContent="";render();scrollTo({top:0})}
+function go(m){if(on)return;hush();mode=m;drill=null;$("rep").innerHTML="";$("live").textContent="";render();scrollTo({top:0})}
 const step=d=>{const n={read:READ,scen:SCEN,jarg:JARG}[mode].length;do{idx[mode]=(idx[mode]+d+n)%n}while(mode==="read"&&cat&&READ[idx.read][0]!==cat);$("rep").innerHTML="";$("live").textContent="";render()};
 $("next").onclick=()=>step(1);$("prev").onclick=()=>step(-1);
 const hearText=()=>drill||(mode==="read"?READ[idx.read][1]:`${JARG[idx.jarg][0]}. ${JARG[idx.jarg][5].join(" ")}`);
@@ -417,7 +417,7 @@ function wireDict(){
 function tick(){const n=Date.now();if(!tFirst)tFirst=n;else if(n-tLast>1800)pauses++;tLast=n}
 function showLive(){$("live").textContent=(finals.map(f=>f.text).join(" ")+" "+interim).trim()}
 $("mic").onclick=()=>on?stop():start();
-function hush(){try{speechSynthesis.cancel()}catch(e){}try{typeof stop3D==="function"&&stop3D()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{player&&player.pause()}catch(e){}}
+let SAYGEN=0;function hush(){SAYGEN++;try{cancelAnimationFrame(mouthRAF)}catch(e){}try{PTS.forEach(q=>{q.o=0});document.querySelectorAll(".speaking").forEach(x=>x.classList.remove("speaking"))}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{typeof stop3D==="function"&&stop3D()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{player&&player.pause()}catch(e){}}
 function start(){hush();
   if(mode==="free"&&!$("freein").value.trim()){$("rep").innerHTML=`<p class="err">Describe the situation first.</p>`;return}
   if(task().scripted&&AUD.ok)return startAudio();
@@ -1019,7 +1019,7 @@ const ACK={good:["Good. That's clear.","Okay, that's what I needed.","Good answe
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let B=null;
 function bossVoice(text){const b=B&&B.b;if(!b)return Promise.resolve();
-  if(typeof NAT!=="undefined"&&NAT)return nativeAudio(text,false,b.voice).then(a=>play(a.x,a.sr)).catch(()=>sayBrowser(text,b));
+  if(typeof NAT!=="undefined"&&NAT){const g=SAYGEN;return nativeAudio(text,false,b.voice).then(a=>g!==SAYGEN?0:play(a.x,a.sr)).catch(()=>g===SAYGEN&&sayBrowser(text,b))}
   return sayBrowser(text,b)}
 function isFem(b){b=b||{};return b.voice?/^[ab]f_/.test(b.voice):/^(Rachel|Elena|Priya|Laura|Nina|Claire|Fiona|Olivia|Diana|Maya|Sophie|Margaret|Sarah|Anna|Emma|Julia|Grace|Hannah|Chloe|Mia|Lisa|Kate|Amy|Zoe)\b/.test(b.n||"")}
 function claudeVoice(b){return isFem(b)?(b.n==="Maya"?"airy":"glassy"):(b.n==="Alex"?"rounded":"buttery")}
@@ -1129,13 +1129,13 @@ function coachSet(lines){ // lines: [{p:person,text,speak}] shown as a small vid
   const faceOf=p=>el.querySelector(`[data-n="${CSS.escape(p.n)}"]`);
   const show=l=>{const c=$("mcap"),u=$("mbub"),h=`<b>${esc(l.p.n.split(",")[0])}:</b> ${esc(l.text)}`;if(c)c.innerHTML=h;if(u)u.innerHTML=h;el.querySelectorAll(".mtile,.mcall .who").forEach(x=>x.classList.remove("active"));const f=faceOf(l.p);if(f)f.classList.add("active")};
   show(lines[0]);
-  const say=()=>{(async()=>{for(const l of lines){if(l.speak===false)continue;show(l);const f=faceOf(l.p);await speakAs(l.p,l.text,[f]).catch(()=>{})}})()};
+  const say=()=>{(async()=>{const g=SAYGEN;for(const l of lines){if(g!==SAYGEN)break;if(l.speak===false)continue;show(l);const f=faceOf(l.p);await speakAs(l.p,l.text,[f]).catch(()=>{})}})()};
   $("creplay").onclick=say;$("cmute").onclick=()=>{coachVoiceOn=!coachVoiceOn;st("bf_cv",coachVoiceOn);$("cmute").textContent=coachVoiceOn?"Mute voice":"Turn voice on";if(!coachVoiceOn)hush()};
   const go=()=>{if(coachVoiceOn)say();else{const l=lines[lines.length-1];show(l)}};
   if(CAN3D){const mc=el.querySelector(".mcall");Promise.race([show3D(mc,main),new Promise(r=>setTimeout(r,H3.head?4000:1500))]).then(go)}else go();
 }
 let B_=null;
-function bossVoiceP(text,p){if(typeof NAT!=="undefined"&&NAT)return nativeAudio(text,false,p.voice).then(a=>play(a.x,a.sr)).catch(()=>sayBrowser(text,p));return sayBrowser(text,p)}
+function bossVoiceP(text,p){if(typeof NAT!=="undefined"&&NAT){const g=SAYGEN;return nativeAudio(text,false,p.voice).then(a=>g!==SAYGEN?0:play(a.x,a.sr)).catch(()=>g===SAYGEN&&sayBrowser(text,p))}return sayBrowser(text,p)}
 function coachIntro(){
   const el=$("coach");if(!el)return;
   if(mode==="home"||mode==="boss"){el.hidden=true;return}
@@ -1168,9 +1168,9 @@ function coachReact(){
   coachSet([{p:L.t.kind==="jarg"?ALEX:MAYA,text:t}]);
 }
 // ================= Human avatars that talk, and the video-call room =================
-const CAST2={"maya": {"src": "cast/maya.jpg", "lm": {"le": [[0.3959, 0.2824], [0.4678, 0.2854], [0.4244, 0.2673], [0.4309, 0.2928]], "re": [[0.5498, 0.2792], [0.62, 0.2662], [0.5892, 0.2549], [0.5884, 0.2816]], "mo": [[0.4598, 0.3777], [0.5802, 0.3688], [0.5211, 0.3713], [0.5242, 0.4002], [0.5218, 0.3818], [0.5224, 0.3825]], "chin": [0.5294, 0.4475], "nose": [0.5196, 0.3462], "brow": [[0.3993, 0.2305], [0.6061, 0.2144]], "jawL": [0.4023, 0.3997], "jawR": [0.636, 0.3842]}}, "sophie": {"src": "cast/sophie.jpg", "lm": {"le": [[0.3897, 0.2623], [0.4552, 0.2616], [0.4151, 0.2501], [0.4223, 0.2676]], "re": [[0.5314, 0.2547], [0.5921, 0.2428], [0.5655, 0.2357], [0.5652, 0.2543]], "mo": [[0.4444, 0.3582], [0.5727, 0.3424], [0.5101, 0.3482], [0.5147, 0.3768], [0.5115, 0.359], [0.5121, 0.3591]], "chin": [0.5219, 0.4278], "nose": [0.5072, 0.3227], "brow": [[0.3923, 0.2158], [0.58, 0.1948]], "jawL": [0.3904, 0.386], "jawR": [0.6274, 0.362]}}, "margaret": {"src": "cast/margaret.jpg", "lm": {"le": [[0.38, 0.258], [0.4387, 0.2596], [0.4031, 0.2475], [0.4082, 0.2636]], "re": [[0.5206, 0.2559], [0.5816, 0.2499], [0.5565, 0.2414], [0.5521, 0.2574]], "mo": [[0.4291, 0.3671], [0.5455, 0.3606], [0.4829, 0.3566], [0.4859, 0.3834], [0.4843, 0.3662], [0.4849, 0.367]], "chin": [0.4894, 0.4391], "nose": [0.4765, 0.3219], "brow": [[0.3774, 0.2145], [0.5767, 0.2061]], "jawL": [0.374, 0.3873], "jawR": [0.618, 0.3795]}}, "david": {"src": "cast/david.jpg", "lm": {"le": [[0.4013, 0.2616], [0.4624, 0.267], [0.4236, 0.2541], [0.4291, 0.2701]], "re": [[0.5326, 0.2656], [0.5937, 0.2576], [0.5706, 0.2513], [0.5659, 0.2676]], "mo": [[0.4445, 0.379], [0.5538, 0.3768], [0.4992, 0.3715], [0.4996, 0.3928], [0.4992, 0.3788], [0.4994, 0.3792]], "chin": [0.5019, 0.4478], "nose": [0.4988, 0.3373], "brow": [[0.3974, 0.2265], [0.5946, 0.2233]], "jawL": [0.3763, 0.3886], "jawR": [0.6205, 0.3847]}}, "james": {"src": "cast/james.jpg", "lm": {"le": [[0.3863, 0.269], [0.4532, 0.2652], [0.4124, 0.2569], [0.4171, 0.2717]], "re": [[0.5363, 0.2597], [0.6014, 0.2544], [0.5743, 0.2458], [0.5725, 0.2612]], "mo": [[0.4245, 0.3682], [0.589, 0.3577], [0.5086, 0.3586], [0.5112, 0.3935], [0.5092, 0.3688], [0.5095, 0.3717]], "chin": [0.5175, 0.4685], "nose": [0.5052, 0.3235], "brow": [[0.3828, 0.2204], [0.5947, 0.2066]], "jawL": [0.3723, 0.4162], "jawR": [0.6472, 0.3969]}}};
-const PT_NAME={"Maya":"maya","Sophie Laurent":"sophie","Margaret Hale":"margaret","David Chen":"david","James Okafor":"james"};
-function ptKey(p){if(!p||!p.n)return null;if(PT_NAME[p.n])return PT_NAME[p.n];if(p.n==="Alex")return null;if(/^(Your|Audience|Leadership|Executive)/.test(p.n))return null;let h=0;for(const ch of p.n)h=(h*31+ch.charCodeAt(0))>>>0;return isFem(p)?["sophie","margaret"][h%2]:["david","james"][h%2]}
+const CAST2={"alex": {"src": "cast/alex.jpg", "lm": {"le": [[0.3948, 0.2812], [0.4634, 0.2803], [0.4201, 0.2648], [0.4281, 0.2893]], "re": [[0.5358, 0.275], [0.6023, 0.2649], [0.5732, 0.253], [0.5723, 0.2784]], "mo": [[0.4363, 0.3779], [0.5839, 0.367], [0.5111, 0.3775], [0.5131, 0.3973], [0.5115, 0.3835], [0.5121, 0.3842]], "chin": [0.5204, 0.4628], "nose": [0.5078, 0.3464], "brow": [[0.395, 0.2369], [0.5897, 0.2203]], "jawL": [0.3909, 0.4172], "jawR": [0.6352, 0.3959]}}, "maya": {"src": "cast/maya.jpg", "lm": {"le": [[0.3959, 0.2824], [0.4678, 0.2854], [0.4244, 0.2673], [0.4309, 0.2928]], "re": [[0.5498, 0.2792], [0.62, 0.2662], [0.5892, 0.2549], [0.5884, 0.2816]], "mo": [[0.4598, 0.3777], [0.5802, 0.3688], [0.5211, 0.3713], [0.5242, 0.4002], [0.5218, 0.3818], [0.5224, 0.3825]], "chin": [0.5294, 0.4475], "nose": [0.5196, 0.3462], "brow": [[0.3993, 0.2305], [0.6061, 0.2144]], "jawL": [0.4023, 0.3997], "jawR": [0.636, 0.3842]}}, "sophie": {"src": "cast/sophie.jpg", "lm": {"le": [[0.3897, 0.2623], [0.4552, 0.2616], [0.4151, 0.2501], [0.4223, 0.2676]], "re": [[0.5314, 0.2547], [0.5921, 0.2428], [0.5655, 0.2357], [0.5652, 0.2543]], "mo": [[0.4444, 0.3582], [0.5727, 0.3424], [0.5101, 0.3482], [0.5147, 0.3768], [0.5115, 0.359], [0.5121, 0.3591]], "chin": [0.5219, 0.4278], "nose": [0.5072, 0.3227], "brow": [[0.3923, 0.2158], [0.58, 0.1948]], "jawL": [0.3904, 0.386], "jawR": [0.6274, 0.362]}}, "margaret": {"src": "cast/margaret.jpg", "lm": {"le": [[0.38, 0.258], [0.4387, 0.2596], [0.4031, 0.2475], [0.4082, 0.2636]], "re": [[0.5206, 0.2559], [0.5816, 0.2499], [0.5565, 0.2414], [0.5521, 0.2574]], "mo": [[0.4291, 0.3671], [0.5455, 0.3606], [0.4829, 0.3566], [0.4859, 0.3834], [0.4843, 0.3662], [0.4849, 0.367]], "chin": [0.4894, 0.4391], "nose": [0.4765, 0.3219], "brow": [[0.3774, 0.2145], [0.5767, 0.2061]], "jawL": [0.374, 0.3873], "jawR": [0.618, 0.3795]}}, "david": {"src": "cast/david.jpg", "lm": {"le": [[0.4013, 0.2616], [0.4624, 0.267], [0.4236, 0.2541], [0.4291, 0.2701]], "re": [[0.5326, 0.2656], [0.5937, 0.2576], [0.5706, 0.2513], [0.5659, 0.2676]], "mo": [[0.4445, 0.379], [0.5538, 0.3768], [0.4992, 0.3715], [0.4996, 0.3928], [0.4992, 0.3788], [0.4994, 0.3792]], "chin": [0.5019, 0.4478], "nose": [0.4988, 0.3373], "brow": [[0.3974, 0.2265], [0.5946, 0.2233]], "jawL": [0.3763, 0.3886], "jawR": [0.6205, 0.3847]}}, "james": {"src": "cast/james.jpg", "lm": {"le": [[0.3863, 0.269], [0.4532, 0.2652], [0.4124, 0.2569], [0.4171, 0.2717]], "re": [[0.5363, 0.2597], [0.6014, 0.2544], [0.5743, 0.2458], [0.5725, 0.2612]], "mo": [[0.4245, 0.3682], [0.589, 0.3577], [0.5086, 0.3586], [0.5112, 0.3935], [0.5092, 0.3688], [0.5095, 0.3717]], "chin": [0.5175, 0.4685], "nose": [0.5052, 0.3235], "brow": [[0.3828, 0.2204], [0.5947, 0.2066]], "jawL": [0.3723, 0.4162], "jawR": [0.6472, 0.3969]}}};
+const PT_NAME={"Maya":"maya","Alex":"alex","Sophie Laurent":"sophie","Margaret Hale":"margaret","David Chen":"david","James Okafor":"james"};
+function ptKey(p){if(!p||!p.n)return null;if(PT_NAME[p.n])return PT_NAME[p.n];if(/^(Your|Audience|Leadership|Executive)/.test(p.n))return null;let h=0;for(const ch of p.n)h=(h*31+ch.charCodeAt(0))>>>0;return isFem(p)?["sophie","margaret"][h%2]:["david","james"][h%2]}
 // ---------- animated portraits: lips, blinks, breathing over a still picture ----------
 const PT_IMG={};
 function ptLoad(src){if(PT_IMG[src])return PT_IMG[src];PT_IMG[src]=new Promise((res,rej)=>{const im=new Image();im.decoding="async";im.onload=()=>res(im);im.onerror=rej;im.src=src});return PT_IMG[src]}
@@ -1264,9 +1264,9 @@ function envOf(x,sr){const hop=Math.round(sr/60),n=Math.ceil(x.length/hop),e=new
   let y=0;for(let k=0;k<n;k++){let v=Math.pow(Math.min(1,e[k]/(mx*.8)),.7);v=v<.08?0:v;y+=(v-y)*(v>y?.5:.25);e[k]=y}return e}
 // speak as a person, moving the mouth of every face in `roots`
 function speakAs(p,text,roots){
-  roots=(roots||[]).filter(Boolean);cancelAnimationFrame(mouthRAF);const tk=r=>roots.forEach(x=>x.classList.toggle("speaking",r));
+  roots=(roots||[]).filter(Boolean);cancelAnimationFrame(mouthRAF);const g=SAYGEN;const tk=r=>roots.forEach(x=>x.classList.toggle("speaking",r));
   const h3=h3For(roots,p);if(h3)return speak3D(h3,p,text,roots,tk);
-  if(typeof NAT!=="undefined"&&NAT){return nativeAudio(text,false,p.voice).then(a=>{const env=envOf(a.x,a.sr);const pr=play(a.x,a.sr);tk(1);const loop=()=>{const t=player?player.currentTime:0,o=env[Math.min(env.length-1,Math.floor(t*60))]||0;roots.forEach(r=>setMouth(r,o));if(player&&!player.paused&&!player.ended)mouthRAF=requestAnimationFrame(loop)};mouthRAF=requestAnimationFrame(loop);return pr.then(()=>{cancelAnimationFrame(mouthRAF);roots.forEach(r=>setMouth(r,0));tk(0)})}).catch(()=>browserTalk(p,text,roots,tk))}
+  if(typeof NAT!=="undefined"&&NAT){return nativeAudio(text,false,p.voice).then(a=>{if(g!==SAYGEN)return;const env=envOf(a.x,a.sr);const pr=play(a.x,a.sr);tk(1);const loop=()=>{const t=player?player.currentTime:0,o=env[Math.min(env.length-1,Math.floor(t*60))]||0;roots.forEach(r=>setMouth(r,o));if(player&&!player.paused&&!player.ended)mouthRAF=requestAnimationFrame(loop)};mouthRAF=requestAnimationFrame(loop);return pr.then(()=>{cancelAnimationFrame(mouthRAF);roots.forEach(r=>setMouth(r,0));tk(0)})}).catch(()=>g===SAYGEN&&browserTalk(p,text,roots,tk))}
   return browserTalk(p,text,roots,tk)}
 function textEnv(text,rate){rate=rate||1;const fps=60,ev=[];let t=0;const push=(dur,peak,shape)=>{const n=Math.max(2,Math.round(dur*fps));for(let i=0;i<n;i++){const x=i/n;ev.push(peak*(shape?Math.pow(Math.sin(Math.PI*x),1.4):0))}};
   const words=text.replace(/[“”"]/g,"").split(/\s+/).filter(Boolean);
@@ -1275,7 +1275,7 @@ function textEnv(text,rate){rate=rate||1;const fps=60,ev=[];let t=0;const push=(
       push(.19/rate,Math.min(1,open*stress*(.75+Math.random()*.25)),1)}
     if(/[,;:]$/.test(w))push(.22/rate,0,0);else if(/[.!?]$/.test(w))push(.38/rate,0,0);else push(.04/rate,0,0)});
   return Float32Array.from(ev)}
-function browserTalk(p,text,roots,tk){tk(1);let on=true;const t0=performance.now();const env=textEnv(text,1);const loop=()=>{if(!on)return;const i=Math.floor((performance.now()-t0)/1000*60),o=i<env.length?env[i]:0;roots.forEach(r=>setMouth(r,o));mouthRAF=requestAnimationFrame(loop)};loop();
+function browserTalk(p,text,roots,tk){tk(1);let on=true;const t0=performance.now();const env=textEnv(text,1);const g=SAYGEN;const loop=()=>{if(!on||g!==SAYGEN)return;const i=Math.floor((performance.now()-t0)/1000*60),o=i<env.length?env[i]:0;roots.forEach(r=>setMouth(r,o));mouthRAF=requestAnimationFrame(loop)};loop();
   return sayBrowser(text,p).then(()=>{on=false;cancelAnimationFrame(mouthRAF);roots.forEach(r=>setMouth(r,0));tk(0)})}
 // ---------- realistic 3D people (TalkingHead, MIT; free sample avatars) ----------
 const AV_BASE="https://raw.githubusercontent.com/met4citizen/TalkingHead/main/avatars/";
