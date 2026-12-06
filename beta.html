@@ -507,7 +507,7 @@ function analyse(){
       ${tips.length?`<h4 style="margin:14px 0 6px">How to say the words you missed</h4>${tips.map(w=>`<div class="fix"><strong>${esc(w)}</strong> <button class="chip" data-say="${esc(w)}">Hear it</button><div>${esc(STRESS[w])}</div></div>`).join("")}`:""}`);
     document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,true));
   }else{
-    last.words=heard.split(/\s+/).filter(Boolean);last.fix={};last.clar=100;last.tone=toneCheck(heard,toneCtx(t));last.score=toneCap(localScore(),last.tone);
+    last.words=heard.split(/\s+/).filter(Boolean);last.fix={};last.clar=100;last.tone=toneCheck(heard,toneCtx(t));last.msg=msgCheck(heard,t);last.score=toneCap(localScore(),last.tone);
     report(`<p>Here's what the listener heard. <strong>Tap any word that isn't what you said</strong> and type what you meant. Those become your accent problem words.</p>
       <div class="words" id="tw">${last.words.map((w,i)=>`<button class="w g" data-i="${i}">${esc(w)}</button>`).join(" ")}</div>
       <div id="fixbox" hidden class="ctl"><input id="fixin" placeholder="What you actually said" style="flex:1"><button class="pri" id="fixok">Mark</button></div>`);
@@ -557,20 +557,86 @@ function toneSec(T){if(!T||!T.flags.length)return"";
   ${T.rewrite?`<p style="margin:10px 0 4px"><strong>Say it professionally:</strong></p><p style="margin:0;font-size:18px">“${esc(T.rewrite)}”</p><div class="ctl"><button class="chip" id="hearrw">Hear it</button></div>`:""}
   ${T.offTopic?`<p class="hint">Answer what was asked first, in one sentence. Then add your reasoning.</p>`:""}</div>`}
 function toneCap(score,T){if(!T)return score;let s=score;if(T.sev>=3)s=Math.min(s,20);else if(T.sev>=2)s=Math.min(s,45);else if(T.sev>=1)s-=12;if(T.contra)s-=10;if(T.offTopic)s-=8;return Math.max(0,Math.round(s))}
+
+// ---------- message coaching: structure, grammar and word choice (rule-based, runs in the browser) ----------
+// Based on widely taught business-English practice: answer first, give a reason, end with a next step,
+// be specific, soften disagreement, avoid common non-native grammar slips.
+const GRAM=[
+ [/\bi\s+am\s+(agree|disagree)\b/gi,(m,v)=>"I "+v.toLowerCase(),"“I am agree” → “I agree”. Agree is a verb, not an adjective."],
+ [/\bdiscuss(ed|ing)?\s+about\b/gi,(m,e)=>"discuss"+(e||""),"“discuss about” → “discuss”. No “about” after discuss."],
+ [/\bexplain(ed)?\s+(me|him|her|us|them)\b/gi,(m,e,o)=>"explain"+(e||"")+" to "+o,"“explain me” → “explain to me”."],
+ [/\bsince\s+(\d+|two|three|four|five|six|several|many|a few)\s+(year|month|week|day)s?\b/gi,m=>m.replace(/^since/i,"for"),"Use “for” with a length of time (for three years), “since” with a start point (since 2021)."],
+ [/\b(informations|advices|feedbacks|equipments|researches|knowledges|evidences)\b/gi,m=>m.slice(0,-1),"This noun has no plural in English: information, advice, feedback, equipment, research."],
+ [/\bdo(ne|ing|es)?\s+(a|the|some)\s+mistakes?\b/gi,m=>m.replace(/\bdo(ne|ing|es)?\b/i,x=>({do:"make",done:"made",doing:"making",does:"makes"})[x.toLowerCase()]||"make"),"We “make” a mistake, not “do” one."],
+ [/\bmore\s+(better|worse|bigger|faster|easier|cheaper)\b/gi,(m,a)=>a,"“more better” → “better”. Don't add “more” to a comparative."],
+ [/\b(return|revert|repeat)\s+back\b/gi,(m,v)=>v,"“return back” → “return”. Back is already included."],
+ [/\bplease\s+revert\b/gi,()=>"please reply","“please revert” → “please reply” or “please get back to me”."],
+ [/\baccording\s+to\s+me\b/gi,()=>"in my view","“according to me” → “in my view” or “I believe”."],
+ [/\b(he|she|it)\s+don'?t\b/gi,(m,p)=>p+" doesn't","“he don't” → “he doesn't”."],
+ [/\bpeople\s+is\b/gi,()=>"people are","“people is” → “people are”."],
+ [/\bthe\s+most\s+of\b/gi,()=>"most of","“the most of” → “most of”."],
+ [/\bcan\s+able\s+to\b/gi,()=>"can","“can able to” → “can” or “am able to”."],
+ [/\bdid\s+(went|saw|made|took|gave|got|came|said)\b/gi,(m,v)=>"did "+({went:"go",saw:"see",made:"make",took:"take",gave:"give",got:"get",came:"come",said:"say"})[v.toLowerCase()],"After “did”, use the base verb: “did go”, not “did went”."],
+ [/\bdepends?\s+of\b/gi,m=>m.replace(/of$/i,"on"),"“depend of” → “depend on”."],
+ [/\bi\s+am\s+(working|living|leading|managing)\s+(here\s+)?since\b/gi,(m,v,h)=>"I have been "+v+" "+(h||"")+"since","With “since”, use the present perfect: “I've been working here since…”."],
+ [/\bdo\s+the\s+needful\b/gi,()=>"take care of it","“do the needful” sounds dated outside South Asia. Say “please take care of it”."],
+ [/\bprepone\b/gi,()=>"bring forward","“prepone” isn't understood everywhere. Say “bring forward”."],
+ [/\bi\s+am\s+(having|knowing|understanding|needing|wanting)\b/gi,(m,v)=>"I "+v.replace(/ing$/,"").replace(/hav$/,"have").replace(/knowin?$/,"know"),"Don't use -ing with state verbs: “I have”, “I know”, “I need”."],
+ [/\bsuggest\s+(you|him|her|them|us)\s+to\b/gi,(m,o)=>"suggest "+o,"“suggest you to do” → “suggest you do” or “suggest doing”."]];
+const SOFTEN=/\b(i see (your|the|what you)|i understand|i hear you|i appreciate|that'?s a (fair|good|valid) point|you have a point|i'?m not (sure|convinced)|i'?d (suggest|recommend|propose)|could we|what if we|another way to look|from my (side|perspective)|i see it (a bit )?differently)\b/i;
+const DISAGREE=/\b(disagree|don'?t agree|wrong|won'?t work|not possible|can'?t (do|agree|accept)|no,|i'?m against|not a good idea|push back)\b/i;
+const REASON=/\b(because|since|so that|due to|as a result|which means|the reason|that'?s why|given that|otherwise|so we)\b/i;
+const NEXT=/\b(i'?ll|i will|we'?ll|we will|let'?s|next step|by (monday|tuesday|wednesday|thursday|friday|tomorrow|end of|eod|next week|the \d+)|can we|could we|i suggest|i recommend|i propose|my recommendation|i'?d like to|shall we|i need (you|your)|would you)\b/i;
+const STALL=/^\s*(so+|well|okay|ok|basically|actually|first of all|to be honest|honestly|as you know|let me (give|start|explain)|i (want|would like) to (start|begin)|in the beginning|before i answer)\b/i;
+const NUM=/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|fifty|hundred|thousand|million|percent|half|double|q[1-4])\b/i;
+function sentencesOf(t){return String(t).split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean)}
+function msgCheck(text,t){
+  const out={grammar:[],items:[],clean:null,score:100};if(!text||!text.trim())return out;
+  let clean=text;GRAM.forEach(([re,fix,why])=>{re.lastIndex=0;const m=text.match(re);if(m){out.grammar.push({ex:m[0],fix:m[0].replace(new RegExp(re.source,"i"),fix),why});re.lastIndex=0;clean=clean.replace(re,fix)}});
+  const n=toks(text).length,sens=sentencesOf(text),first=sens[0]||text,longS=sens.filter(s=>toks(s).length>28).length;
+  const add=(ok,good,bad,w)=>{out.items.push({ok,txt:ok?good:bad});if(!ok)out.score-=w};
+  if(n>=8){
+    add(!STALL.test(first),"You led with your point.","Lead with your answer. Your first words were warm-up (“"+first.split(/\s+/).slice(0,4).join(" ")+"…”). Say the conclusion first, then the background.",12);
+    add(REASON.test(text),"You gave a reason.","Add a reason: “…because…” or “…which means…”. A position without a reason sounds like an opinion.",12);
+    if(t&&t.kind!=="jarg")add(NEXT.test(text),"You ended with a next step or an ask.","End with a next step or a clear ask: “I'll send the plan by Friday” or “Can we agree on…?”.",10);
+    if(t&&(t.kind==="scen"||t.kind==="free"||t.kind==="boss"))add(NUM.test(text),"You used a concrete number or date.","Be specific. Add one number, date or name. “Soon” and “a lot” sound vague to senior people.",8);
+    if(DISAGREE.test(text))add(SOFTEN.test(text),"You disagreed and stayed polite.","You disagreed without a softener. Open with “I see your point, but…” or “I'm not sure that will work, because…”.",12);
+    if(longS)add(false,"","Some sentences run past 28 words. Split them. Short sentences sound more confident.",6);
+    const sorry=(text.match(/\bsorry\b|\bapologi[sz]e\b/gi)||[]).length;if(sorry>=2)add(false,"","You apologised "+sorry+" times. Once is enough, or swap it for “thanks for your patience”.",6);
+    const mini=(text.match(/\b(just|only|a little bit|kind of|sort of)\b/gi)||[]).length;if(mini>=2)add(false,"","Words like “just” and “a little bit” shrink your message. Drop them.",5);
+    if(/\b(i'?ll|i will|we'?ll|we will)\s+try\s+to\b/i.test(text))add(false,"","“I'll try to” signals doubt. Say “I will” and give a date.",6);
+  }
+  out.score=Math.max(0,out.score-out.grammar.length*6);
+  // cleaner version: grammar fixes, fillers and hedges out, weak words upgraded
+  let c=" "+clean+" ";
+  FILL.concat(["i think","i guess","i feel like","a little bit","just","maybe","probably","hopefully"]).forEach(p=>{c=c.replace(new RegExp("([\\s,])"+p.replace(/ /g,"\\s+")+"(?=[\\s,.!?])","gi"),"$1")});
+  c=c.replace(/\b(i'?ll|i will|we'?ll|we will)\s+try\s+to\b/gi,"$1").replace(/\bvery\s+/gi,"").replace(/\breally\s+/gi,"").replace(/^\s*(so+|well|okay|ok|basically|actually|honestly|to be honest)\b[,\s]*/i,"");
+  c=c.replace(/\s+([,.!?])/g,"$1").replace(/,\s*,/g,",").replace(/(^|[.!?]\s+),\s*/g,"$1").replace(/\s{2,}/g," ").trim().replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+  if(c&&c.toLowerCase().replace(/[^a-z]/g,"")!==text.toLowerCase().replace(/[^a-z]/g,""))out.clean=c+(/[.!?]$/.test(c)?"":".");
+  return out}
+function msgSec(M){if(!M||(!M.items.length&&!M.grammar.length&&!M.clean))return"";
+  return `<div class="sec"><h3>Coach's notes on your message</h3><ul class="pl">${M.items.map(i=>`<li>${i.ok?`<span style="color:var(--ok);font-weight:600">✓</span>`:`<span style="color:var(--vd);font-weight:600">✗</span>`} ${esc(i.txt)}</li>`).join("")}</ul>
+  ${M.grammar.length?`<h4 style="margin:14px 0 6px">Grammar to fix</h4><ul class="pl">${M.grammar.map(g=>`<li><strong>${esc(g.ex)}</strong> → <strong style="color:var(--ok)">${esc(g.fix)}</strong>. ${esc(g.why)}</li>`).join("")}</ul>`:""}
+  ${M.clean?`<h4 style="margin:14px 0 6px">Cleaner version</h4><p style="margin:0;font-size:18px">“${esc(M.clean)}”</p><div class="ctl"><button class="chip" id="hearclean">Hear it</button></div>`:""}</div>`}
+// pronunciation priorities: errors that change meaning (high functional load) matter most for being understood
+const FL_HI=new Set(["p","b","t","d","k","g","f","v","s","z","ʃ","l","ɹ","r","n","m","w","h","ɪ","i","æ","ɛ","e","ʌ","ɑ","ɔ","oʊ","eɪ","aɪ","ɜ"]);
+const FL_LO=new Set(["θ","ð","ʒ","ŋ","ə","ʊ","u","j","tʃ","dʒ","ɔɪ","aʊ"]);
+function flTag(p){return FL_HI.has(p)?"High impact: this sound changes meaning, so listeners can mishear the word.":FL_LO.has(p)?"Lower impact: it marks your accent but rarely causes misunderstanding. Fix after the high-impact sounds.":""}
 function updScore(first){if(!first)setTimeout(coachReact,0);
   const n=last.words.length,k=Object.keys(last.fix).length;last.clar=Math.round(100*(n-k)/Math.max(n,1));
   last.miss=Object.entries(last.fix).map(([i,v])=>({said:v,heard:last.words[i]}));
-  last.tone=toneCheck(last.words.map((w,i)=>last.fix[i]||w).join(" "),toneCtx(last.t));last.score=last.ai&&typeof last.ai.overall==="number"?Math.round(last.ai.overall):toneCap(localScore(),last.tone);
+  {const said=last.words.map((w,i)=>last.fix[i]||w).join(" ");last.tone=toneCheck(said,toneCtx(last.t));last.msg=msgCheck(said,last.t)}last.score=last.ai&&typeof last.ai.overall==="number"?Math.round(last.ai.overall):toneCap(localScore(),last.tone);
   $("big").textContent=last.score;$("verd").textContent=verdict(last.score);$("b-clar").style.width=last.clar+"%";$("n-clar").textContent=last.clar;save(!first);
 }
-function localScore(){const S=last.S,v=[last.clar,S.voc,S.pres];if(!last.typed)v.push(S.flu);return avg(v)}
-function verdict(s){return s>=92?"Boardroom-ready. Near-native clarity.":s>=82?"Strong. A few things to polish.":s>=68?"Understandable, but a listener would notice.":"A listener would struggle. Slow down and drill the red words."}
+function localScore(){const S=last.S,v=[last.clar,S.voc,S.pres];if(last.msg&&last.msg.items.length)v.push(last.msg.score);if(!last.typed)v.push(S.flu);return avg(v)}
+function verdict(s){if(typeof last!=="undefined"&&last&&last.tone&&last.tone.sev>=2)return last.tone.sev>=3?"Unprofessional. Fix the tone before anything else.":"Too blunt for a meeting. Soften the tone.";return s>=92?"Boardroom-ready. Near-native clarity.":s>=82?"Strong. A few things to polish.":s>=68?"Understandable, but a listener would notice.":"A listener would struggle. Slow down and drill the red words."}
 function bar(id,label,v){return v==null?"":`<div class="bar"><span>${label}</span><i><b id="b-${id}" style="width:${v}%"></b></i><span id="n-${id}">${v}</span></div>`}
 function report(body){
   const {S,conf,t}=last,pace=S.wpm?`${S.wpm} words/min ${S.wpm<110?"(a bit slow)":S.wpm>170?"(too fast for a meeting)":"(good meeting pace)"}`:"";
   const fl=Object.entries(S.fill).map(([k,n])=>`“${k}” ×${n}`).join(", "),hg=Object.entries(S.hedge).map(([k,n])=>`“${k}” ×${n}`).join(", ");
   $("rep").innerHTML=`<div class="score"><div class="big" id="big">${last.score??"–"}</div><div><h3 id="verd">${last.score!=null?verdict(last.score):""}</h3><p class="hint">${acc==="en-GB"?"British":"American"} English${pace?" · "+pace:""}${conf?` · engine confidence ${conf}%`:""}${last.typed?" · typed, so no pace or pause data":""}</p></div></div>
   ${t.scripted?"":toneSec(last.tone)}
+  ${t.scripted?"":msgSec(last.msg)}
   <div class="bars">${bar("clar","Understood",last.clar)}${last.typed?"":bar("flu","Fluency",S.flu)}${t.scripted?"":bar("voc","Vocabulary",S.voc)+bar("pres","Exec presence",S.pres)}</div>
   ${last.jused?`<p class="hint" style="color:var(--ok);font-weight:600">You used “${esc(t.term[0])}”. Logged toward mastery.</p>`:t.kind==="jarg"?`<p class="err">I didn't hear “${esc(t.term[0])}” in your answer. Try again and use it.</p>`:""}
   <div class="sec"><h3>${t.scripted?"Was every word understood?":"What the listener heard"}</h3><p class="hint">This checks whether a listener understood your words. Speech engines forgive accents, so a high score here does not mean you sound native. Use Claude coaching for likely sound problems.</p><div class="legend"><span>Green: understood</span><span>Amber: close</span><span>Red: misheard</span></div>${body}</div>
@@ -585,8 +651,8 @@ function report(body){
   if($("cp"))$("cp").onclick=()=>navigator.clipboard.writeText(prompt()).then(()=>{$("cp").textContent="Copied. Paste it in Claude"}).catch(()=>{$("cp").textContent="Copy failed"});
   $("again").onclick=()=>{$("rep").innerHTML="";$("live").textContent="";scrollTo({top:0,behavior:"smooth"})};
   $("nx").hidden=mode==="free"||!!drill;$("nx").onclick=()=>{step(1);scrollTo({top:0,behavior:"smooth"})};
-  if($("hearrw"))$("hearrw").onclick=()=>speak(last.tone.rewrite);
-  $("hearall").onclick=()=>speak(last.ai&&last.ai.executive_version||(last.tone&&last.tone.rewrite)||(t.scripted?t.text:last.words.map((w,i)=>last.fix[i]||w).join(" ")));
+  if($("hearrw"))$("hearrw").onclick=()=>speak(last.tone.rewrite);if($("hearclean"))$("hearclean").onclick=()=>speak(last.msg.clean);
+  $("hearall").onclick=()=>speak(last.ai&&last.ai.executive_version||(last.tone&&last.tone.rewrite)||(last.msg&&last.msg.clean)||(t.scripted?t.text:last.words.map((w,i)=>last.fix[i]||w).join(" ")));
   $("rep").scrollIntoView({behavior:"smooth",block:"start"});
   if(t.scripted)save();
   if(SAMPLE&&aiOK)coach();
@@ -923,12 +989,13 @@ function accentPattern(iss){const c={};iss.forEach(i=>{const k=i.exp+">"+i.heard
   let best=null,bs=0;ACC_PAT.forEach(([n,w])=>{let s=0;for(const k in w)s+=(c[k]||0)*w[k];if(s>bs){bs=s;best=n}});return bs>=4?best:null}
 function reportPh(){
   const L=last,iss=L.iss,by={};iss.forEach(i=>{(by[i.exp]=by[i.exp]||{n:0,h:{},w:new Set()}).n++;by[i.exp].h[i.heard]=(by[i.exp].h[i.heard]||0)+1;by[i.exp].w.add(L.words[i.w].d.replace(/[^\w'’-]/g,""))});
-  const top=Object.entries(by).sort((a,b)=>b[1].n-a[1].n).slice(0,6),pat=accentPattern(iss);
+  const fw=e=>e[1].n*(FL_HI.has(e[0])?2:1),top=Object.entries(by).sort((a,b)=>fw(b)-fw(a)).slice(0,6),pat=accentPattern(iss),dropEnd=iss.filter(i=>!i.heard&&L.words[i.w]&&L.words[i.w].ph.length&&L.words[i.w].ph[L.words[i.w].ph.length-1].p===i.exp).length;
   const prs=[];
   if(L.rhythm!=null)prs.push(L.rhythm<1.35?`<li><strong>Rhythm: too even.</strong> Your stressed vowels are only ${L.rhythm.toFixed(1)}× longer than unstressed ones (natives: about 1.6 to 2.5×). Every syllable gets equal weight, which is the most noticeable sign of a foreign accent. Make stressed syllables longer and louder, and shrink the rest to a quick “uh”.</li>`:`<li><strong>Rhythm: good.</strong> Stressed syllables stand out (${L.rhythm.toFixed(1)}× longer than weak ones), like native English.</li>`);
   if(L.range!=null)prs.push(L.range<4?`<li><strong>Intonation: flat.</strong> Your pitch moves only ${L.range.toFixed(1)} semitones. In English that sounds monotone or bored. Lift your voice on the key word of each phrase.</li>`:L.range>14?`<li><strong>Intonation: very wide</strong> (${L.range.toFixed(0)} semitones). It can sound emotional in a boardroom. Keep the rises for key words.</li>`:`<li><strong>Intonation: lively</strong> (${L.range.toFixed(0)} semitones of pitch movement). Good.</li>`);
   const q=/\?\s*$/.test(L.t.text),wh=/^(what|why|how|when|where|who|which|could you elaborate)/i.test(L.t.text.trim());
   if(L.endMove!=null)prs.push(q&&!wh?(L.endMove>1?`<li><strong>Question ending: rising.</strong> Good for a yes/no question.</li>`:`<li><strong>Question ending:</strong> your voice didn't rise. For a yes/no question, lift the pitch on the last stressed word.</li>`):(L.endMove<-1?`<li><strong>Ending: falling.</strong> Good, that sounds confident and finished.</li>`:`<li><strong>Ending: your voice ${L.endMove>1?"rose":"stayed level"} at the end.</strong> In a statement that sounds unsure, like a question. Let the pitch drop on the last word.</li>`));
+  if(dropEnd>=1)prs.push(`<li><strong>Word endings: ${dropEnd} final sound${dropEnd>1?"s":""} dropped.</strong> Dropping the last consonant can change the word (cost → cos, sent → sen). Finish every word, especially before a pause.</li>`);
   if(L.S.wpm)prs.push(`<li><strong>Pace:</strong> ${L.S.wpm} words/min${L.S.wpm<110?", slow. Natural speech is 130 to 160.":L.S.wpm>175?", too fast to follow in a meeting.":", good."}${L.pz?` ${L.pz} long pause${L.pz>1?"s":""} inside the sentence.`:""}</li>`);
   const show=e=>`<span style="color:${e.ok?"var(--ok)":"var(--vd)"}">${esc(IPA_SHOW(e.p))}</span>`;
   $("rep").innerHTML=`<div class="score"><div class="big" id="big">${L.score}</div><div><h3 id="verd">${L.score>=92?"Very close to native sounds.":L.score>=80?"Clear, with a noticeable accent on some sounds.":L.score>=65?"Strong accent on several sounds.":"Many sounds differ from native English. Work through the drills below."}</h3><p class="hint">Sound accuracy against ${acc==="en-GB"?"British":"American"} English, measured on your recording</p></div></div>
@@ -937,7 +1004,7 @@ function reportPh(){
    <div class="words">${L.words.map(w=>`<button class="w ${w.sc==null?"":w.sc===1?"g":w.sc>=.7?"m":"b"}" data-say="${esc(w.d.replace(/[^\w'’-]/g,""))}">${esc(w.d)}<small style="color:var(--mut);font-weight:500">${w.ph.map(show).join("")}</small>${w.stress?`<small>stress ${w.stress.want} of ${w.stress.n}, you said ${w.stress.got}</small>`:""}</button>`).join(" ")}</div>
    <p class="hint">Under each word: the sounds you should make. Red ones were wrong or missing.</p></div>
   ${top.length?`<div class="sec"><h3>Fix these sounds first</h3>${top.map(([e,o])=>{const s=SND[e]||[e,"Listen and copy the model.",[]],heard=Object.entries(o.h).sort((a,b)=>b[1]-a[1]).map(([h,n])=>h?`“${IPA_SHOW(h)}”`:"nothing (you dropped it)").join(", ");
-     return `<div class="fix"><strong>${esc(s[0])}</strong> <span class="hint">/${esc(IPA_SHOW(e))}/ · ${o.n}×</span><div>Expected /${esc(IPA_SHOW(e))}/, you made ${esc(heard)} in: ${esc([...o.w].join(", "))}.</div><div style="color:var(--ink);margin-top:4px">${esc(s[1])}</div>${s[2].length?`<div class="chips" style="margin-top:8px">${s[2].map(d=>`<button class="chip" data-say="${esc(d.replace(" / ",", "))}">${esc(d)}</button>`).join("")}</div>`:""}</div>`}).join("")}<p class="hint">Tap a pair to hear both words slowly, then say them back.</p></div>`:`<div class="sec"><h3>Every sound was native-like</h3><p>Try a harder sentence or the TH, V/W and R/L sentences.</p></div>`}
+     return `<div class="fix"><strong>${esc(s[0])}</strong> <span class="hint">/${esc(IPA_SHOW(e))}/ · ${o.n}×</span><div>Expected /${esc(IPA_SHOW(e))}/, you made ${esc(heard)} in: ${esc([...o.w].join(", "))}.</div><div style="color:var(--ink);margin-top:4px">${esc(s[1])}</div>${flTag(e)?`<div class="hint" style="margin-top:4px">${esc(flTag(e))}</div>`:""}${s[2].length?`<div class="chips" style="margin-top:8px">${s[2].map(d=>`<button class="chip" data-say="${esc(d.replace(" / ",", "))}">${esc(d)}</button>`).join("")}</div>`:""}</div>`}).join("")}<p class="hint">Tap a pair to hear both words slowly, then say them back.</p></div>`:`<div class="sec"><h3>Every sound was native-like</h3><p>Try a harder sentence or the TH, V/W and R/L sentences.</p></div>`}
   ${L.stressIss.length?`<div class="sec"><h3>Word stress</h3>${L.stressIss.map(w=>{const k=norm(w.d);return `<div class="fix"><strong>${esc(w.d.replace(/[^\w'’-]/g,""))}</strong>: stress syllable ${w.stress.want} of ${w.stress.n}, you stressed syllable ${w.stress.got}. ${STRESS[k]?`<div>${esc(STRESS[k])}</div>`:""}</div>`}).join("")}</div>`:""}
   <div class="sec"><h3>You vs a native speaker</h3><div id="cmp"></div></div>
   <div class="sec"><h3>How you sound overall</h3><ul class="pl">${prs.join("")}</ul>
@@ -1214,7 +1281,7 @@ function coachIntro(){
 function coachReact(){
   const L=last;if(!L||!$("coach"))return;const s=L.score;let t;
   const good=s>=90?"Excellent.":s>=80?"Nice work.":s>=65?"Not bad.":"Let's work on this.";
-  if(L.ph){const by={};(L.iss||[]).forEach(i=>by[i.exp]=(by[i.exp]||0)+1);const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+  if(L.ph){const by={};(L.iss||[]).forEach(i=>by[i.exp]=(by[i.exp]||0)+1);const top=Object.entries(by).sort((a,b)=>b[1]*(FL_HI.has(b[0])?2:1)-a[1]*(FL_HI.has(a[0])?2:1))[0];
     if(!top)t=`${good} Every sound was native-like. Let's try a harder one.`;
     else{const sd=SND[top[0]]||[top[0],""],ex=(L.iss.find(i=>i.exp===top[0])||{}),w=ex.w!=null&&L.words[ex.w]?L.words[ex.w].d.replace(/[^\w'’-]/g,""):"";
       t=`${good} Your score is ${s}. The main thing I heard: ${sd[0]}${w?` in “${w}”`:""}. ${sd[1]} Tap Try again and say it once more.`}
@@ -1226,6 +1293,7 @@ function coachReact(){
     if(S.nh>=2)bits.push(`Drop the hedging, like “${Object.keys(S.hedge||{})[0]}”. Sound sure.`);
     if(S.wpm&&S.wpm>175)bits.push("Slow down a little so your key points land.");
     if(S.wpm&&S.wpm<105)bits.push("Pick up the pace a little.");
+    {const M=L.msg,bad=M&&M.items.find(i=>!i.ok);if(bad)bits.unshift(bad.txt.split(/(?<=\.)\s/)[0]);else if(M&&M.grammar.length)bits.unshift(`Small grammar fix: say “${M.grammar[0].fix}”, not “${M.grammar[0].ex}”.`)}
     if(S.weak&&S.weak.length)bits.push(`Swap “${S.weak[0]}” for a stronger word.`);
     if(!bits.length)bits.push("Clear, confident and well paced.");
     t=`${good} ${bits.slice(0,3).join(" ")}`;
