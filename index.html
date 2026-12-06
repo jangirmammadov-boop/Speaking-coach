@@ -380,7 +380,7 @@ if(!window.claude)micAvail();
 
 function speak(text,slow){
   if(typeof NAT!=="undefined"&&NAT){const g=SAYGEN;nativeAudio(text,slow).then(a=>g===SAYGEN&&play(a.x,a.sr)).catch(()=>browserSpeak(text,slow));return}
-  if(TTS){TTS.speak(text,{rate:slow?.75:1,language:"en"}).catch(()=>browserSpeak(text,slow));return}
+  if(TTS){const g=SAYGEN;TTS.speak(text,{rate:slow?.75:1,language:"en"}).catch(e=>{if(ttsFallback(e,g))browserSpeak(text,slow)});return}
   browserSpeak(text,slow);
 }
 function browserSpeak(text,slow){try{const u=new SpeechSynthesisUtterance(text);u.lang=acc;u.rate=slow?.7:.95;const v=bestVoice();if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -1146,7 +1146,8 @@ function bossVoice(text){const b=B&&B.b;if(!b)return Promise.resolve();
   return sayBrowser(text,b)}
 function isFem(b){b=b||{};return b.voice?/^[ab]f_/.test(b.voice):/^(Rachel|Elena|Priya|Laura|Nina|Claire|Fiona|Olivia|Diana|Maya|Sophie|Margaret|Sarah|Anna|Emma|Julia|Grace|Hannah|Chloe|Mia|Lisa|Kate|Amy|Zoe)\b/.test(b.n||"")}
 function claudeVoice(b){return isFem(b)?(b.n==="Maya"?"airy":"glassy"):"buttery"}
-function sayBrowser(text,b){if(TTS&&!NAT)return TTS.speak(text,{language:"en",voice:claudeVoice(b)}).catch(()=>sayBrowser0(text,b));return sayBrowser0(text,b)}
+function ttsFallback(e,g){const c=String(e&&(e.code||e.message)||e||"");return g===SAYGEN&&!/stop|replac|interrupt|cancel|abort|idle|busy|rate/i.test(c)}
+function sayBrowser(text,b){if(TTS&&!NAT){const g=SAYGEN;return TTS.speak(text,{language:"en",voice:claudeVoice(b)}).catch(e=>{if(ttsFallback(e,g))return sayBrowser0(text,b)})}return sayBrowser0(text,b)}
 function sayBrowser0(text,b){return new Promise(res=>{if(!BOOTED)return res();try{const u=new SpeechSynthesisUtterance(text);u.lang=b.gb?"en-GB":"en-US";const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-")===u.lang);const F=/female|woman|samantha|karen|victoria|zira|susan|serena|moira|tessa|fiona|ava|allison|joanna|aria|jenny|sonia|libby|emma|kate|martha|nicky|siri.*female|amy|salli|kimberly|ivy|kendra|catherine|hazel|heera|natasha|michelle|ana\b/i,M=/\bmale|\bman\b|daniel|alex\b|fred|david|mark|guy|ryan|tom\b|aaron|arthur|george|james|oliver|rishi|lee\b|eddy|reed|rocco|ralph|bruce|junior|matthew|joey|justin|brian|christopher|eric|roger|steffan|andrew|thomas|william/i,fem=isFem(b);const gm=v=>{const f=F.test(v.name)&&!/\bmale/i.test(v.name.replace(/female/i,"")),m=M.test(v.name.replace(/female/i,""));return fem?(f?20:m?-20:0):(m?20:f?-20:0)};const rk=v=>gm(v)+(/Natural|Neural|Online/i.test(v.name)?6:/Google/i.test(v.name)?5:/Premium|Enhanced/i.test(v.name)?4:1);vs.sort((x,y)=>rk(y)-rk(x));if(vs[0])u.voice=vs[0];u.rate=1;u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,text.length*90+1500)}catch(e){res()}})}
 function renderBossPick(){
   const h=(st("bf_hist")||[]).filter(x=>x.k==="boss");
