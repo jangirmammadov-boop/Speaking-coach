@@ -13,6 +13,7 @@ It runs entirely in your browser. Nothing is uploaded, and there are no accounts
 - **Intonation.** It measures your pitch range (monotone or lively), checks that statements fall and yes/no questions rise, and draws your pitch curve.
 - **Pace and pauses.** Words per minute and long pauses.
 - **Executive speaking.** In scenarios, jargon and real-meeting rehearsal it checks fillers, hedging and weak words, and lets you mark misheard words.
+- **Talk to your boss.** Spoken role-play with four bosses (CFO, CEO, VP of Sales, your manager). The boss pushes back on vague answers and scores you on clarity, confidence, fluency and substance.
 - **Progress.** A daily plan, streak, 7-day trend, accent profile, recurring problem words and history. These are stored in your browser only.
 
 ## Requirements
