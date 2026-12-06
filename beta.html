@@ -33,7 +33,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1px solid var(--li
 main.wrap{padding-top:20px;padding-bottom:60px}
 .slab{background:var(--surf);color:var(--ink);border-radius:22px;padding:clamp(22px,4vw,36px)}
 .slab .tag{font-size:14px;font-weight:500;color:var(--mut)}
-.slab h2{font-size:clamp(28px,5vw,40px);margin:8px 0 10px}
+.slab h2{font-size:clamp(28px,5vw,40px);margin:8px 0 10px}.slab h2:empty{display:none}
 .slab p{margin:0;max-width:60ch;font-size:17px;color:var(--mut)}
 .slab .row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
 .slab textarea{margin-top:8px}.slab select{width:auto;background:var(--fill);border:0;border-radius:980px;min-height:34px}
@@ -99,6 +99,7 @@ table th{color:var(--mut);font-weight:500;font-size:14px}
 .reply{display:flex;gap:10px;align-items:flex-end;margin-top:12px}
 .reply textarea{min-height:48px;border-radius:24px;padding:12px 16px;resize:none}
 .reply .mic{width:52px;height:52px}
+.coachbox{background:var(--surf);border-radius:22px;padding:18px clamp(16px,3vw,24px);margin-bottom:14px}.cl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:end;margin-bottom:8px}.cl .bub{max-width:100%}
 @media (max-width:600px){.bar{grid-template-columns:6.5em minmax(0,1fr) 2.2em}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.read{font-size:19px}.top h1{font-size:20px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -119,6 +120,7 @@ table th{color:var(--mut);font-weight:500;font-size:14px}
   <p class="note" id="nomic" hidden>Live listening isn't available in this browser. Open this page in <strong>Chrome</strong>, <strong>Edge</strong> or <strong>Safari</strong>. On a phone, use “Type or use your keyboard mic” under the mic button: tap the mic on your phone keyboard and speak.</p>
   <section id="boss" hidden></section>
   <section id="home"></section>
+  <section id="coach" class="coachbox" hidden aria-live="polite"></section>
   <section class="slab" id="slab" hidden>
     <div class="tag" id="stag"></div><h2 id="stitle"></h2><p id="sbody"></p><div id="extra"></div>
     <div id="freebox" hidden><label for="freein" style="font-weight:600">Describe the real situation</label><textarea id="freein" placeholder="e.g. Tomorrow I tell our CFO the migration slips three weeks because the vendor missed a milestone."></textarea></div>
@@ -260,14 +262,14 @@ function task(){
   if(mode==="jarg"){const j=JARG[idx.jarg];return{title:j[0],text:`Use "${j[0]}" naturally in a sentence or two from your own work. Meaning: ${j[1]}`,label:"Jargon",kind:"jarg",term:j}}
   return{title:meetQ?"Answer: "+meetQ:"My real meeting",text:($("freein").value.trim()||"(not described)")+(meetQ?` Question to answer: ${meetQ}`:""),label:"Real meeting",kind:"free"};
 }
-function render(){
+function render(){setTimeout(()=>{if(typeof coachIntro==="function")coachIntro()},0);
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===mode));
   renderStreak();
   const h=mode==="home",bm=mode==="boss";$("slab").hidden=$("recbox").hidden=h||bm;$("home").hidden=!h;$("boss").hidden=!bm;if(h||bm)$("rep").innerHTML="";if(h)return renderHome();if(bm){if(!B)renderBossPick();return}
   $("freebox").hidden=mode!=="free";$("prev").hidden=$("next").hidden=mode==="free"||!!drill;$("hear").hidden=$("slow").hidden=mode==="scen"||mode==="free";$("extra").innerHTML="";
   if(drill){$("stag").textContent="Your recurring problem words";$("stitle").textContent="Drill these words";$("sbody").textContent="Listen slowly first, then say it clearly.";$("extra").innerHTML=`<div class="read">${esc(drill)}</div><p style="margin-top:12px;font-size:15px"><span id="engst"></span></p>`;setTimeout(engStatus)}
   else if(mode==="read"){const r=READ[idx.read];const inC=READ.filter(x=>!cat||x[0]===cat);$("stag").innerHTML=`<select id="catsel" aria-label="Practice focus" style="min-height:36px;font-size:15px"><option value="">All topics (${READ.length})</option>${CATS.map(c=>`<option ${c===cat?"selected":""} value="${esc(c)}">${esc(c)} (${READ.filter(x=>x[0]===c).length})</option>`).join("")}</select> <span style="margin-left:6px">Sentence ${inC.indexOf(r)+1} of ${inC.length}</span>`;$("stitle").textContent="Read this out loud";$("sbody").textContent=AUD.ok?"Listen first if you like, then record. Every sound you make is checked against native English, plus your word stress, rhythm and intonation.":"Listen first if you like. Any word the listener gets wrong is a word a colleague might struggle with too.";$("extra").innerHTML=`<div class="read">${esc(r[1])}</div>${AUD.ok?`<p style="margin-top:12px;font-size:15px"><span id="engst"></span> ${ENG||engP?"":`<button id="engdl" style="min-height:36px;margin-left:6px">Download now</button>`}</p>`:""}`;engStatus();$("extra").insertAdjacentHTML("beforeend",`<p style="margin-top:6px;font-size:15px"><span id="vst"></span> <button id="vbtn" style="min-height:36px;margin-left:6px">Turn on natural voice</button></p>`);voiceStatus();$("vbtn").onclick=()=>loadVoice();$("catsel").onchange=e=>{cat=e.target.value;st("bf_cat",cat);if(cat&&READ[idx.read][0]!==cat)idx.read=READ.findIndex(x=>x[0]===cat);$("rep").innerHTML="";render()};if(st("bf_nat")&&!NAT)loadVoice();if($("engdl"))$("engdl").onclick=()=>{$("engdl").remove();loadEngine()};if(st("bf_eng")&&!ENG)loadEngine()}
-  else if(mode==="scen"){const s=SCEN[idx.scen];$("stag").textContent=`Scenario ${idx.scen+1} of ${SCEN.length} · ${s[0]}`;$("stitle").textContent=s[1];$("sbody").textContent=s[2]}
+  else if(mode==="scen"){const s=SCEN[idx.scen];$("stag").textContent=`Scenario ${idx.scen+1} of ${SCEN.length}: ${s[0]}`;$("stitle").textContent="";$("sbody").textContent="Answer Rachel out loud. Tap the mic below.".replace("Rachel",(COUNTER[s[0]]||["them"])[0])}
   else if(mode==="jarg"){const j=JARG[idx.jarg],m=(st("bf_jm")||{})[j[0]]||{};$("stag").textContent=`Term ${idx.jarg+1} of ${JARG.length}${m.q&&m.u?" · mastered":""}`;$("stitle").textContent=j[0];$("sbody").textContent="First pick the meaning, then say a sentence of your own using it like a senior colleague would.";renderQuiz(j)}
   else{$("stag").textContent="Rehearse what you actually have to say";$("stitle").textContent=meetQ?"Answer this question":"Your real meeting";$("sbody").textContent=meetQ?meetQ:"Describe it, then let Claude prep you with an opening and the tough questions, or just say your opening out loud.";
     $("extra").innerHTML=`<div class="row" style="margin-top:12px">${meetQ?`<button id="mback">Back to opening</button>`:""}<button id="prep">Prep me: opening and tough questions</button></div><div id="prepout"></div>`;
@@ -277,7 +279,7 @@ function renderQuiz(j){
   const others=JARG.filter(x=>x!==j).sort(()=>Math.random()-.5).slice(0,2).map(x=>x[1]),opts=[j[1],...others].sort(()=>Math.random()-.5);
   $("extra").innerHTML=`<div class="quiz" id="quiz">${opts.map(o=>`<button data-ok="${o===j[1]}">${esc(o)}</button>`).join("")}</div><div id="jinfo" hidden><dl><dt>Register</dt><dd>${esc(j[2])}</dd><dt>Examples</dt><dd>${j[5].map(x=>`<div>“${esc(x)}”</div>`).join("")}</dd></dl></div>`;
   $("quiz").querySelectorAll("button").forEach(b=>b.onclick=()=>{const ok=b.dataset.ok==="true";b.className=ok?"right":"wrong";
-    if(ok){$("quiz").querySelectorAll("button").forEach(x=>x.disabled=x!==b);$("jinfo").hidden=false;jm(j[0],"q")}});
+    if(ok){$("quiz").querySelectorAll("button").forEach(x=>x.disabled=x!==b);$("jinfo").hidden=false;jm(j[0],"q");coachSet([{p:ALEX,text:`Exactly. For example: “${j[3]}” Now you try. Tap the mic and use it in your own sentence.`}])}else{coachSet([{p:ALEX,text:"Not quite. Try another one."}])}});
 }
 function jm(term,k){const m=st("bf_jm")||{};m[term]=m[term]||{};m[term][k]=(m[term][k]||0)+1;st("bf_jm",m)}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.m));
@@ -296,7 +298,8 @@ function wireDict(){
 function tick(){const n=Date.now();if(!tFirst)tFirst=n;else if(n-tLast>1800)pauses++;tLast=n}
 function showLive(){$("live").textContent=(finals.map(f=>f.text).join(" ")+" "+interim).trim()}
 $("mic").onclick=()=>on?stop():start();
-function start(){
+function hush(){try{speechSynthesis.cancel()}catch(e){}try{player&&player.pause()}catch(e){}}
+function start(){hush();
   if(mode==="free"&&!$("freein").value.trim()){$("rep").innerHTML=`<p class="err">Describe the situation first.</p>`;return}
   if(task().scripted&&AUD.ok)return startAudio();
   if(!DICT&&!SR){$("typebox").open=true;$("typein").focus();return}
@@ -383,7 +386,7 @@ function analyse(){
     updScore(true);
   }
 }
-function updScore(first){
+function updScore(first){if(!first)setTimeout(coachReact,0);
   const n=last.words.length,k=Object.keys(last.fix).length;last.clar=Math.round(100*(n-k)/Math.max(n,1));
   last.miss=Object.entries(last.fix).map(([i,v])=>({said:v,heard:last.words[i]}));
   last.score=last.ai&&typeof last.ai.overall==="number"?Math.round(last.ai.overall):localScore();
@@ -414,6 +417,7 @@ function report(body){
   $("rep").scrollIntoView({behavior:"smooth",block:"start"});
   if(t.scripted)save();
   if(SAMPLE&&aiOK)coach();
+  coachReact();
 }
 function prompt(json){
   const {t,heard,S,miss}=last,intended=t.scripted?t.text:last.words.map((w,i)=>last.fix[i]||w).join(" ");
@@ -730,7 +734,7 @@ async function processAudio(x16,t){x16=trimSil(x16);
   const score=Math.round(100*okw/Math.max(wsum,1));
   last={x16,spans:spans(X),t,heard:H.map(h=>h.p).join(" "),S:{wpm,nf:0,fill:{},hedge:{},weak:[]},clar:score,score,typed:false,ph:true,
     miss:words.filter(w=>w.sc!=null&&w.sc<1).map(w=>({said:w.d,heard:w.ph.map(e=>e.h||"·").join("")})),iss,stressIss,rhythm,range,endMove,pz,words,F,first,lastV};
-  reportPh();save();
+  reportPh();save();coachReact();
 }
 const ACC_PAT=[
  ["Russian-speaker pattern",{"θ>s":2,"θ>t":2,"θ>f":1,"ð>z":2,"ð>d":2,"w>v":3,"ɹ>r":3,"ɹ>ɾ":3,"h>x":3,"ɪ>i":1,"æ>ɛ":2,"z>s":1,"d>t":1}],
@@ -923,7 +927,7 @@ function setMood(d){B.mood=Math.max(0,Math.min(100,B.mood+d));const m=B.mood,el=
 function addBub(cls,text){const d=document.createElement("div");d.className="bub "+cls;d.textContent=text;$("chat").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"nearest"})}
 async function bossSays(text){addBub("boss",text);B.log.push({who:"boss",text});const av=$("bav");av&&av.classList.add("talk");await bossVoice(text);av&&av.classList.remove("talk")}
 let bRec=null,bOn=false,bTxt="",bT0=0,bT1=0;
-function bossMic(){
+function bossMic(){hush();
   if(bOn){bOn=false;try{bRec.stop()}catch(e){}return}
   bTxt="";bT0=bT1=0;bOn=true;$("bmic").classList.add("on");$("blive").textContent="Listening… tap the mic when you've finished.";
   const run=()=>{bRec=new SR();bRec.lang=acc;bRec.continuous=true;bRec.interimResults=true;let fin="";
@@ -980,6 +984,54 @@ function endBoss(){
    <h3 style="font-size:20px;margin-top:18px">Tips for next time</h3><ul class="pl">${[D[0][1]<80?"<li>Lead with the answer in your first sentence, then the reason.</li>":"",D[1][1]<80?"<li>Cut “I think”, “maybe” and “just”. Say “I recommend” or “We will”.</li>":"",D[3][1]<80?"<li>Bring numbers, a cause, a plan with dates, and a clear ask.</li>":"",D[2][1]<80?"<li>Pause silently instead of saying “um”. Aim for 130 to 160 words a minute.</li>":""].join("")||"<li>Try a tougher boss next, or answer out loud instead of typing.</li>"}</ul>
    <div class="ctl"><button class="pri" id="bagain">Talk to ${esc(b.name.split(" ")[0])} again</button><button id="bother">Choose another boss</button></div></section>`;
   $("bagain").onclick=()=>startBoss(b);$("bother").onclick=()=>{B=null;renderBossPick()};B=null;scrollTo({top:0,behavior:"smooth"});
+}
+// ================= Conversational coach across every section =================
+const MAYA={n:"Maya",r:"Your speech coach",col:"linear-gradient(135deg,#0a84ff,#64d2ff)",voice:"af_heart",gb:0};
+const ALEX={n:"Alex",r:"Your colleague",col:"linear-gradient(135deg,#bf5af2,#5e5ce6)",voice:"am_michael",gb:0};
+const SCENE={Executive:"You're opening the leadership meeting. Everyone is waiting for you.",Finance:"You're walking the CFO through the numbers.",Strategy:"We're at the strategy offsite and it's your turn.",Meetings:"We're in the weekly project meeting.",Negotiation:"You're across the table from a supplier.",Feedback:"You're in a one-to-one with someone on your team.",Stakeholders:"Another department is pushing you hard.",Presenting:"You're presenting at the quarterly review.",Ownership:"Something went wrong, and you're owning it.",Data:"You're taking the team through the dashboard.",Board:"A board member has asked you a question.",Interview:"You're in a final-round interview.","Small talk":"You're at the coffee machine with a director.",Intonation:"Let's work on your melody. Make it rise and fall like a native speaker.","Word stress":"Word stress drill. Hit the strong syllable hard.","TH sounds":"TH drill. Tongue between your teeth for every TH.","V and W":"V and W drill. Teeth on lip for V, round lips for W.","R and L":"R and L drill. Don't let the tongue touch for R.","Short vowels":"Short vowel drill. Keep them quick and relaxed.","Long vs short":"Long versus short vowels. Feel the difference.","Final consonants":"Don't swallow the endings. Every final sound counts.",Linking:"Linking drill. Let the words flow into each other.",Stakeholders2:""};
+const COUNTER={"Pushing back":["Rachel","Your VP","I need this moved up. Can you make it happen?"],"Bad news":["Tom","Steering committee chair","So, where are we? Give it to me straight."],"Small talk":["Elena","CEO","So, what are you working on these days?"],Negotiation:["Mark","Supplier","Those are our new terms. What do you think?"],Feedback:["Priya","Your colleague","You wanted to talk to me about something?"],Meetings:["Greg","Colleague","…and another thing about the timeline, I really think—"],Pitching:["Laura","Director","You've got 45 seconds. Go."],Ambiguity:["Henry","Board member","Can you explain exactly how that number was calculated?"],Stakeholders:["Sam","Head of Sales","We need this by Friday. Can you do it?"],Conflict:["Nina","Director","I completely disagree with what he just said."],Interview:["Claire","Interviewer","Tell me about a time you failed."],Updates:["Robert","Your manager","Quick update, please. Where are we?"],Investor:["Fiona","Investor","Why did you miss guidance this quarter?"],Layoffs:["Ben","Team member","What does this restructure mean for us?"],Promotion:["James","Your manager","Why do you think you're ready for the next level?"],Client:["Olivia","Client","Honestly, we're thinking of moving to another provider."],"Town hall":["Kevin","Employee","Why were bonuses cut when the company grew?"],Decision:["Diana","CEO","What do you need from us today?"],Leadership:["Your team","Team","So, what's the plan?"],Presenting:["Audience","Leadership team","Over to you."],Networking:["Marco","Industry contact","So, what do you do?"],Career:["Your manager","Manager","What did you want to talk about?"],Crisis:["Leadership team","Executives","What happened, and what are we doing about it?"],Strategy:["Executive team","Executives","Convince us."]};
+let coachVoiceOn=st("bf_cv")!==false;
+function avHTML(p,big){return `<span class="av" style="background:${p.col};${big?"":"width:44px;height:44px;font-size:16px"}">${esc(p.n.replace(/^Your /,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span>`}
+function coachSet(lines){ // lines: [{p:person,text,speak}]
+  const el=$("coach");if(!el)return;el.hidden=false;
+  el.innerHTML=lines.map(l=>`<div class="cl">${avHTML(l.p)}<div><div class="hint" style="margin:0 0 3px 4px">${esc(l.p.n)}${l.p.r?`, ${esc(l.p.r)}`:""}</div><div class="bub boss">${esc(l.text)}</div></div></div>`).join("")+
+   `<div class="ctl" style="margin-top:6px"><button id="creplay" style="min-height:34px;font-size:14px">Play again</button><button id="cmute" style="min-height:34px;font-size:14px">${coachVoiceOn?"Mute voice":"Turn voice on"}</button></div>`;
+  const say=()=>{const L=lines.filter(l=>l.speak!==false);(async()=>{for(const l of L){await new Promise(r=>{B_=l.p;bossVoiceP(l.text,l.p).then(r,r)})}})()};
+  $("creplay").onclick=say;$("cmute").onclick=()=>{coachVoiceOn=!coachVoiceOn;st("bf_cv",coachVoiceOn);$("cmute").textContent=coachVoiceOn?"Mute voice":"Turn voice on";if(!coachVoiceOn){try{speechSynthesis.cancel();player&&player.pause()}catch(e){}}};
+  if(coachVoiceOn)say();
+}
+let B_=null;
+function bossVoiceP(text,p){if(typeof NAT!=="undefined"&&NAT)return nativeAudio(text,false,p.voice).then(a=>play(a.x,a.sr)).catch(()=>sayBrowser(text,p));return sayBrowser(text,p)}
+function coachIntro(){
+  const el=$("coach");if(!el)return;
+  if(mode==="home"||mode==="boss"){el.hidden=true;return}
+  if($("rep").innerHTML.trim())return;
+  if(drill)return coachSet([{p:MAYA,text:"These are the words that keep tripping you up. Listen first, then say them slowly and clearly."}]);
+  if(mode==="read"){const r=READ[idx.read];return coachSet([{p:MAYA,text:(SCENE[r[0]]||"Let's practise this line.")+" Say it like you mean it."}])}
+  if(mode==="scen"){const s=SCEN[idx.scen],c=COUNTER[s[0]]||["Your colleague","Colleague","Go ahead."],cp={n:c[0],r:c[1],col:"linear-gradient(135deg,#ff9f0a,#ff375f)",voice:/^(Rachel|Elena|Priya|Laura|Nina|Claire|Fiona|Olivia|Diana|Audience)$/.test(c[0])?"af_bella":"am_adam",gb:0};
+    return coachSet([{p:MAYA,text:s[1]+". "+s[2]},{p:cp,text:c[2]}])}
+  if(mode==="jarg"){const j=JARG[idx.jarg];return coachSet([{p:ALEX,text:`Quick one. Have you heard people say “${j[0]}”? Pick what it means, then use it in a sentence about your own work.`}])}
+  if(mode==="free")return coachSet([{p:MAYA,text:meetQ?`Here's a tough one they might ask: ${meetQ} Answer it out loud.`:"Tell me about a real meeting you have coming up. Then say your opening out loud and I'll coach you."}]);
+}
+function coachReact(){
+  const L=last;if(!L||!$("coach"))return;const s=L.score;let t;
+  const good=s>=90?"Excellent.":s>=80?"Nice work.":s>=65?"Not bad.":"Let's work on this.";
+  if(L.ph){const by={};(L.iss||[]).forEach(i=>by[i.exp]=(by[i.exp]||0)+1);const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+    if(!top)t=`${good} Every sound was native-like. Let's try a harder one.`;
+    else{const sd=SND[top[0]]||[top[0],""],ex=(L.iss.find(i=>i.exp===top[0])||{}),w=ex.w!=null&&L.words[ex.w]?L.words[ex.w].d.replace(/[^\w'’-]/g,""):"";
+      t=`${good} Your score is ${s}. The main thing I heard: ${sd[0]}${w?` in “${w}”`:""}. ${sd[1]} Tap Try again and say it once more.`}
+    if(L.stressIss&&L.stressIss.length)t+=` Also watch the stress in “${L.stressIss[0].d.replace(/[^\w'’-]/g,"")}”.`;
+    if(L.rhythm!=null&&L.rhythm<1.35)t+=" And make the strong syllables longer, the weak ones shorter.";}
+  else{const S=L.S||{},bits=[];
+    if(L.t.kind==="jarg")bits.push(L.jused?`You used “${L.t.term[0]}” naturally.`:`I didn't hear “${L.t.term[0]}”. Try again and work it in.`);
+    if(S.nf>=2)bits.push(`You said “${Object.keys(S.fill||{})[0]}” ${S.nf} times. Pause silently instead.`);
+    if(S.nh>=2)bits.push(`Drop the hedging, like “${Object.keys(S.hedge||{})[0]}”. Sound sure.`);
+    if(S.wpm&&S.wpm>175)bits.push("Slow down a little so your key points land.");
+    if(S.wpm&&S.wpm<105)bits.push("Pick up the pace a little.");
+    if(S.weak&&S.weak.length)bits.push(`Swap “${S.weak[0]}” for a stronger word.`);
+    if(!bits.length)bits.push("Clear, confident and well paced.");
+    t=`${good} ${bits.slice(0,3).join(" ")}`}
+  coachSet([{p:L.t.kind==="jarg"?ALEX:MAYA,text:t}]);
 }
 // Testing aid: analyse a recording from a URL against a known sentence
 window.__bfTest=async(url,text)=>{const buf=await (await fetch(url)).arrayBuffer(),ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,16000,16000),ab=await ac.decodeAudioData(buf);
