@@ -218,6 +218,20 @@ body.incall{overflow:hidden}
 }
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#boot{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--bg);padding:24px}
+#boot .bx{width:min(420px,100%);text-align:center}
+#boot h1{font-size:28px;letter-spacing:-.02em;margin:0 0 6px}
+#boot .sub{color:var(--mut);margin:0 0 28px;font-size:15px}
+#boot .cast{display:flex;justify-content:center;margin:0 0 26px}
+#boot .cast img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 22%;border:3px solid var(--bg);margin-left:-12px;background:var(--surf)}
+#boot .cast img:first-child{margin-left:0}
+#boot .track{height:8px;border-radius:8px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+#boot .fill{height:100%;width:0;background:var(--acc);border-radius:8px;transition:width .3s ease}
+#boot .st{margin:12px 0 0;font-size:15px;min-height:1.5em}
+#boot .bnote{margin:6px 0 0;color:var(--mut);font-size:13px}
+#boot .act{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+#boot .act[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){#boot .fill{transition:none}}
 </style></head><body>
 <div class="bar-top"><div class="wrap">
   <header class="top"><h1>Boardroom English</h1>
@@ -417,7 +431,7 @@ function wireDict(){
 function tick(){const n=Date.now();if(!tFirst)tFirst=n;else if(n-tLast>1800)pauses++;tLast=n}
 function showLive(){$("live").textContent=(finals.map(f=>f.text).join(" ")+" "+interim).trim()}
 $("mic").onclick=()=>on?stop():start();
-let SAYGEN=0;function hush(){SAYGEN++;try{cancelAnimationFrame(mouthRAF)}catch(e){}try{PTS.forEach(q=>{q.o=0});document.querySelectorAll(".speaking").forEach(x=>x.classList.remove("speaking"))}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{typeof stop3D==="function"&&stop3D()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{player&&player.pause()}catch(e){}}
+let SAYGEN=0,BOOTED=!!(window.__QA||(window.claude&&window.claude.use));function hush(){SAYGEN++;try{cancelAnimationFrame(mouthRAF)}catch(e){}try{PTS.forEach(q=>{q.o=0});document.querySelectorAll(".speaking").forEach(x=>x.classList.remove("speaking"))}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{typeof stop3D==="function"&&stop3D()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{player&&player.pause()}catch(e){}}
 function start(){hush();
   if(mode==="free"&&!$("freein").value.trim()){$("rep").innerHTML=`<p class="err">Describe the situation first.</p>`;return}
   if(task().scripted&&AUD.ok)return startAudio();
@@ -1024,7 +1038,7 @@ function bossVoice(text){const b=B&&B.b;if(!b)return Promise.resolve();
 function isFem(b){b=b||{};return b.voice?/^[ab]f_/.test(b.voice):/^(Rachel|Elena|Priya|Laura|Nina|Claire|Fiona|Olivia|Diana|Maya|Sophie|Margaret|Sarah|Anna|Emma|Julia|Grace|Hannah|Chloe|Mia|Lisa|Kate|Amy|Zoe)\b/.test(b.n||"")}
 function claudeVoice(b){return isFem(b)?(b.n==="Maya"?"airy":"glassy"):(b.n==="Alex"?"rounded":"buttery")}
 function sayBrowser(text,b){if(TTS&&!NAT)return TTS.speak(text,{language:"en",voice:claudeVoice(b)}).catch(()=>sayBrowser0(text,b));return sayBrowser0(text,b)}
-function sayBrowser0(text,b){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=b.gb?"en-GB":"en-US";const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-")===u.lang);const F=/female|woman|samantha|karen|victoria|zira|susan|serena|moira|tessa|fiona|ava|allison|joanna|aria|jenny|sonia|libby|emma|kate|martha|nicky|siri.*female|amy|salli|kimberly|ivy|kendra|catherine|hazel|heera|natasha|michelle|ana\b/i,M=/\bmale|\bman\b|daniel|alex\b|fred|david|mark|guy|ryan|tom\b|aaron|arthur|george|james|oliver|rishi|lee\b|eddy|reed|rocco|ralph|bruce|junior|matthew|joey|justin|brian|christopher|eric|roger|steffan|andrew|thomas|william/i,fem=isFem(b);const gm=v=>{const f=F.test(v.name)&&!/\bmale/i.test(v.name.replace(/female/i,"")),m=M.test(v.name.replace(/female/i,""));return fem?(f?20:m?-20:0):(m?20:f?-20:0)};const rk=v=>gm(v)+(/Natural|Neural|Online/i.test(v.name)?6:/Google/i.test(v.name)?5:/Premium|Enhanced/i.test(v.name)?4:1);vs.sort((x,y)=>rk(y)-rk(x));if(vs[0])u.voice=vs[0];u.rate=1;u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,text.length*90+1500)}catch(e){res()}})}
+function sayBrowser0(text,b){return new Promise(res=>{if(!BOOTED)return res();try{const u=new SpeechSynthesisUtterance(text);u.lang=b.gb?"en-GB":"en-US";const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-")===u.lang);const F=/female|woman|samantha|karen|victoria|zira|susan|serena|moira|tessa|fiona|ava|allison|joanna|aria|jenny|sonia|libby|emma|kate|martha|nicky|siri.*female|amy|salli|kimberly|ivy|kendra|catherine|hazel|heera|natasha|michelle|ana\b/i,M=/\bmale|\bman\b|daniel|alex\b|fred|david|mark|guy|ryan|tom\b|aaron|arthur|george|james|oliver|rishi|lee\b|eddy|reed|rocco|ralph|bruce|junior|matthew|joey|justin|brian|christopher|eric|roger|steffan|andrew|thomas|william/i,fem=isFem(b);const gm=v=>{const f=F.test(v.name)&&!/\bmale/i.test(v.name.replace(/female/i,"")),m=M.test(v.name.replace(/female/i,""));return fem?(f?20:m?-20:0):(m?20:f?-20:0)};const rk=v=>gm(v)+(/Natural|Neural|Online/i.test(v.name)?6:/Google/i.test(v.name)?5:/Premium|Enhanced/i.test(v.name)?4:1);vs.sort((x,y)=>rk(y)-rk(x));if(vs[0])u.voice=vs[0];u.rate=1;u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,text.length*90+1500)}catch(e){res()}})}
 function renderBossPick(){
   const h=(st("bf_hist")||[]).filter(x=>x.k==="boss");
   $("boss").innerHTML=`<section class="slab"><div class="tag">Role-play</div><h2>Talk to your boss</h2><p>A video call with your boss. They talk to you, push back when your answer is vague, and score you at the end on clarity, confidence, fluency and substance.</p>
@@ -1264,6 +1278,7 @@ function envOf(x,sr){const hop=Math.round(sr/60),n=Math.ceil(x.length/hop),e=new
   let y=0;for(let k=0;k<n;k++){let v=Math.pow(Math.min(1,e[k]/(mx*.8)),.7);v=v<.08?0:v;y+=(v-y)*(v>y?.5:.25);e[k]=y}return e}
 // speak as a person, moving the mouth of every face in `roots`
 function speakAs(p,text,roots){
+  if(!BOOTED)return Promise.resolve();
   roots=(roots||[]).filter(Boolean);cancelAnimationFrame(mouthRAF);const g=SAYGEN;const tk=r=>roots.forEach(x=>x.classList.toggle("speaking",r));
   const h3=h3For(roots,p);if(h3)return speak3D(h3,p,text,roots,tk);
   if(typeof NAT!=="undefined"&&NAT){return nativeAudio(text,false,p.voice).then(a=>{if(g!==SAYGEN)return;const env=envOf(a.x,a.sr);const pr=play(a.x,a.sr);tk(1);const loop=()=>{const t=player?player.currentTime:0,o=env[Math.min(env.length-1,Math.floor(t*60))]||0;roots.forEach(r=>setMouth(r,o));if(player&&!player.paused&&!player.ended)mouthRAF=requestAnimationFrame(loop)};mouthRAF=requestAnimationFrame(loop);return pr.then(()=>{cancelAnimationFrame(mouthRAF);roots.forEach(r=>setMouth(r,0));tk(0)})}).catch(()=>g===SAYGEN&&browserTalk(p,text,roots,tk))}
@@ -1368,6 +1383,38 @@ window.__bfTest=async(url,text)=>{const buf=await (await fetch(url)).arrayBuffer
 setTimeout(()=>{if(st("bf_eng"))loadEngine();if(st("bf_nat"))loadVoice()},1200);
 if(cat&&!CATS.includes(cat))cat="";if(cat)idx.read=READ.findIndex(x=>x[0]===cat);
 render();
+
+// ---------- start-up: download everything before the app opens ----------
+function boot(){
+  if(BOOTED)return;
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  const seen=!!st("bf_ready"),faces=["maya","alex","sophie","david","margaret","james"].filter(k=>CAST2[k]);
+  const el=document.createElement("div");el.id="boot";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Loading Boardroom English");
+  el.innerHTML=`<div class="bx"><div class="cast">${faces.map(k=>`<img src="${CAST2[k].src}" alt="">`).join("")}</div><h1>Boardroom English</h1><p class="sub">${seen?"Getting your coaches ready.":"Setting up your coaches and the sound checker."}</p>
+  <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill"></div></div><p class="st" aria-live="polite">Starting…</p>
+  <p class="bnote">${seen?"Loading from this device.":"One-time download of about 400 MB. Use Wi-Fi if you can. Next time it opens in seconds."}</p>
+  <div class="act" hidden><button class="pri" id="bootretry">Try again</button><button id="bootskip">Open without the natural voice</button></div></div>`;
+  document.body.appendChild(el);document.documentElement.style.overflow="hidden";
+  const fill=el.querySelector(".fill"),bar=el.querySelector(".track"),stx=el.querySelector(".st"),act=el.querySelector(".act");
+  let pics=0,warm=0,vOK=0,eOK=0,shown=0;const EST=390*1048576;
+  const draw=()=>{const fs=Object.values(engProg),L=fs.reduce((a,f)=>a+(f.loaded||0),0),T=fs.reduce((a,f)=>a+(f.total||0),0);
+    const dl=vOK&&eOK?1:Math.min(.99,L/Math.max(T,seen?T||1:EST));let p=.04*pics/faces.length+.86*dl+.1*warm;p=Math.max(shown,Math.min(1,p));shown=p;
+    fill.style.width=(p*100).toFixed(1)+"%";bar.setAttribute("aria-valuenow",Math.round(p*100));
+    if(act.hidden)stx.textContent=dl<1?(T&&!seen?`Downloading… ${Math.round(L/1048576)} of ${Math.round(Math.max(T,L)/1048576)} MB`:"Loading…"):warm<1?"Warming up the voices…":"Ready";};
+  const tick=setInterval(draw,250);
+  const finish=()=>{clearInterval(tick);BOOTED=true;st("bf_ready",1);fill.style.width="100%";stx.textContent="Ready";document.documentElement.style.overflow="";
+    setTimeout(()=>{el.remove();render()},250)};
+  const run=()=>{act.hidden=true;stx.textContent="Starting…";
+    const P=faces.map(k=>ptLoad(CAST2[k].src).then(()=>{pics++}).catch(()=>{pics++}));
+    const v=loadVoice().then(()=>{vOK=1}),e=loadEngine().then(()=>{eOK=1});
+    Promise.all([v,e,...P]).then(async()=>{const vs=[...new Set([natVoice(),"af_heart","am_puck","bf_emma"])];
+      for(const vo of vs){try{await wcall("say",{text:"Hi.",voice:vo,speed:1})}catch(x){}warm+=1/vs.length}warm=1;draw();finish()})
+    .catch(err=>{console.error(err);act.hidden=false;stx.textContent="The download stopped. Check your connection and tap Try again."});};
+  el.querySelector("#bootretry").onclick=run;
+  el.querySelector("#bootskip").onclick=()=>{try{loadVoice()}catch(x){}finish()};
+  run();
+}
+boot();
 }
 </script>
 </body></html>
