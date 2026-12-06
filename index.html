@@ -101,6 +101,88 @@ table th{color:var(--mut);font-weight:500;font-size:14px}
 .reply .mic{width:52px;height:52px}
 .coachbox{background:var(--surf);border-radius:22px;padding:18px clamp(16px,3vw,24px);margin-bottom:14px}.cl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:end;margin-bottom:8px}.cl .bub{max-width:100%}
 @media (max-width:600px){.bar{grid-template-columns:6.5em minmax(0,1fr) 2.2em}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.read{font-size:19px}.top h1{font-size:20px}}
+.lite #engst,.lite #vst,.lite #vbtn,.lite #engbtn{display:none!important}
+.mcall{position:relative;height:clamp(250px,40vh,380px);border-radius:20px;overflow:hidden;background:#2a2f38;color:#f5f5f7}
+.mcall .who{width:auto;height:90%;aspect-ratio:200/220}
+.mtop{position:absolute;left:12px;top:10px;display:flex;align-items:center;gap:8px;font-size:13px;background:rgba(0,0,0,.45);border-radius:8px;padding:4px 8px}
+.mtiles{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
+.mtile{position:relative;width:clamp(64px,16vw,96px);aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#dfe7f1,#c9d5e3);border:2px solid transparent;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.mtile .face{height:100%;width:auto;margin:0 auto}.mtile span{position:absolute;left:4px;bottom:4px;font-size:11px;background:rgba(0,0,0,.55);color:#fff;border-radius:5px;padding:0 5px}
+.mtile.mself{background:#1c1c1e}.mtile.mself .mini{left:4px}
+.mtile.speaking,.mtile.active{border-color:#30d158}
+.mcall .who.speaking~.nametag .spk,.mcall .who.active~.nametag .spk{background:#30d158}
+.mcap{margin:10px 0 0;background:#1c1c1e;color:#f5f5f7;border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.45}.mcap b{color:#64d2ff;font-weight:600}
+.mtr{margin-top:6px;font-size:14px;color:var(--mut)}.mtr p{margin:4px 0}
+/* faces */
+.face{display:block;width:100%;height:100%}.face .eyes{transform-origin:100px 94px;transition:transform .08s}
+.avf{width:48px;height:48px;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#dfe7f1,#c9d5e3);flex:none;display:block}
+.avf.speaking{box-shadow:0 0 0 3px var(--acc)}
+.bcard .avf{width:64px;height:64px}
+/* call room */
+body.incall{overflow:hidden}
+.call{position:fixed;inset:0;z-index:50;background:#0d0d0f;color:#f5f5f7;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.call-top{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:14px;color:#c7c7cc}
+.call-top .ctitle{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f5f5f7;font-weight:500}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:#30d158}
+.call .mood{background:rgba(255,255,255,.1);color:#e5e5ea}
+.stagev{position:relative;flex:1;margin:0 12px;border-radius:22px;overflow:hidden;min-height:0;background:#2a2f38}
+.office{position:absolute;inset:0;background:linear-gradient(180deg,#3d4656 0%,#2b313b 62%,#22262e 62%,#1d2027 100%)}
+.office .win{position:absolute;left:8%;top:10%;width:30%;height:42%;border-radius:8px;background:linear-gradient(160deg,#9cc3e6,#5d86b3);box-shadow:inset 0 0 0 6px #4a5466;opacity:.85}
+.office .win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;background:#4a5466}
+.office .shelf{position:absolute;right:8%;top:22%;width:24%;height:8px;background:#59606d;box-shadow:0 -22px 0 -2px #7b6a55,30px -18px 0 -1px #476b5a}
+.office .plant{position:absolute;right:12%;bottom:38%;width:34px;height:60px;background:radial-gradient(circle at 50% 30%,#3f8f5f 40%,transparent 42%),radial-gradient(circle at 30% 55%,#357a52 30%,transparent 32%),radial-gradient(circle at 70% 55%,#2f6d49 30%,transparent 32%)}
+.who{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(78%,58vh);aspect-ratio:200/220;filter:drop-shadow(0 20px 30px rgba(0,0,0,.35))}
+.who.speaking{}
+.nametag{position:absolute;left:14px;bottom:14px;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);border-radius:10px;padding:6px 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+.spk{width:10px;height:10px;border-radius:50%;background:#636366}.who.speaking~.nametag .spk{background:#30d158;box-shadow:0 0 0 4px rgba(48,209,88,.3)}
+.cap{margin:10px auto 0;width:min(calc(100% - 24px),680px);background:#1c1c1e;border-radius:14px;padding:10px 14px;font-size:17px;line-height:1.4;text-align:center;max-height:7.2em;overflow:auto;flex:none}
+.cap:empty{display:none}
+.self{position:absolute;right:12px;top:12px;width:clamp(96px,24vw,180px);aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#1c1c1e;box-shadow:0 8px 24px rgba(0,0,0,.4);border:2px solid transparent;transition:border-color .2s}
+.self video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}.self.live video{display:block}
+.selfini{position:absolute;inset:0;display:grid;place-items:center;color:#8e8e93;font-size:15px}.self.live .selfini{display:none}
+.selftag{position:absolute;left:8px;bottom:6px;font-size:12px;background:rgba(0,0,0,.5);border-radius:6px;padding:1px 6px}
+.self.talking{border-color:#30d158}
+.connecting{position:absolute;inset:0;background:#15171c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.connecting .ring{width:120px;height:120px;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#dfe7f1,#c9d5e3);animation:ringp 1.6s infinite}
+@keyframes ringp{50%{box-shadow:0 0 0 18px rgba(10,132,255,.18)}}
+.connecting b{font-size:22px;font-weight:600}.connecting span{color:#aeaeb2;font-size:14px}
+.connecting button{margin-top:10px;visibility:hidden;background:rgba(255,255,255,.12);color:#fff}
+.drawer{margin:10px 12px 0;background:#1c1c1e;border-radius:18px;padding:10px;max-height:38vh;display:flex;flex-direction:column}
+.drawer .chat{overflow-y:auto;margin:0 0 8px;flex:1}.drawer .bub.boss{background:#2c2c2e;color:#f5f5f7}.drawer .bub.note2{color:#aeaeb2}
+.drawer textarea{background:#2c2c2e;border-color:#3a3a3c;color:#fff;min-height:44px}
+.live2{margin:8px 16px 0;min-height:1.4em;color:#aeaeb2;font-size:15px;text-align:center}
+.ctrls{display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,18px);padding:12px 12px 16px}
+.cb{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;color:#f5f5f7;padding:0;min-height:0;font-size:12px;font-weight:500}
+.cb svg{width:52px;height:52px;padding:14px;border-radius:50%;background:rgba(255,255,255,.14)}
+.cb.big svg{width:68px;height:68px;padding:18px;background:var(--acc)}
+.cb.big.on svg{background:#ff453a;animation:pulse 1.4s infinite}
+.cb.off svg{background:#fff;color:#1c1c1e}.cb.on svg{background:#fff;color:#1c1c1e}
+.cb.end svg{background:#ff3b30}
+.cb:focus-visible{outline:none}.cb:focus-visible svg{outline:3px solid #64d2ff;outline-offset:2px}
+@media (min-width:900px){.call{inset:24px;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.5)}}
+/* phone: bottom tab bar */
+.tabs button .ti{display:none}
+@media (max-width:700px){
+ .bar-top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+ .bar-top .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-radius:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surf) 86%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line);gap:0;overflow:visible}
+ .bar-top .tabs button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:4px 2px;font-size:11px;border-radius:10px;background:none;box-shadow:none;color:var(--mut)}
+ .bar-top .tabs button[aria-selected=true]{background:none;box-shadow:none;color:var(--acc)}
+ .tabs button .ti{display:block;width:24px;height:24px}
+ main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ body.incall .bar-top .tabs{display:none}
+ .top{padding:10px 0}.slab{border-radius:18px}.read{font-size:19px;padding:14px 16px}
+ #recbox{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);margin:0 calc(-1 * max(4vw,16px));padding:6px max(4vw,16px) 8px;z-index:4}
+ .rec{margin:0;flex-wrap:nowrap;gap:14px}
+ #recbox .mic{width:64px;height:64px;flex:none}
+ #recbox .hint{font-size:13px}
+ #recbox #live:empty{display:none}
+ #recbox .type{font-size:14px;margin-top:2px}
+ .ctl button,.slab .row button{flex:1 1 auto}
+ .score{grid-template-columns:1fr;text-align:center;gap:6px}
+ .who{width:min(88%,44vh)}
+ .cap{font-size:15px;max-height:6em}
+}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="bar-top"><div class="wrap">
@@ -108,12 +190,12 @@ table th{color:var(--mut);font-weight:500;font-size:14px}
     <div class="r"><span class="streak" id="streak"></span><select id="acc" aria-label="Accent" style="width:auto"><option value="en-US">American</option><option value="en-GB">British</option></select></div></header>
 
   <div class="tabs" role="tablist">
-    <button data-m="home" aria-selected="true">Today</button>
-    <button data-m="read" aria-selected="false">Accent check</button>
-    <button data-m="scen" aria-selected="false">Exec scenarios</button>
-    <button data-m="jarg" aria-selected="false">Jargon</button>
-    <button data-m="boss" aria-selected="false">Boss</button>
-    <button data-m="free" aria-selected="false">My meeting</button>
+    <button data-m="home" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Today</button>
+    <button data-m="read" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg>Accent</button>
+    <button data-m="scen" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Scenarios</button>
+    <button data-m="jarg" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h4"/></svg>Jargon</button>
+    <button data-m="boss" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3"/></svg>Boss call</button>
+    <button data-m="free" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/></svg>Meeting</button>
   </div>
 </div></div>
 <main class="wrap">
@@ -290,15 +372,18 @@ const hearText=()=>drill||(mode==="read"?READ[idx.read][1]:`${JARG[idx.jarg][0]}
 $("hear").onclick=()=>speak(hearText());$("slow").onclick=()=>speak(hearText(),true);
 
 // ---------- Recording ----------
+let bD=null;
 function wireDict(){
-  DICT.onPartial(({text})=>{tick();interim=text;showLive()});
-  DICT.onFinal(({text})=>{tick();interim="";if(text&&text.trim())finals.push({text:text.trim(),conf:0,alts:[text.trim()]});showLive()});
-  DICT.onState(({state,reason})=>{if(state==="idle"&&on){on=false;finish()}else if(state==="idle"&&reason&&reason!=="stopped"&&reason!=="viewer_stopped"&&!finals.length)finish()});
+  DICT.onPartial(({text})=>{if(bD){const n=Date.now();if(!bT0)bT0=n;bT1=n;bD.i=text;$("blive").textContent=(bD.f+" "+text).trim()}});
+  DICT.onFinal(({text})=>{if(bD&&text){bD.f=(bD.f+" "+text).trim();bD.i="";$("blive").textContent=bD.f}});
+  DICT.onPartial(({text})=>{if(bD)return;tick();interim=text;showLive()});
+  DICT.onFinal(({text})=>{if(bD)return;tick();interim="";if(text&&text.trim())finals.push({text:text.trim(),conf:0,alts:[text.trim()]});showLive()});
+  DICT.onState(({state,reason})=>{if(bD)return;if(state==="idle"&&on){on=false;finish()}else if(state==="idle"&&reason&&reason!=="stopped"&&reason!=="viewer_stopped"&&!finals.length)finish()});
 }
 function tick(){const n=Date.now();if(!tFirst)tFirst=n;else if(n-tLast>1800)pauses++;tLast=n}
 function showLive(){$("live").textContent=(finals.map(f=>f.text).join(" ")+" "+interim).trim()}
 $("mic").onclick=()=>on?stop():start();
-function hush(){try{speechSynthesis.cancel()}catch(e){}try{player&&player.pause()}catch(e){}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{player&&player.pause()}catch(e){}}
 function start(){hush();
   if(mode==="free"&&!$("freein").value.trim()){$("rep").innerHTML=`<p class="err">Describe the situation first.</p>`;return}
   if(task().scripted&&AUD.ok)return startAudio();
@@ -530,7 +615,8 @@ function renderHome(){
 }
 // ================= Sound-level accent engine (runs on the device) =================
 const MODEL="onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX",TFJS="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2",CMU="https://cdn.jsdelivr.net/npm/cmu-pronouncing-dictionary@3.0.0/index.js";
-const AUD={ok:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&(window.AudioContext||window.webkitAudioContext))};
+const LITE=!!(window.claude&&window.claude.use);if(LITE)document.documentElement.classList.add("lite");
+const AUD={ok:!LITE&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&(window.AudioContext||window.webkitAudioContext))};
 const ARP={AA:"ɑ",AE:"æ",AH:"ʌ",AO:"ɑ",AW:"aʊ",AY:"aɪ",EH:"ɛ",ER:"ɜ",EY:"eɪ",IH:"ɪ",IY:"i",OW:"oʊ",OY:"ɔɪ",UH:"ʊ",UW:"u",B:"b",CH:"tʃ",D:"d",DH:"ð",F:"f",G:"g",HH:"h",JH:"dʒ",K:"k",L:"l",M:"m",N:"n",NG:"ŋ",P:"p",R:"ɹ",S:"s",SH:"ʃ",T:"t",TH:"θ",V:"v",W:"w",Y:"j",Z:"z",ZH:"ʒ"};
 const VW=new Set(["i","ɪ","eɪ","ɛ","æ","ɑ","ʌ","ə","ʊ","u","oʊ","aɪ","aʊ","ɔɪ","ɜ","e","o","a","y","ø","œ","ɨ","ɯ","ɤ"]);
 const MTAB={"ɡ":"g","ɐ":"ə","ᵻ":"ɪ","ɚ":"ɜ","ɝ":"ɜ","ɒ":"ɑ","ɔ":"ɑ","əʊ":"oʊ","o":"oʊ","e":"ɛ","ɫ":"l","ɑ̃":"ɑ","ɔ̃":"ɑ","ɛ̃":"ɛ","ʌ̃":"ʌ","ɹ̩":"ɜ","ɾ̃":"ɾ","ʍ":"w","ɬ":"l","ɕ":"ʃ","ʂ":"ʃ","ʐ":"ʒ","ç":"h","ɣ":"g","β":"v","ɦ":"h","ʋ":"v","ɻ":"ɹ"};
@@ -567,26 +653,50 @@ t:["T","Tongue tip on the ridge behind the top teeth, short burst of air.",["tim
 n:["N","Tongue tip on the ridge behind the top teeth.",["thin / thing"]],m:["M","Lips together, hum.",["some / sun"]],k:["K","Back of the tongue, strong burst.",["back / bag"]],p:["P","Lips together, puff of air.",["pat / bat"]],f:["F","Top teeth on the lower lip, no voice.",["free / three","fan / van"]],j:["Y as in “yes”","Tongue high and forward, glide.",["yes / jess","use / ooze"]]};
 const IPA_SHOW=x=>x==="ɑ"?"ɑː":x==="i"?"iː":x==="u"?"uː":x==="ɜ"?"ɜː":x;
 let ENG=null,engP=null,engProg={};
-function engStatus(){const el=$("engst");if(!el)return;if(ENG){el.textContent="Sound checker ready on this device.";return}
-  const fs=Object.values(engProg),L=fs.reduce((a,f)=>a+(f.loaded||0),0),T=fs.reduce((a,f)=>a+(f.total||0),0);
+function engStatus(){const el=$("engst");if(!el)return;if(ENG){el.textContent=`Sound checker ready${ENG.dev==="webgpu"?" (fast graphics-chip mode)":""}.`;return}
+  const fs=Object.entries(engProg).filter(([k])=>!/Kokoro/i.test(k)).map(([,v])=>v),L=fs.reduce((a,f)=>a+(f.loaded||0),0),T=fs.reduce((a,f)=>a+(f.total||0),0);
   el.textContent=engP?(T?`Downloading the sound checker… ${Math.round(L/1048576)} of ${Math.round(T/1048576)} MB (one time only)`:"Loading the sound checker…"):"Sound checker: one-time download of about 300 MB. It starts when you first record, or tap Download now."}
 function loadEngine(){
+  if(LITE)return new Promise(()=>{});
   if(ENG)return Promise.resolve(ENG);if(engP)return engP;
-  engP=(async()=>{
-    const tf=await import(TFJS);tf.env.allowLocalModels=false;
-    const [model,vocab,dict]=await Promise.all([
-      tf.AutoModelForCTC.from_pretrained(MODEL,{dtype:"q8",device:"wasm",progress_callback:p=>{if(p.file&&p.total){engProg[p.file]={loaded:p.loaded,total:p.total};engStatus()}}}),
-      fetch(`https://huggingface.co/${MODEL}/resolve/main/vocab.json`).then(r=>r.json()),
-      import(CMU).then(m=>m.dictionary)]);
-    const id2={};for(const [k,v] of Object.entries(vocab))id2[v]=k;
-    ENG={tf,model,id2,dict};st("bf_eng",1);engStatus();return ENG})();
+  engP=Promise.all([wcall("load"),import(CMU).then(m=>m.dictionary)]).then(([dev,dict])=>{ENG={dev,dict};st("bf_eng",1);engStatus();return ENG});
   engP.catch(e=>{console.error(e);engP=null;const el=$("engst");if(el)el.textContent="The sound checker couldn't load. Check your connection and try again."});
   engStatus();return engP;
 }
+// Heavy AI work runs in a background worker so the page never freezes.
+const WSRC=()=>`
+const TFJS="${TFJS}",MODEL="${MODEL}",KOKORO="${KOKORO}";
+let tf,model,id2,dev,ready,tts,vready,q=Promise.resolve();
+const prog=p=>{if(p.status==="progress"&&p.file)postMessage({prog:{file:(p.name||"")+"/"+p.file,loaded:p.loaded,total:p.total}})};
+async function load(){tf=await import(TFJS);tf.env.allowLocalModels=false;let gpu=false;
+  try{gpu=!!(self.navigator&&navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
+  try{model=await tf.AutoModelForCTC.from_pretrained(MODEL,gpu?{dtype:"q4f16",device:"webgpu",progress_callback:prog}:{dtype:"q8",device:"wasm",progress_callback:prog});dev=gpu?"webgpu":"wasm"}
+  catch(e){if(!gpu)throw e;model=await tf.AutoModelForCTC.from_pretrained(MODEL,{dtype:"q8",device:"wasm",progress_callback:prog});dev="wasm"}
+  const v=await fetch("https://huggingface.co/"+MODEL+"/resolve/main/vocab.json").then(r=>r.json());id2={};for(const k in v)id2[v[k]]=k;return dev}
+async function rec(x){let m=0;for(let i=0;i<x.length;i++)m+=x[i];m/=x.length;let s=0;for(let i=0;i<x.length;i++)s+=(x[i]-m)**2;s=Math.sqrt(s/x.length)+1e-7;
+  const y=new Float32Array(x.length);for(let i=0;i<x.length;i++)y[i]=(x[i]-m)/s;
+  const o=await model({input_values:new tf.Tensor("float32",y,[1,y.length]),attention_mask:new tf.Tensor("int64",new BigInt64Array(y.length).fill(1n),[1,y.length])});
+  const L=o.logits,T=L.dims[1],V=L.dims[2],d=L.data,seq=[];let prev=-1;
+  for(let t=0;t<T;t++){let bi=0,bv=-Infinity;for(let k=0;k<V;k++){const z=+d[t*V+k];if(z>bv){bv=z;bi=k}}
+    if(bi!==prev){const tok=id2[bi];if(tok&&!/^[<\\\\[|]/.test(tok)&&tok.trim())seq.push({raw:tok,a:t,b:t})}else if(seq.length&&id2[bi]===seq[seq.length-1].raw)seq[seq.length-1].b=t;prev=bi}
+  return seq}
+async function vload(){const m=await import(KOKORO);tts=await m.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm",progress_callback:prog});return 1}
+onmessage=e=>{const {id,cmd,a}=e.data;
+  const run=async()=>{if(cmd==="load"){ready=ready||load();ready.catch(()=>{ready=null});return await ready}
+    if(cmd==="rec"){await (ready||(ready=load()));return await rec(a.x)}
+    if(cmd==="vload"){vready=vready||vload();vready.catch(()=>{vready=null});return await vready}
+    if(cmd==="say"){await (vready||(vready=vload()));const r=await tts.generate(a.text,{voice:a.voice,speed:a.speed});return{x:r.audio,sr:r.sampling_rate}}};
+  const p=(cmd==="load"||cmd==="vload")?run():(q=q.then(run,run));
+  p.then(r=>postMessage({id,ok:r},r&&r.x?[r.x.buffer]:[]),err=>postMessage({id,err:String(err&&err.message||err)}))};`;
+let W=null,wid=0;const WP=new Map();
+function worker(){if(W)return W;W=new Worker(URL.createObjectURL(new Blob([WSRC()],{type:"text/javascript"})),{type:"module"});
+  W.onmessage=e=>{const d=e.data;if(d.prog){engProg[d.prog.file]={loaded:d.prog.loaded,total:d.prog.total};engStatus();voiceStatus();return}const p=WP.get(d.id);if(!p)return;WP.delete(d.id);d.err?p.rej(new Error(d.err)):p.res(d.ok)};
+  W.onerror=e=>{console.error(e)};return W}
+function wcall(cmd,a,tr){return new Promise((res,rej)=>{const id=++wid;WP.set(id,{res,rej});worker().postMessage({id,cmd,a},tr||[])})}
 // ---- audio capture ----
 let media=null,actx=null,proc=null,chunks=[],srcRate=48000,recTimer=null,recT0=0;
 function startAudio(){
-  AUD.rec=true;finals=[];interim="";done=false;$("rep").innerHTML="";$("live").textContent="";on=true;
+  AUD.rec=true;if(NAT||natP||st("bf_nat"))setTimeout(()=>nativeAnalysis(task().text).catch(()=>{}),300);finals=[];interim="";done=false;$("rep").innerHTML="";$("live").textContent="";on=true;
   try{actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
   $("mic").classList.add("on");$("recst").textContent="Recording… tap to stop";$("mic").setAttribute("aria-label","Stop recording");
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}).then(s=>{
@@ -626,15 +736,7 @@ function frames(x){ // 20 ms frames: rms and pitch (Hz or 0)
   return{F,mx};
 }
 // ---- phoneme recognition ----
-async function recognise(x){
-  const {tf,model,id2}=ENG;let m=0;for(let i=0;i<x.length;i++)m+=x[i];m/=x.length;let v=0;for(let i=0;i<x.length;i++)v+=(x[i]-m)**2;const sd=Math.sqrt(v/x.length)+1e-7;
-  const y=new Float32Array(x.length);for(let i=0;i<x.length;i++)y[i]=(x[i]-m)/sd;
-  const out=await model({input_values:new tf.Tensor("float32",y,[1,y.length]),attention_mask:new tf.Tensor("int64",new BigInt64Array(y.length).fill(1n),[1,y.length])});
-  const L=out.logits,[,T,V]=L.dims,d=L.data,seq=[];let prev=-1;
-  for(let t=0;t<T;t++){let bi=0,bv=-Infinity;for(let k=0;k<V;k++){const z=d[t*V+k];if(z>bv){bv=z;bi=k}}
-    if(bi!==prev){const tok=id2[bi];if(tok&&!/^[<\[|]/.test(tok)&&tok.trim())seq.push({raw:tok,a:t,b:t})}else if(seq.length&&id2[bi]===seq[seq.length-1].raw)seq[seq.length-1].b=t;prev=bi}
-  return seq;
-}
+async function recognise(x){const c=new Float32Array(x);return wcall("rec",{x:c},[c.buffer])}
 const SPLIT={"əl":["ə","l"],"aɪɚ":["aɪ","ɜ"],"aɪə":["aɪ","ə"],"ts":["t","s"],"ju":["j","u"],"eə":["ɛ","ə"],"ʊə":["ʊ","ə"],"iə":["i","ə"]};
 function canonHeard(seq){
   const ex=[];seq.forEach(o=>{let t=o.raw.replace(/[\u02d0\u02d1\u02c8\u02cc\u0329\u032f\u0361:]/g,"");
@@ -685,7 +787,9 @@ function alignP(E,H){
   return res;
 }
 // ---- the full analysis ----
-async function processAudio(x16,t){
+function trimSil(x){const H=320,n=Math.floor(x.length/H),r=new Float32Array(n);let mx=0;for(let k=0;k<n;k++){let e=0;for(let i=k*H;i<k*H+H;i++)e+=x[i]*x[i];r[k]=Math.sqrt(e/H);if(r[k]>mx)mx=r[k]}
+  let a=0,b=n-1;while(a<n&&r[a]<mx*.08)a++;while(b>a&&r[b]<mx*.08)b--;return x.subarray(Math.max(0,(a-15)*H),Math.min(x.length,(b+16)*H))}
+async function processAudio(x16,t){x16=trimSil(x16);
   const tAll=Date.now();
   if(!ENG){$("rep").innerHTML=`<p><span class="spin"></span><span id="engst2">Loading the sound checker. The first time takes a few minutes; after that it's instant.</span></p>`;await loadEngine()}
   $("rep").innerHTML=`<p><span class="spin"></span>Listening to every sound…</p>`;
@@ -768,15 +872,16 @@ const KOKORO="https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js",N
 let NAT=null,natP=null,player=null;
 function natVoice(){return acc==="en-GB"?"bf_emma":"af_heart"}
 function loadVoice(){
+  if(LITE)return new Promise(()=>{});
   if(NAT)return Promise.resolve(NAT);if(natP)return natP;
-  natP=(async()=>{const m=await import(KOKORO);NAT=await m.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm"});st("bf_nat",1);voiceStatus();return NAT})();
+  natP=wcall("vload").then(()=>{NAT=1;st("bf_nat",1);voiceStatus();return NAT});
   natP.catch(e=>{console.error(e);natP=null;const el=$("vst");if(el)el.textContent="The natural voice couldn't load. Using your browser's best voice."});
   voiceStatus();return natP;
 }
 function voiceStatus(){const el=$("vst");if(!el)return;el.textContent=NAT?"Natural voice on.":natP?"Loading the natural voice (about 90 MB, one time)…":"The native voice uses your browser. For a natural human-like voice, turn on the free natural voice (about 90 MB, one time).";const b=$("vbtn");if(b)b.hidden=!!(NAT||natP)}
 async function nativeAudio(text,slow,vo){
   const k=(vo||natVoice())+"|"+(slow?1:0)+"|"+text;if(NATCACHE.has(k))return NATCACHE.get(k);
-  const p=(async()=>{const tts=await loadVoice(),a=await tts.generate(text,{voice:vo||natVoice(),speed:slow?.8:1});return{x:a.audio,sr:a.sampling_rate}})();
+  const p=(async()=>{await loadVoice();return await wcall("say",{text,voice:vo||natVoice(),speed:slow?.8:1})})();
   NATCACHE.set(k,p);p.catch(()=>NATCACHE.delete(k));return p;
 }
 function wavURL(x,sr){const n=x.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
@@ -803,7 +908,7 @@ function semis(F){const fs=F.filter(f=>f.f0).map(f=>f.f0).sort((a,b)=>a-b);const
   return v.map((x,i)=>x==null?null:v.slice(Math.max(0,i-2),i+3).filter(y=>y!=null).reduce((p,q,_,r)=>p+q/r.length,0))}
 function voicedRange(F){const mx=Math.max(...F.map(f=>f.rms));let a=F.findIndex(f=>f.rms>mx*.1),b=F.length-1;while(b>0&&F[b].rms<=mx*.1)b--;return[Math.max(0,a),b]}
 async function compareNative(){
-  const box=$("cmp"),L=last;if(!box)return;
+  const box=$("cmp"),L=last;if(!box)return;if(LITE){box.hidden=true;return}
   if(!NAT&&!natP){box.innerHTML=`<p>Turn on the natural voice to compare your pitch, timing and each word with a native speaker side by side.</p><div class="ctl"><button class="pri" id="natgo">Turn on natural voice (90 MB, once)</button></div>`;$("natgo").onclick=()=>{loadVoice();compareNative()};return}
   box.innerHTML=`<p><span class="spin"></span>Recording a native speaker saying the same sentence and comparing…</p>`;
   try{
@@ -835,7 +940,7 @@ function drawCmp(a,b){const s=$("pcmp");if(!s)return;const all=[...a,...b].filte
   s.innerHTML=`<path d="${path(b)}" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="3" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/><path d="${path(a)}" fill="none" stroke="#0a84ff" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
 // ================= Talk to your boss: an interactive role-play =================
 const BOSSES=[
- {id:"cfo",name:"Margaret Hale",role:"Chief Financial Officer",style:"Wants numbers. Hates waffle.",col:"linear-gradient(135deg,#5e5ce6,#0a84ff)",voice:"bf_emma",gb:1,
+ {id:"cfo",topic:"Project Atlas budget review",name:"Margaret Hale",role:"Chief Financial Officer",style:"Wants numbers. Hates waffle.",col:"linear-gradient(135deg,#5e5ce6,#0a84ff)",voice:"bf_emma",gb:1,
   intro:"You're 18% over budget on Project Atlas. Margaret has called you in.",
   turns:[
    {say:"Thanks for coming. I've seen the latest numbers on Atlas. You're over budget. By how much, and why?",need:["number","reason"]},
@@ -843,7 +948,7 @@ const BOSSES=[
    {say:"How confident are you in that plan? Give me a percentage.",need:["number"],noHedge:1},
    {say:"If I give you no extra money, what do you cut?",need:["decision"]},
    {say:"Fine. What do you need from me, specifically?",need:["ask"]}]},
- {id:"ceo",name:"David Chen",role:"Chief Executive Officer",style:"Impatient. Bottom line first.",col:"linear-gradient(135deg,#1d1d1f,#636366)",voice:"am_michael",
+ {id:"ceo",topic:"Quick catch-up",name:"David Chen",role:"Chief Executive Officer",style:"Impatient. Bottom line first.",col:"linear-gradient(135deg,#1d1d1f,#636366)",voice:"am_michael",
   intro:"You bump into the CEO, David, by the lifts. He has two minutes.",
   turns:[
    {say:"Ah, good timing. Remind me, what are you working on right now?",need:["bottomline"],max:60},
@@ -851,7 +956,7 @@ const BOSSES=[
    {say:"I heard the launch is slipping. Is that true?",need:["bottomline","ownership"]},
    {say:"What's the one thing that would make this go faster?",need:["ask"],max:50},
    {say:"Good. Send me a one-line update on Friday. Anything else?",need:[],max:40}]},
- {id:"vp",name:"Sophie Laurent",role:"VP of Sales",style:"Pushes hard. Wants a yes.",col:"linear-gradient(135deg,#ff375f,#ff9f0a)",voice:"af_bella",
+ {id:"vp",topic:"Northwind feature request",name:"Sophie Laurent",role:"VP of Sales",style:"Pushes hard. Wants a yes.",col:"linear-gradient(135deg,#ff375f,#ff9f0a)",voice:"af_bella",
   intro:"Sophie wants a custom feature for her biggest client by Friday. Your team can't do it.",
   turns:[
    {say:"I need the custom export feature for Northwind by Friday. Can you do it?",need:["bottomline"]},
@@ -859,7 +964,7 @@ const BOSSES=[
    {say:"So what can you actually give me by Friday?",need:["plan"]},
    {say:"And if the client walks, who's accountable for that?",need:["ownership"],noHedge:1},
    {say:"Okay. Let's agree the next step.",need:["plan"]}]},
- {id:"mgr",name:"James Okafor",role:"Your manager",style:"Fair, but expects evidence.",col:"linear-gradient(135deg,#30d158,#0a84ff)",voice:"bm_george",gb:1,
+ {id:"mgr",topic:"Annual review",name:"James Okafor",role:"Your manager",style:"Fair, but expects evidence.",col:"linear-gradient(135deg,#30d158,#0a84ff)",voice:"bm_george",gb:1,
   intro:"It's your annual review. You want a promotion.",
   turns:[
    {say:"Let's start with you. What are you most proud of from this year?",need:["impact","number"]},
@@ -882,43 +987,43 @@ let B=null;
 function bossVoice(text){const b=B&&B.b;if(!b)return Promise.resolve();
   if(typeof NAT!=="undefined"&&NAT)return nativeAudio(text,false,b.voice).then(a=>play(a.x,a.sr)).catch(()=>sayBrowser(text,b));
   return sayBrowser(text,b)}
-function sayBrowser(text,b){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=b.gb?"en-GB":"en-US";const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-")===u.lang);const rk=v=>/Natural|Neural|Online/i.test(v.name)?6:/Google/i.test(v.name)?5:/Premium|Enhanced/i.test(v.name)?4:1;vs.sort((x,y)=>rk(y)-rk(x));if(vs[0])u.voice=vs[0];u.rate=1;u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,text.length*90+1500)}catch(e){res()}})}
+function isFem(b){b=b||{};return b.voice?/^[ab]f_/.test(b.voice):/^(Rachel|Elena|Priya|Laura|Nina|Claire|Fiona|Olivia|Diana|Maya|Sophie|Margaret|Sarah|Anna|Emma|Julia|Grace|Hannah|Chloe|Mia|Lisa|Kate|Amy|Zoe)\b/.test(b.n||"")}
+function claudeVoice(b){return isFem(b)?(b.n==="Maya"?"airy":"glassy"):(b.n==="Alex"?"rounded":"buttery")}
+function sayBrowser(text,b){if(TTS&&!NAT)return TTS.speak(text,{language:"en",voice:claudeVoice(b)}).catch(()=>sayBrowser0(text,b));return sayBrowser0(text,b)}
+function sayBrowser0(text,b){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=b.gb?"en-GB":"en-US";const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-")===u.lang);const F=/female|woman|samantha|karen|victoria|zira|susan|serena|moira|tessa|fiona|ava|allison|joanna|aria|jenny|sonia|libby|emma|kate|martha|nicky|siri.*female|amy|salli|kimberly|ivy|kendra|catherine|hazel|heera|natasha|michelle|ana\b/i,M=/\bmale|\bman\b|daniel|alex\b|fred|david|mark|guy|ryan|tom\b|aaron|arthur|george|james|oliver|rishi|lee\b|eddy|reed|rocco|ralph|bruce|junior|matthew|joey|justin|brian|christopher|eric|roger|steffan|andrew|thomas|william/i,fem=isFem(b);const gm=v=>{const f=F.test(v.name)&&!/\bmale/i.test(v.name.replace(/female/i,"")),m=M.test(v.name.replace(/female/i,""));return fem?(f?20:m?-20:0):(m?20:f?-20:0)};const rk=v=>gm(v)+(/Natural|Neural|Online/i.test(v.name)?6:/Google/i.test(v.name)?5:/Premium|Enhanced/i.test(v.name)?4:1);vs.sort((x,y)=>rk(y)-rk(x));if(vs[0])u.voice=vs[0];u.rate=1;u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,text.length*90+1500)}catch(e){res()}})}
 function renderBossPick(){
   const h=(st("bf_hist")||[]).filter(x=>x.k==="boss");
-  $("boss").innerHTML=`<section class="slab"><div class="tag">Role-play</div><h2>Talk to your boss</h2><p>A real conversation, out loud. Your boss asks, pushes back when your answer is vague, and scores you at the end on clarity, numbers, ownership, confidence and fluency.</p>
-   <div class="bosses">${BOSSES.map(b=>`<button class="bcard" data-b="${b.id}"><span class="av" style="background:${b.col}">${esc(b.name.split(" ").map(w=>w[0]).join(""))}</span><span class="bt"><b>${esc(b.name)}</b><span>${esc(b.role)}</span><span>${esc(b.style)}</span></span></button>`).join("")}</div>
+  $("boss").innerHTML=`<section class="slab"><div class="tag">Role-play</div><h2>Talk to your boss</h2><p>A video call with your boss. They talk to you, push back when your answer is vague, and score you at the end on clarity, confidence, fluency and substance.</p>
+   <div class="bosses">${BOSSES.map(b=>`<button class="bcard" data-b="${b.id}"><span class="avf">${faceSVG({n:b.name})}</span><span class="bt"><b>${esc(b.name)}</b><span>${esc(b.role)}</span><span>${esc(b.style)}</span></span></button>`).join("")}</div>
    ${h.length?`<p class="hint" style="margin-top:16px">Your last boss conversation: ${esc(h[0].t)}, score ${esc(h[0].s)}.</p>`:""}</section>`;
   $("boss").querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>startBoss(BOSSES.find(b=>b.id===x.dataset.b)));
 }
-function startBoss(b){
-  B={b,i:0,fu:0,log:[],mood:60,res:[]};
-  $("boss").innerHTML=`<section class="stage"><div class="av" id="bav" style="background:${b.col}">${esc(b.name.split(" ").map(w=>w[0]).join(""))}</div>
-   <h2 style="font-size:26px">${esc(b.name)}</h2><p class="hint" style="margin:4px 0 10px">${esc(b.role)}</p><span class="mood" id="bmood"><i></i><span></span></span>
-   <p style="margin:14px auto 0;max-width:46ch;color:var(--mut)">${esc(b.intro)}</p>
-   <div class="chat" id="chat" aria-live="polite"></div>
-   <p id="blive" class="hint" style="text-align:left;min-height:1.4em"></p>
-   <div class="reply"><textarea id="bin" rows="1" style="overflow:hidden" placeholder="Type, or tap the mic"></textarea><button class="mic" id="bmic" aria-label="Answer out loud"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
-   <div class="ctl" style="justify-content:center"><button class="pri" id="bsend">Send answer</button><button id="bquit">End conversation</button></div></section>`;
+async function startBoss(b){
+  B={b,i:0,fu:0,log:[],mood:60,res:[]};const P=openCall(b);B.P=P;setMood(0);
   $("bsend").onclick=()=>{const v=$("bin").value.trim();if(v){$("bin").value="";answer(v,0)}};
   $("bin").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("bsend").click()}};
-  $("bquit").onclick=()=>endBoss();$("bmic").onclick=bossMic;
-  if(!SR)$("bmic").hidden=true;
-  setMood(0);bossSays(b.turns[0].say);
+  $("bquit").onclick=()=>endBoss();$("bmic").onclick=()=>{if(!SR){$("cdraw").hidden=false;$("bin").focus();$("blive").textContent="Voice answers need Chrome or Safari. Type your answer instead.";return}bossMic()};
+  await waitVoice();if(!CALL||B.P!==P)return;const c=$("cconn");c&&c.remove();CALL.t0=Date.now();
+  bossSays(b.turns[0].say);
 }
 function setMood(d){B.mood=Math.max(0,Math.min(100,B.mood+d));const m=B.mood,el=$("bmood");if(!el)return;
   el.querySelector("i").style.background=m>=70?"var(--ok)":m>=45?"var(--mut)":"var(--mid)";el.querySelector("span").textContent=m>=70?"Impressed":m>=45?"Listening":"Losing patience"}
-function addBub(cls,text){const d=document.createElement("div");d.className="bub "+cls;d.textContent=text;$("chat").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"nearest"})}
-async function bossSays(text){addBub("boss",text);B.log.push({who:"boss",text});const av=$("bav");av&&av.classList.add("talk");await bossVoice(text);av&&av.classList.remove("talk")}
+function addBub(cls,text){if(!$("chat"))return;const d=document.createElement("div");d.className="bub "+cls;d.textContent=text;$("chat").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"nearest"})}
+async function bossSays(text){if(!CALL)return;addBub("boss",text);B.log.push({who:"boss",text});$("ccap").textContent=text;await speakAs(B.P,text,[$("bface")]);const nx=B.b.turns[B.i+1];if(NAT&&nx)nativeAudio(nx.say,false,B.b.voice).catch(()=>{})}
 let bRec=null,bOn=false,bTxt="",bT0=0,bT1=0;
 function bossMic(){hush();
+  if(DICT){const ui=x=>{$("bmic").classList.toggle("on",x);$("cself")&&$("cself").classList.toggle("talking",x)};
+    if(bOn){bOn=false;ui(false);const fin=()=>{const t=(bD.f+" "+bD.i).trim();bD=null;$("blive").textContent="";if(t)answer(t,bT1>bT0?(bT1-bT0)/1000+.6:0);else $("blive").textContent="I didn't catch that. Try again or type."};DICT.stop().then(fin,fin);return}
+    bD={f:"",i:""};bT0=bT1=0;bOn=true;ui(true);$("blive").textContent="Listening… tap the mic when you've finished.";
+    DICT.start().catch(()=>{bOn=false;bD=null;ui(false);$("blive").textContent="Microphone not available. Tap Chat to type your answer."});return}
   if(bOn){bOn=false;try{bRec.stop()}catch(e){}return}
-  bTxt="";bT0=bT1=0;bOn=true;$("bmic").classList.add("on");$("blive").textContent="Listening… tap the mic when you've finished.";
+  bTxt="";bT0=bT1=0;bOn=true;$("bmic").classList.add("on");$("cself")&&$("cself").classList.add("talking");$("blive").textContent="Listening… tap the mic when you've finished.";
   const run=()=>{bRec=new SR();bRec.lang=acc;bRec.continuous=true;bRec.interimResults=true;let fin="";
     bRec.onresult=e=>{const n=Date.now();if(!bT0)bT0=n;bT1=n;let it="";for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=" "+e.results[i][0].transcript;else it+=e.results[i][0].transcript}$("blive").textContent=(bTxt+fin+" "+it).trim()};
     bRec.onend=()=>{bTxt=(bTxt+fin).trim();if(bOn){try{run()}catch(x){done()}}else done()};
     bRec.onerror=e=>{if(e.error==="not-allowed"){bOn=false;$("blive").textContent="Microphone blocked. Type your answer instead."}};
     bRec.start()};
-  const done=()=>{$("bmic").classList.remove("on");const t=($("blive").textContent||"").replace(/^Listening.*$/,"").trim()||bTxt;$("blive").textContent="";if(t)answer(t,bT1>bT0?(bT1-bT0)/1000+.6:0);else $("blive").textContent="I didn't catch that. Try again or type."};
+  const done=()=>{$("bmic").classList.remove("on");$("cself")&&$("cself").classList.remove("talking");const t=($("blive").textContent||"").replace(/^Listening.*$/,"").trim()||bTxt;$("blive").textContent="";if(t)answer(t,bT1>bT0?(bT1-bT0)/1000+.6:0);else $("blive").textContent="I didn't catch that. Try again or type."};
   try{run()}catch(e){bOn=false;$("bmic").classList.remove("on")}
 }
 function judge(a,turn,secs){
@@ -937,7 +1042,7 @@ function judge(a,turn,secs){
 async function answer(a,secs){
   if(!B||B.busy)return;B.busy=1;addBub("me",a);B.log.push({who:"me",text:a});
   const b=B.b,turn=b.turns[B.i],J=judge(a,turn,secs);B.res.push({q:turn.say,a,...J});
-  if(J.notes.length)addBub("note2",J.notes.join(" · "));
+  if(J.notes.length){addBub("note2",J.notes.join(" · "));$("blive").textContent="Coach note: "+J.notes.join(" · ")}else $("blive").textContent="";
   setMood(J.pts>=80?12:J.pts>=55?0:-14);
   let reply=null;
   if(B.fu<1){
@@ -953,14 +1058,14 @@ async function answer(a,secs){
   await bossSays(ack+" "+b.turns[B.i].say);B.busy=0;
 }
 function endBoss(){
-  if(!B)return;const R=B.res,b=B.b;if(!R.length){B=null;return renderBossPick()}
+  if(!B)return;closeCall();const R=B.res,b=B.b;if(!R.length){B=null;return renderBossPick()}
   const avgp=avg(R.map(r=>r.pts)),dim=(k)=>Math.round(100*R.filter(r=>!r.miss.includes(k)).length/R.length);
   const has=k=>R.some((r,i)=>(b.turns.find(t=>t.say===r.q)||{need:[]}).need.includes(k));
   const D=[["Clarity",avg(R.map(r=>r.miss.includes("bottomline")||r.n<8?40:r.n>110?60:100))],["Confidence",avg(R.map(r=>Math.max(0,100-r.nh*25)))],["Fluency",avg(R.map(r=>Math.max(0,100-r.nf*15-(r.wpm&&(r.wpm>180||r.wpm<95)?15:0))))],["Substance",avg(R.map(r=>Math.max(0,100-r.miss.length*35)))]];
   const score=Math.round(avgp*.6+B.mood*.4);
   last={t:{kind:"boss",title:"Boss: "+b.name,text:b.intro,label:"Boss",scripted:false},heard:R.map(r=>r.a).join(" | "),S:{wpm:avg(R.map(r=>r.wpm).filter(Boolean)),nf:R.reduce((x,r)=>x+r.nf,0)},clar:null,score,miss:[]};save();
   const verdict=score>=85?"You handled your boss like a senior leader.":score>=70?"Solid. A few answers lost the room.":score>=50?"Your boss struggled to get clear answers.":"Tough conversation. Practise the follow-ups below.";
-  $("boss").innerHTML=`<section class="stage"><div class="av" style="background:${b.col}">${esc(b.name.split(" ").map(w=>w[0]).join(""))}</div><p class="hint">${esc(b.name)}, ${esc(b.role)}</p>
+  $("boss").innerHTML=`<section class="stage"><span class="avf" style="width:110px;height:110px;margin:0 auto 8px">${faceSVG({n:b.name})}</span><p class="hint">${esc(b.name)}, ${esc(b.role)}</p>
    <div class="big" style="font-size:80px;color:var(--acc);font-weight:700;letter-spacing:-.04em">${score}</div><h2 style="font-size:24px;margin-top:6px">${verdict}</h2>
    <div class="bars" style="text-align:left;max-width:520px;margin:20px auto 0">${D.map(([k,v])=>bar("b"+k,k,v??0)).join("")}</div></section>
    <section class="slab" style="margin-top:14px"><h3 style="font-size:22px">Answer by answer</h3>${R.map(r=>`<div class="fix"><div style="color:var(--mut)">${esc(r.q)}</div><div style="color:var(--ink);margin:4px 0">“${esc(r.a)}”</div><div style="color:${r.pts>=80?"var(--ok)":r.pts>=55?"var(--mid)":"var(--vd)"};font-weight:500">${r.notes.length?esc(r.notes.join(" · ")):"Clear, direct answer."}</div></div>`).join("")}
@@ -970,18 +1075,29 @@ function endBoss(){
 }
 // ================= Conversational coach across every section =================
 const MAYA={n:"Maya",r:"Your speech coach",col:"linear-gradient(135deg,#0a84ff,#64d2ff)",voice:"af_heart",gb:0};
-const ALEX={n:"Alex",r:"Your colleague",col:"linear-gradient(135deg,#bf5af2,#5e5ce6)",voice:"am_michael",gb:0};
+const ALEX={n:"Alex",r:"Your colleague",voice:"am_puck",gb:0};
 const SCENE={Executive:"You're opening the leadership meeting. Everyone is waiting for you.",Finance:"You're walking the CFO through the numbers.",Strategy:"We're at the strategy offsite and it's your turn.",Meetings:"We're in the weekly project meeting.",Negotiation:"You're across the table from a supplier.",Feedback:"You're in a one-to-one with someone on your team.",Stakeholders:"Another department is pushing you hard.",Presenting:"You're presenting at the quarterly review.",Ownership:"Something went wrong, and you're owning it.",Data:"You're taking the team through the dashboard.",Board:"A board member has asked you a question.",Interview:"You're in a final-round interview.","Small talk":"You're at the coffee machine with a director.",Intonation:"Let's work on your melody. Make it rise and fall like a native speaker.","Word stress":"Word stress drill. Hit the strong syllable hard.","TH sounds":"TH drill. Tongue between your teeth for every TH.","V and W":"V and W drill. Teeth on lip for V, round lips for W.","R and L":"R and L drill. Don't let the tongue touch for R.","Short vowels":"Short vowel drill. Keep them quick and relaxed.","Long vs short":"Long versus short vowels. Feel the difference.","Final consonants":"Don't swallow the endings. Every final sound counts.",Linking:"Linking drill. Let the words flow into each other.",Stakeholders2:""};
 const COUNTER={"Pushing back":["Rachel","Your VP","I need this moved up. Can you make it happen?"],"Bad news":["Tom","Steering committee chair","So, where are we? Give it to me straight."],"Small talk":["Elena","CEO","So, what are you working on these days?"],Negotiation:["Mark","Supplier","Those are our new terms. What do you think?"],Feedback:["Priya","Your colleague","You wanted to talk to me about something?"],Meetings:["Greg","Colleague","…and another thing about the timeline, I really think—"],Pitching:["Laura","Director","You've got 45 seconds. Go."],Ambiguity:["Henry","Board member","Can you explain exactly how that number was calculated?"],Stakeholders:["Sam","Head of Sales","We need this by Friday. Can you do it?"],Conflict:["Nina","Director","I completely disagree with what he just said."],Interview:["Claire","Interviewer","Tell me about a time you failed."],Updates:["Robert","Your manager","Quick update, please. Where are we?"],Investor:["Fiona","Investor","Why did you miss guidance this quarter?"],Layoffs:["Ben","Team member","What does this restructure mean for us?"],Promotion:["James","Your manager","Why do you think you're ready for the next level?"],Client:["Olivia","Client","Honestly, we're thinking of moving to another provider."],"Town hall":["Kevin","Employee","Why were bonuses cut when the company grew?"],Decision:["Diana","CEO","What do you need from us today?"],Leadership:["Your team","Team","So, what's the plan?"],Presenting:["Audience","Leadership team","Over to you."],Networking:["Marco","Industry contact","So, what do you do?"],Career:["Your manager","Manager","What did you want to talk about?"],Crisis:["Leadership team","Executives","What happened, and what are we doing about it?"],Strategy:["Executive team","Executives","Convince us."]};
 let coachVoiceOn=st("bf_cv")!==false;
-function avHTML(p,big){return `<span class="av" style="background:${p.col};${big?"":"width:44px;height:44px;font-size:16px"}">${esc(p.n.replace(/^Your /,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span>`}
-function coachSet(lines){ // lines: [{p:person,text,speak}]
+function avHTML(p,big){return `<span class="avf">${faceSVG(p)}</span>`;return `<span class="av" style="background:${p.col};${big?"":"width:44px;height:44px;font-size:16px"}">${esc(p.n.replace(/^Your /,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span>`}
+function coachSet(lines){ // lines: [{p:person,text,speak}] shown as a small video call
   const el=$("coach");if(!el)return;el.hidden=false;
-  el.innerHTML=lines.map(l=>`<div class="cl">${avHTML(l.p)}<div><div class="hint" style="margin:0 0 3px 4px">${esc(l.p.n)}${l.p.r?`, ${esc(l.p.r)}`:""}</div><div class="bub boss">${esc(l.text)}</div></div></div>`).join("")+
-   `<div class="ctl" style="margin-top:6px"><button id="creplay" style="min-height:34px;font-size:14px">Play again</button><button id="cmute" style="min-height:34px;font-size:14px">${coachVoiceOn?"Mute voice":"Turn voice on"}</button></div>`;
-  const say=()=>{const L=lines.filter(l=>l.speak!==false);(async()=>{for(const l of L){await new Promise(r=>{B_=l.p;bossVoiceP(l.text,l.p).then(r,r)})}})()};
-  $("creplay").onclick=say;$("cmute").onclick=()=>{coachVoiceOn=!coachVoiceOn;st("bf_cv",coachVoiceOn);$("cmute").textContent=coachVoiceOn?"Mute voice":"Turn voice on";if(!coachVoiceOn){try{speechSynthesis.cancel();player&&player.pause()}catch(e){}}};
-  if(coachVoiceOn)say();
+  const ppl=[];lines.forEach(l=>{if(!ppl.some(q=>q.n===l.p.n))ppl.push(l.p)});
+  const main=lines[lines.length-1].p,side=ppl.filter(q=>q.n!==main.n);
+  el.innerHTML=`<div class="mcall"><div class="office"><div class="win"></div><div class="shelf"></div><div class="plant"></div></div>
+    <div class="who" data-n="${esc(main.n)}">${faceSVG(main,"big")}</div>
+    <div class="nametag"><span class="spk"></span>${esc(main.n)}${main.r?` · ${esc(main.r)}`:""}</div>
+    <div class="mtiles">${side.map(q=>`<div class="mtile" data-n="${esc(q.n)}">${faceSVG(q)}<span>${esc(q.n.split(",")[0])}</span></div>`).join("")}<div class="mtile mself"><span class="mini">You</span></div></div>
+    <div class="mtop"><span class="rec-dot"></span>Live practice call</div></div>
+   <div class="mcap" id="mcap" aria-live="polite"></div>
+   <details class="mtr"><summary>Transcript</summary>${lines.map(l=>`<p><b>${esc(l.p.n)}:</b> ${esc(l.text)}</p>`).join("")}</details>
+   <div class="ctl" style="margin-top:6px"><button id="creplay" style="min-height:40px;font-size:15px">Play again</button><button id="cmute" style="min-height:40px;font-size:15px">${coachVoiceOn?"Mute voice":"Turn voice on"}</button></div>`;
+  const faceOf=p=>el.querySelector(`[data-n="${CSS.escape(p.n)}"]`);
+  const show=l=>{const c=$("mcap");if(c)c.innerHTML=`<b>${esc(l.p.n.split(",")[0])}:</b> ${esc(l.text)}`;el.querySelectorAll(".mtile,.mcall .who").forEach(x=>x.classList.remove("active"));const f=faceOf(l.p);if(f)f.classList.add("active")};
+  show(lines[0]);
+  const say=()=>{(async()=>{for(const l of lines){if(l.speak===false)continue;show(l);const f=faceOf(l.p);await speakAs(l.p,l.text,[f]).catch(()=>{})}})()};
+  $("creplay").onclick=say;$("cmute").onclick=()=>{coachVoiceOn=!coachVoiceOn;st("bf_cv",coachVoiceOn);$("cmute").textContent=coachVoiceOn?"Mute voice":"Turn voice on";if(!coachVoiceOn)hush()};
+  if(coachVoiceOn)say();else{const l=lines[lines.length-1];show(l)}
 }
 let B_=null;
 function bossVoiceP(text,p){if(typeof NAT!=="undefined"&&NAT)return nativeAudio(text,false,p.voice).then(a=>play(a.x,a.sr)).catch(()=>sayBrowser(text,p));return sayBrowser(text,p)}
@@ -991,7 +1107,7 @@ function coachIntro(){
   if($("rep").innerHTML.trim())return;
   if(drill)return coachSet([{p:MAYA,text:"These are the words that keep tripping you up. Listen first, then say them slowly and clearly."}]);
   if(mode==="read"){const r=READ[idx.read];return coachSet([{p:MAYA,text:(SCENE[r[0]]||"Let's practise this line.")+" Say it like you mean it."}])}
-  if(mode==="scen"){const s=SCEN[idx.scen],c=COUNTER[s[0]]||["Your colleague","Colleague","Go ahead."],cp={n:c[0],r:c[1],col:"linear-gradient(135deg,#ff9f0a,#ff375f)",voice:/^(Rachel|Elena|Priya|Laura|Nina|Claire|Fiona|Olivia|Diana|Audience)$/.test(c[0])?"af_bella":"am_adam",gb:0};
+  if(mode==="scen"){const s=SCEN[idx.scen],c=COUNTER[s[0]]||["Your colleague","Colleague","Go ahead."],cp={n:c[0],r:c[1],voice:FEM.test(c[0])?"af_bella":"am_michael",gb:0};
     return coachSet([{p:MAYA,text:s[1]+". "+s[2]},{p:cp,text:c[2]}])}
   if(mode==="jarg"){const j=JARG[idx.jarg];return coachSet([{p:ALEX,text:`Quick one. Have you heard people say “${j[0]}”? Pick what it means, then use it in a sentence about your own work.`}])}
   if(mode==="free")return coachSet([{p:MAYA,text:meetQ?`Here's a tough one they might ask: ${meetQ} Answer it out loud.`:"Tell me about a real meeting you have coming up. Then say your opening out loud and I'll coach you."}]);
@@ -1016,10 +1132,88 @@ function coachReact(){
     t=`${good} ${bits.slice(0,3).join(" ")}`}
   coachSet([{p:L.t.kind==="jarg"?ALEX:MAYA,text:t}]);
 }
+// ================= Human avatars that talk, and the video-call room =================
+const LOOKS={
+ Maya:{skin:"#f0c4a0",hair:"#3b2416",style:"long",top:"#0a84ff",f:1},
+ Alex:{skin:"#c68e6a",hair:"#111",style:"short",top:"#8e5cf0"},
+ "Margaret Hale":{skin:"#f3d3b8",hair:"#c9c6c2",style:"bob",top:"#1c2b4a",glasses:1,f:1},
+ "David Chen":{skin:"#e2b892",hair:"#151515",style:"short",top:"#3a3a3c",tie:"#a51d2d"},
+ "Sophie Laurent":{skin:"#f5d0b2",hair:"#d8a85a",style:"long",top:"#c9264b",f:1},
+ "James Okafor":{skin:"#8a5a3c",hair:"#141414",style:"crop",top:"#2b5fa8",beard:1}};
+const FEM=/^(Rachel|Elena|Priya|Laura|Nina|Claire|Fiona|Olivia|Diana|Maya|Sophie|Margaret)/;
+function lookFor(p){if(LOOKS[p.n])return LOOKS[p.n];let h=0;for(const c of p.n)h=(h*31+c.charCodeAt(0))>>>0;
+  const skins=["#f2c9a6","#e0ac85","#c68e6a","#9b6847","#f5d6bd","#7a4b31"],hairs=["#2a1a10","#111","#6b4226","#c9a36b","#8a8a8a"],tops=["#2b5fa8","#3a3a3c","#7c3aed","#0f766e","#b45309","#be123c"],f=FEM.test(p.n);
+  return{skin:skins[h%6],hair:hairs[(h>>3)%5],style:f?["long","bob","long"][(h>>5)%3]:["short","crop","short"][(h>>5)%3],top:tops[(h>>7)%6],f:f?1:0,glasses:(h>>9)%4===0?1:0}}
+function faceSVG(p,cls){const L=lookFor(p),s=L.skin,hr=L.hair,dk="rgba(0,0,0,.18)";
+  const back=L.style==="long"?`<path d="M46 92 Q44 40 100 34 Q156 40 154 92 L160 170 Q130 160 100 162 Q70 160 40 170Z" fill="${hr}"/>`:L.style==="bob"?`<path d="M48 96 Q46 40 100 36 Q154 40 152 96 L154 132 Q128 128 100 130 Q72 128 46 132Z" fill="${hr}"/>`:L.style==="bun"?`<circle cx="100" cy="30" r="16" fill="${hr}"/>`:"";
+  const front=L.style==="short"?`<path d="M58 80 Q56 42 100 40 Q146 42 142 80 Q132 60 100 60 Q74 60 58 80Z" fill="${hr}"/>`:L.style==="crop"?`<path d="M60 74 Q62 46 100 44 Q138 46 140 74 Q120 62 100 62 Q80 62 60 74Z" fill="${hr}"/>`:L.style==="bun"?`<path d="M58 84 Q58 44 100 42 Q142 44 142 84 Q130 58 100 58 Q72 58 58 84Z" fill="${hr}"/>`:`<path d="M56 92 Q58 44 100 42 Q144 44 144 92 Q136 62 104 58 Q78 66 56 92Z" fill="${hr}"/>`;
+  return `<svg class="face ${cls||""}" viewBox="0 0 200 220" aria-hidden="true">
+   <path d="M20 220 Q24 168 72 156 L128 156 Q176 168 180 220Z" fill="${L.top}"/>${L.tie?`<path d="M100 160 L92 172 L100 214 L108 172Z" fill="${L.tie}"/>`:`<path d="M84 156 L100 178 L116 156Z" fill="${L.f?"#fff":"#e9e9ee"}" opacity=".9"/>`}
+   <rect x="86" y="128" width="28" height="32" rx="10" fill="${s}"/><rect x="86" y="140" width="28" height="10" fill="${dk}" opacity=".5"/>
+   ${back}<ellipse cx="57" cy="100" rx="8" ry="12" fill="${s}"/><ellipse cx="143" cy="100" rx="8" ry="12" fill="${s}"/>
+   <ellipse cx="100" cy="96" rx="44" ry="52" fill="${s}"/>${L.beard?`<path d="M60 108 Q64 150 100 152 Q136 150 140 108 Q130 130 100 132 Q70 130 60 108Z" fill="${hr}" opacity=".85"/>`:""}
+   ${front}
+   <path d="M70 80 Q80 74 90 79" stroke="${hr}" stroke-width="3.5" fill="none" stroke-linecap="round" class="brow"/><path d="M110 79 Q120 74 130 80" stroke="${hr}" stroke-width="3.5" fill="none" stroke-linecap="round" class="brow"/>
+   <g class="eyes"><ellipse cx="80" cy="94" rx="7" ry="5.5" fill="#fff"/><ellipse cx="120" cy="94" rx="7" ry="5.5" fill="#fff"/><circle cx="80" cy="94" r="3.6" fill="#2b2118"/><circle cx="120" cy="94" r="3.6" fill="#2b2118"/><circle cx="81.3" cy="92.6" r="1.1" fill="#fff"/><circle cx="121.3" cy="92.6" r="1.1" fill="#fff"/></g>
+   ${L.glasses?`<g fill="none" stroke="#333" stroke-width="2.2"><rect x="66" y="85" width="27" height="19" rx="7"/><rect x="107" y="85" width="27" height="19" rx="7"/><path d="M93 93 L107 93"/></g>`:""}
+   <path d="M100 98 Q96 112 100 116 Q104 117 106 114" stroke="${dk}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+   <ellipse cx="74" cy="114" rx="8" ry="4" fill="#ff6b6b" opacity=".13"/><ellipse cx="126" cy="114" rx="8" ry="4" fill="#ff6b6b" opacity=".13"/>
+   <g class="mouth"><ellipse class="mo" cx="100" cy="129" rx="11" ry="1.6" fill="#5a2028"/><path class="lip" d="M88 128 Q100 133 112 128" stroke="#b5525f" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  </svg>`}
+// blinking for every face on the page
+setInterval(()=>{document.querySelectorAll(".face .eyes").forEach(e=>{if(Math.random()<.35){e.style.transform="scaleY(.1)";setTimeout(()=>e.style.transform="",130)}})},1400);
+function setMouth(root,o){if(!root)return;root.querySelectorAll(".mo").forEach(m=>{m.setAttribute("ry",(1.6+o*9).toFixed(1));m.setAttribute("rx",(11-o*2).toFixed(1))});root.querySelectorAll(".lip").forEach(l=>l.setAttribute("d",`M88 ${128-o*2} Q100 ${133-o*3} 112 ${128-o*2}`))}
+let mouthRAF=0;
+function envOf(x,sr){const hop=Math.round(sr/60),n=Math.ceil(x.length/hop),e=new Float32Array(n);let mx=1e-6;for(let k=0;k<n;k++){let s=0;const a=k*hop,b=Math.min(x.length,a+hop);for(let i=a;i<b;i++)s+=x[i]*x[i];e[k]=Math.sqrt(s/Math.max(1,b-a));if(e[k]>mx)mx=e[k]}for(let k=0;k<n;k++)e[k]=Math.min(1,e[k]/mx*1.4);return e}
+// speak as a person, moving the mouth of every face in `roots`
+function speakAs(p,text,roots){
+  roots=(roots||[]).filter(Boolean);cancelAnimationFrame(mouthRAF);const tk=r=>roots.forEach(x=>x.classList.toggle("speaking",r));
+  if(typeof NAT!=="undefined"&&NAT){return nativeAudio(text,false,p.voice).then(a=>{const env=envOf(a.x,a.sr);const pr=play(a.x,a.sr);tk(1);const loop=()=>{const t=player?player.currentTime:0,o=env[Math.min(env.length-1,Math.floor(t*60))]||0;roots.forEach(r=>setMouth(r,o));if(player&&!player.paused&&!player.ended)mouthRAF=requestAnimationFrame(loop)};mouthRAF=requestAnimationFrame(loop);return pr.then(()=>{cancelAnimationFrame(mouthRAF);roots.forEach(r=>setMouth(r,0));tk(0)})}).catch(()=>browserTalk(p,text,roots,tk))}
+  return browserTalk(p,text,roots,tk)}
+function browserTalk(p,text,roots,tk){tk(1);let on=true;const t0=performance.now();const loop=()=>{if(!on)return;const t=(performance.now()-t0)/1000,o=Math.max(0,Math.sin(t*16)*.5+Math.sin(t*7.3)*.35+.15);roots.forEach(r=>setMouth(r,o));mouthRAF=requestAnimationFrame(loop)};loop();
+  return sayBrowser(text,p).then(()=>{on=false;cancelAnimationFrame(mouthRAF);roots.forEach(r=>setMouth(r,0));tk(0)})}
+// natural voices load automatically on the first tap (unless data saver is on)
+document.addEventListener("pointerdown",()=>{const c=navigator.connection;if(!(c&&c.saveData)&&typeof loadVoice==="function"&&!NAT&&!natP)loadVoice()},{once:true});
+// ---------- the call room ----------
+let CALL=null;
+function openCall(b){
+  const P={n:b.name,r:b.role,voice:b.voice,gb:b.gb};
+  const el=document.createElement("div");el.className="call";el.id="call";el.setAttribute("role","dialog");el.setAttribute("aria-label","Call with "+b.name);
+  el.innerHTML=`<div class="call-top"><span class="rec-dot"></span><span id="ctime">00:00</span><span class="ctitle">${esc(b.topic||b.role)}</span><span class="mood" id="bmood"><i></i><span></span></span></div>
+   <div class="stagev"><div class="office"><div class="win"></div><div class="shelf"></div><div class="plant"></div></div>
+    <div class="who" id="bface">${faceSVG(P,"big")}</div>
+    <div class="nametag"><span class="spk" id="bspk"></span>${esc(b.name)} · ${esc(b.role)}</div>
+    <div class="self" id="cself"><video id="cvid" autoplay muted playsinline></video><span class="selfini"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 10l5-3v10l-5-3M3 7h12v10H3z"/><path d="M2 2l20 20"/></svg></span><span class="selftag">You</span><span class="lvl" id="clvl"></span></div>
+    <div class="connecting" id="cconn"><div class="ring">${faceSVG(P)}</div><b>Calling ${esc(b.name.split(" ")[0])}…</b><span id="cconnst">Preparing a natural voice</span><button id="cbasic">Start now with basic voice</button></div></div>
+   <div class="cap" id="ccap" aria-live="polite"></div>
+   <div class="drawer" id="cdraw" hidden><div class="chat" id="chat"></div><div class="reply"><textarea id="bin" rows="1" placeholder="Type your answer"></textarea><button class="pri" id="bsend">Send</button></div></div>
+   <p id="blive" class="live2"></p>
+   <div class="ctrls"><button class="cb" id="ccam" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Camera</span></button>
+    <button class="cb" id="ccc" aria-label="Captions"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Captions</span></button>
+    <button class="cb big" id="bmic" aria-label="Answer out loud"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Answer</span></button>
+    <button class="cb" id="cchat" aria-label="Transcript and typing"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Chat</span></button>
+    <button class="cb end" id="bquit" aria-label="End call"><svg viewBox="0 0 24 24"><path d="M3 14c5-5 13-5 18 0l-2.5 2.5-3.5-2v-2.5c-2-.7-4-.7-6 0V14l-3.5 2z" fill="currentColor"/></svg><span>End</span></button></div>`;
+  document.body.appendChild(el);document.body.classList.add("incall");
+  CALL={el,t0:0,timer:0,cam:null,cc:true,P};
+  CALL.timer=setInterval(()=>{if(!CALL.t0)return;const s=Math.floor((Date.now()-CALL.t0)/1000);$("ctime").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},500);
+  $("ccam").onclick=toggleCam;$("ccc").onclick=()=>{CALL.cc=!CALL.cc;$("ccap").hidden=!CALL.cc;$("ccc").classList.toggle("off",!CALL.cc)};
+  $("cchat").onclick=()=>{const d=$("cdraw");d.hidden=!d.hidden;$("cchat").classList.toggle("on",!d.hidden);if(!d.hidden)$("bin").focus()};
+  toggleCam();
+  return P;
+}
+function toggleCam(){if(!CALL)return;if(CALL.cam){CALL.cam.getTracks().forEach(t=>t.stop());CALL.cam=null;$("cvid").srcObject=null;$("cself").classList.remove("live");$("ccam").classList.add("off");return}
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false}).then(s=>{if(!CALL){s.getTracks().forEach(t=>t.stop());return}CALL.cam=s;$("cvid").srcObject=s;$("cself").classList.add("live");$("ccam").classList.remove("off")}).catch(()=>{const c=$("ccam");if(c)c.classList.add("off")})}
+function closeCall(){if(!CALL)return;clearInterval(CALL.timer);if(CALL.cam)CALL.cam.getTracks().forEach(t=>t.stop());try{bOn=false;bRec&&bRec.stop()}catch(e){}hush();cancelAnimationFrame(mouthRAF);CALL.el.remove();document.body.classList.remove("incall");CALL=null}
+function waitVoice(){return new Promise(res=>{if(NAT||LITE)return res();let done=false;const fin=()=>{if(!done){done=true;res()}};
+  if(!natP)loadVoice();natP&&natP.then(fin,fin);const b=$("cbasic");if(b)b.onclick=fin;
+  const tick=setInterval(()=>{if(done||!$("cconnst"))return clearInterval(tick);const fs=Object.entries(engProg).filter(([k])=>/Kokoro|voices/i.test(k)).map(([,v])=>v),L=fs.reduce((a,f)=>a+(f.loaded||0),0),T=fs.reduce((a,f)=>a+(f.total||0),0);$("cconnst").textContent=T?`Preparing a natural voice… ${Math.round(L/1048576)} of ${Math.round(T/1048576)} MB (one time)`:"Preparing a natural voice…"},400);
+  setTimeout(()=>{const b2=$("cbasic");if(b2)b2.style.visibility="visible"},2500)})}
 // Testing aid: analyse a recording from a URL against a known sentence
 window.__bfTest=async(url,text)=>{const buf=await (await fetch(url)).arrayBuffer(),ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,16000,16000),ab=await ac.decodeAudioData(buf);
   const x=await to16k(ab.getChannelData(0),ab.sampleRate);await processAudio(x,{scripted:true,title:"Test",text,label:"Test",kind:"read"});return{score:last.score,heard:last.heard,iss:last.iss.length}};
 
+setTimeout(()=>{if(st("bf_eng"))loadEngine();if(st("bf_nat"))loadVoice()},1200);
 if(cat&&!CATS.includes(cat))cat="";if(cat)idx.read=READ.findIndex(x=>x[0]===cat);
 render();
 }
