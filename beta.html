@@ -1409,7 +1409,7 @@ function boot(){
     const v=loadVoice().then(()=>{vOK=1}),e=loadEngine().then(()=>{eOK=1});
     Promise.all([v,e,...P]).then(async()=>{const vs=[...new Set([natVoice(),"af_heart","am_puck","bf_emma"])];
       for(const vo of vs){try{await wcall("say",{text:"Hi.",voice:vo,speed:1})}catch(x){}warm+=1/vs.length}warm=1;draw();finish()})
-    .catch(err=>{console.error(err);act.hidden=false;stx.textContent="The download stopped. Check your connection and tap Try again."});};
+    .catch(err=>{console.error(err);act.hidden=false;el.querySelector("#bootskip").textContent=vOK?"Open now (voices are ready)":"Open without the natural voice";stx.textContent=vOK?"The voices are ready, but the sound checker didn't finish. Tap Try again, or open now and it will retry when you record.":"The download stopped. Check your connection and tap Try again."});};
   el.querySelector("#bootretry").onclick=run;
   el.querySelector("#bootskip").onclick=()=>{try{loadVoice()}catch(x){}finish()};
   run();
