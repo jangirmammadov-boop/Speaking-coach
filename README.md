@@ -7,6 +7,7 @@ It runs entirely in your browser. Nothing is uploaded, and there are no accounts
 ## What it checks
 
 - **Accent, sound by sound.** A speech model running on your device listens to your recording and writes down the sounds you actually made. These are compared with the dictionary pronunciation of the sentence. For each wrong sound you see which sound was expected, which one you made, in which words, how to place your mouth, and minimal pairs to drill.
+- **Sound gym.** One lesson per sound (TH, V/W, R/L, short and long vowels and more): how to make it, ear training with minimal pairs (hear a word, pick which one), saying words until the checker hears the sound right, then using it in a work sentence. Your weakest sounds come first, with accuracy per sound this week vs before.
 - **Accent pattern.** Repeated errors are matched to common patterns, such as Russian-speaker or French-speaker English.
 - **Word stress.** Checks whether the loudest and longest syllable in each long word is the right one.
 - **Rhythm.** English is stress-timed. The app measures how much longer your stressed vowels are than your weak ones.
