@@ -242,6 +242,19 @@ body.incall{overflow:hidden}
 #boot .act{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
 #boot .act[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){#boot .fill{transition:none}}
+
+/* 3D (Blender renders): presenter in the Today card, an object per plan item, a real boardroom behind the call */
+.today3d{position:relative;overflow:hidden}
+.today3d .hero3d{float:right;width:min(42%,340px);height:auto;margin:-18px -14px 0 12px;shape-outside:margin-box;animation:hero3d 6s ease-in-out infinite}
+@keyframes hero3d{50%{translate:0 -8px}}
+@media (max-width:640px){.today3d .hero3d{float:none;display:block;width:min(78%,300px);margin:-10px auto 4px}}
+.plan button span:first-child{display:flex;align-items:center;gap:12px}
+.pi3d{width:40px;height:40px;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));transition:transform .3s}
+.plan button:hover .pi3d{transform:translateY(-2px) rotate(-6deg) scale(1.08)}
+.plan button.done .pi3d{filter:grayscale(1) opacity(.55)}
+.office.glass{background:#c9d3de url(3d/boardroom.webp) center 40%/cover no-repeat}
+.office.glass i,.office.glass::after{display:none}
+@media (prefers-reduced-motion:reduce){.today3d .hero3d{animation:none}}
 </style></head><body>
 <div class="bar-top"><div class="wrap">
   <header class="top"><h1>Boardroom English</h1>
@@ -767,11 +780,11 @@ function renderHome(){
   const a7=avg(wk.map(x=>+x.s||0)),p7=avg(prev.map(x=>+x.s||0)),w7=avg(wk.map(x=>x.wpm).filter(Boolean)),c7=avg(wk.map(x=>x.c).filter(x=>x!=null));
   const plan=[["read","Accent check: read one sentence"],["gym","Sound gym: train your weakest sound"],["jarg","Jargon: learn and use one term"],["scen","Exec scenario: answer one"],["boss","Talk to your boss"],["free","Rehearse a real meeting"]];
   const n=plan.filter(p=>done[p[0]]).length,series=h.slice(0,30).reverse();
-  $("home").innerHTML=`<section class="slab"><div class="tag">${new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div>
+  $("home").innerHTML=`<section class="slab today3d"><img class="hero3d" src="3d/coach-hero.webp" alt="" width="1400" height="1080" aria-hidden="true"><div class="tag">${new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div>
    <h2>${n===plan.length?"Today's plan is done. Strong work.":h.length?`Today's plan: ${n} of ${plan.length} done`:"Speak like the most senior person in the room"}</h2>
    <p>${h.length?"Ten focused minutes a day. Each rep checks your accent, pace, fillers, word choice and executive impact.":"Read a sentence, talk to a demanding boss, or rehearse your real meeting. You get sound-by-sound accent feedback, pace and filler counts, and clear tips on what to fix."}</p>
-   <div class="plan">${plan.map(p=>`<button data-go="${p[0]}" class="${done[p[0]]?"done":""}"><span>${p[1]}</span><span>${done[p[0]]?"Done":"Start"}</span></button>`).join("")}
-   ${top.length?`<button data-drill="1"><span>Drill your ${Math.min(top.length,6)} toughest words</span><span>Start</span></button>`:""}</div></section>
+   <div class="plan">${plan.map(p=>`<button data-go="${p[0]}" class="${done[p[0]]?"done":""}"><span><img class="pi3d" src="3d/i-${p[0]}.webp" alt="" width="80" height="80">${p[1]}</span><span>${done[p[0]]?"Done":"Start"}</span></button>`).join("")}
+   ${top.length?`<button data-drill="1"><span><img class="pi3d" src="3d/i-drill.webp" alt="" width="80" height="80">Drill your ${Math.min(top.length,6)} toughest words</span><span>Start</span></button>`:""}</div></section>
    <div class="kpis"><div class="kpi"><b>${streak(h)}</b><span>day streak</span></div><div class="kpi"><b>${a7??"–"}</b><span>avg score, 7 days${a7!=null&&p7!=null?` (${a7>=p7?"+":""}${a7-p7} vs last week)`:""}</span></div><div class="kpi"><b>${c7??"–"}</b><span>words understood, 7 days</span></div><div class="kpi"><b>${w7??"–"}</b><span>words/min (aim 130–160)</span></div><div class="kpi"><b>${mastered}/${JARG.length}</b><span>jargon terms mastered</span></div><div class="kpi"><b>${h.length}</b><span>total reps</span></div></div>
    ${series.length>1?`<div class="sec"><h3>Your last ${series.length} scores</h3><div class="spark" role="img" aria-label="Score history">${series.map(x=>`<i style="height:${Math.max(3,+x.s||0)}%" title="${esc(x.t)}: ${esc(x.s)}"></i>`).join("")}</div></div>`:""}
    ${profile(h)}
